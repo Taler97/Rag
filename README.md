@@ -1,5 +1,7 @@
 # RAG v1
 
+[![CI](https://github.com/Taler97/Rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Taler97/Rag/actions/workflows/ci.yml)
+
 面向中文 / 英文文档的检索增强问答系统，目标是让每一层都**可回放、可归因、可评测**：请求留 trace，bad case 能定位到阶段，任何改动都有离线门槛和回滚点。
 
 > 这是一个作品集项目，不是开箱即用的产品。评测数据、本地模型服务、部分 M2 功能目前不在仓库内，见 [已知缺口](#已知缺口)。
@@ -137,5 +139,5 @@ docs/               # 设计与运行文档
 2. **评测原始数据不在仓库**：33 份语料、300 条机器 query、RGB 100 条在外部目录（可向维护者获取），`bench/datasets/` 只有 3 条格式样例；评测报告已入库。
 3. **Ingest HTTP 上传未实现**：`POST /v1/documents` 仍返回 501，入库走 CLI。
 4. **M2 未闭环**：shadow 模拟、canary 分流、热参数控制器、护栏自动回滚尚未完成。
-5. **CODEOWNERS 目前只有一位维护者**，第二位加入后按模块拆分；CI 尚未在 GitHub 上实际运行验证。
+5. **CODEOWNERS 目前只有一位维护者**，第二位加入后按模块拆分；`main` 分支保护需在仓库设置里手动开启。
 6. **模型服务依赖未锁定**：`services/` 下没有 requirements，需要现成的 torch + transformers 环境。
