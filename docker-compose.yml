@@ -1,0 +1,66 @@
+services:
+  gateway:
+    build: { context: ., dockerfile: deploy/Dockerfile.gateway }
+    environment:
+      GATEWAY_ADDR: ":8080"
+      QUERY_URL: http://query:8081
+      INGEST_URL: http://ingest:8082
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:-dev-key}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [query, ingest]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  query:
+    build: { context: ., dockerfile: deploy/Dockerfile.query }
+    environment:
+      RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      RAG_MODELS__LLM__PROVIDER: dashscope
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+    depends_on: [rag-postgres]
+    mem_limit: 640m
+    restart: unless-stopped
+
+  ingest:
+    build: { context: ., dockerfile: deploy/Dockerfile.ingest }
+    command: ["sh", "-c", "uvicorn rag.ingestion.api:app --host 0.0.0.0 --port 8082 & python -m rag.ingestion.worker"]
+    environment:
+      RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      RAG_MODELS__EMBEDDING__PROVIDER: local
+      RAG_MODELS__EMBEDDING__BASE_URL: http://host.docker.internal:8770
+    depends_on: [rag-postgres]
+    mem_limit: 2560m
+    restart: unless-stopped
+
+  eval:
+    build: { context: ., dockerfile: deploy/Dockerfile.eval }
+    command: ["sh", "-c", "uvicorn rag.eval.api:app --host 0.0.0.0 --port 8083 & python -m rag.eval.worker"]
+    environment:
+      RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      RAG_MODELS__LLM__PROVIDER: dashscope
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+    depends_on: [rag-postgres]
+    mem_limit: 640m
+    restart: unless-stopped
+
+  rag-postgres:
+    image: pgvector/pgvector:pg16
+    ports: ["127.0.0.1:15432:5432"]
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_DB: rag
+    volumes:
+      - rag_pgdata:/var/lib/postgresql/data
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile
+    mem_limit: 64m
+    restart: unless-stopped
+
+volumes:
+  rag_pgdata:

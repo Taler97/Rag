@@ -1,0 +1,19 @@
+"""NLI provider 工厂。"""
+
+from __future__ import annotations
+
+from rag.core.config import Settings
+from rag.providers.nli.base import NliClient, NliLabel, NliResult
+from rag.providers.nli.http_local import LocalHttpNli
+
+
+def build_nli(settings: Settings) -> NliClient | None:
+    cfg = settings.nli
+    if cfg.provider in {"none", "off"}:
+        return None
+    if cfg.provider == "local":
+        return LocalHttpNli(cfg.base_url)
+    raise ValueError(f"暂不支持的 NLI provider: {cfg.provider}")
+
+
+__all__ = ["NliClient", "NliLabel", "NliResult", "build_nli"]

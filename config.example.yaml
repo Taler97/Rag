@@ -1,0 +1,65 @@
+app:
+  env: dev
+  control_holdout_ratio: 0.10
+  log_level: INFO
+
+database:
+  dsn: postgresql://rag@127.0.0.1:15432/rag
+  pool_min: 1
+  pool_max: 4
+
+models:
+  embedding:
+    provider: local
+    base_url: http://127.0.0.1:8770
+    api_base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    model: qwen3-embedding-0.6b
+    dim: 1024
+    revision: v1
+    query_prefix: "Instruct: 给定检索查询，找出能回答该问题的段落\nQuery: "
+    doc_prefix: ""
+  rerank:
+    provider: local
+    base_url: http://127.0.0.1:8770
+    model: bge-reranker-v2-m3
+    top_n: 30
+  llm:
+    provider: deepseek
+    model: deepseek-chat
+    base_url: https://api.deepseek.com/v1
+    temperature: 0.1
+    max_tokens: 1200
+
+retrieval:
+  recall_k: 50
+  ef_search: 64
+  rerank_top_n: 30
+  top_k: 8
+  rrf_k: 60
+  hybrid: false
+  context_budget: 6000
+  max_items: 8
+
+gate:
+  mode: llm_judge
+  threshold: 0.55
+
+nli:
+  provider: local
+  base_url: http://127.0.0.1:8773
+  model: Erlangshen-Roberta-330M-NLI
+  contradiction_threshold: 0.5
+
+autopilot:
+  enabled: true
+  control_ratio: 0.10
+  max_changes_per_week: 5
+  min_sample_per_arm: 200
+  cooldown_days: 7
+  guardrails:
+    ood_leak_rate_max: 0.12
+    faithfulness_min: 0.85
+    p95_retrieval_ms_max: 2000
+    cost_per_query_max_cny: 0.03
+    answer_rate_min: 0.60
+    error_rate_max: 0.02

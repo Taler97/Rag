@@ -1,0 +1,68 @@
+package server
+
+import (
+	"encoding/json"
+	"log/slog"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+
+	"rag/gateway/internal/config"
+	"rag/gateway/internal/middleware"
+)
+
+// New 构建 Gateway 的 HTTP handler。
+func New(cfg config.Config, logger *slog.Logger) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", health)
+
+	queryProxy := newProxy(cfg.QueryURL, logger)
+	ingestProxy := newProxy(cfg.IngestURL, logger)
+
+	for _, path := range []string{"/v1/query", "/v1/feedback", "/v1/traces/"} {
+		mux.Handle(path, queryProxy)
+		if path != "/v1/traces/" {
+			mux.Handle(path+"/", queryProxy)
+		}
+	}
+	for _, path := range []string{"/v1/documents", "/v1/jobs/"} {
+		mux.Handle(path, ingestProxy)
+		if path != "/v1/jobs/" {
+			mux.Handle(path+"/", ingestProxy)
+		}
+	}
+
+	handler := middleware.APIKey(cfg.APIKey, mux)
+	handler = middleware.Logger(logger, handler)
+	return middleware.RequestID(handler)
+}
+
+func health(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"status":  "ok",
+		"service": "gateway",
+	})
+}
+
+func newProxy(target string, logger *slog.Logger) http.Handler {
+	u, err := url.Parse(target)
+	if err != nil {
+		panic(err)
+	}
+	proxy := httputil.NewSingleHostReverseProxy(u)
+	// SSE 需要立即 flush，不能被 ReverseProxy 缓冲。
+	proxy.FlushInterval = -1
+	proxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
+		logger.Error("upstream_error",
+			"path", r.URL.Path,
+			"target", target,
+			"error", err.Error(),
+			"request_id", middleware.RequestIDFromContext(r.Context()),
+		)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusBadGateway)
+		_, _ = w.Write([]byte(`{"error":"upstream unavailable"}`))
+	}
+	return proxy
+}

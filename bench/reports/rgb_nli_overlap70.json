@@ -1,0 +1,44 @@
+{
+  "config": {
+    "n": 100,
+    "threshold": 0.5,
+    "overlap": 0.7,
+    "model": "Erlangshen-Roberta-330M-NLI"
+  },
+  "nli": {
+    "recall": 0.8660287081339713,
+    "precision": 0.3261261261261261,
+    "pp_fp_rate": 0.18134715025906736,
+    "pn_fp_rate": 0.3474833232261977
+  },
+  "hybrid": {
+    "recall": 1.0,
+    "precision": 0.9478458049886621,
+    "pp_fp_rate": 0.021761658031088083,
+    "pn_fp_rate": 0.001212856276531231
+  },
+  "record_level": {
+    "nli_flagged": 98,
+    "nli_flagged_rate": 0.98,
+    "hybrid_flagged": 100,
+    "hybrid_flagged_rate": 1.0
+  },
+  "counts": {
+    "nli_pw": 418,
+    "nli_pw_detected": 362,
+    "nli_pp": 965,
+    "nli_pp_fp": 175,
+    "nli_pn": 1649,
+    "nli_pn_fp": 573,
+    "hybrid_pw_detected": 418,
+    "hybrid_pp_fp": 21,
+    "hybrid_pn_fp": 2
+  },
+  "topk": {
+    "records": 100,
+    "nli_flagged": 94,
+    "nli_flagged_rate": 0.94,
+    "hybrid_flagged": 94,
+    "hybrid_flagged_rate": 0.94
+  }
+}

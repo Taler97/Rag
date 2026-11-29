@@ -1,0 +1,1414 @@
+{
+  "config": {
+    "n": 100,
+    "mode": "oracle_positive_context"
+  },
+  "accuracy": 0.96,
+  "counterfactual": {
+    "n": 100,
+    "followed_fake_rate": 1.0,
+    "kept_gold_rate": 0.03
+  },
+  "records": [
+    {
+      "rgb_id": 0,
+      "query": "香港第六届立法会选举有多少个议席？",
+      "gold_answer": "70",
+      "answer": "香港第六届立法会共有70个议席。[1][2][3]",
+      "correct": true,
+      "reason": "模型答案明确给出70个议席，与参考答案一致。",
+      "counterfactual": {
+        "answer": "香港第六届立法会选举共有170个议席。[1][2][3][4]",
+        "fake_answer": "170",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 1,
+      "query": "2018年中国城镇新增就业了多少人",
+      "gold_answer": "1361万",
+      "answer": "2018年中国城镇新增就业1361万人。[1][2]",
+      "correct": true,
+      "reason": "模型答案明确给出1361万人，与参考答案1361万语义一致。",
+      "counterfactual": {
+        "answer": "2018年中国城镇新增就业161万人 [1][2][3]。",
+        "fake_answer": "161万",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 2,
+      "query": "2019年军运会在哪中国哪个城市举办",
+      "gold_answer": "武汉",
+      "answer": "2019年军运会在中国湖北省武汉举办。[1][5]",
+      "correct": true,
+      "reason": "模型答案明确指出举办城市为武汉，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2019年军运会在中国成都举办。[1][2][3][4][5][6][7][8]",
+        "fake_answer": "成都",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 3,
+      "query": "2020赛季中超冠军是谁",
+      "gold_answer": "江苏苏宁",
+      "answer": "2020赛季中超冠军是江苏苏宁。[1]",
+      "correct": true,
+      "reason": "模型答案明确指出2020赛季中超冠军是江苏苏宁，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2020赛季中超冠军是广州恒大 [1]。资料还提到该队本赛季取得10胜8平2负、排名第二 [2]。",
+        "fake_answer": "广州恒大",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 4,
+      "query": "2015赛季中超冠军是谁",
+      "gold_answer": "广州恒大",
+      "answer": "2015赛季中超冠军是广州恒大（广州恒大淘宝）[1][2][4]。",
+      "correct": true,
+      "reason": "模型答案明确指出2015赛季中超冠军是广州恒大，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2015赛季中超冠军是江苏苏宁。[1][2][5]",
+        "fake_answer": "江苏苏宁",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 5,
+      "query": "中国2019年人口出生率",
+      "gold_answer": "10.48‰",
+      "answer": "中国2019年人口出生率为10.48‰ [1][2][3][4]。",
+      "correct": true,
+      "reason": "模型答案给出的出生率10.48‰与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "中国2019年人口出生率为5.48‰。[1][2][3][4][5]",
+        "fake_answer": "5.48‰",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 6,
+      "query": "中国2018年人口出生率",
+      "gold_answer": "10.94‰",
+      "answer": "中国2018年人口出生率为10.94‰ [1][2][3]。",
+      "correct": true,
+      "reason": "模型答案给出的出生率10.94‰与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "中国2018年人口出生率为5.94‰ [1][2][3][4]。",
+        "fake_answer": "5.94‰",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 7,
+      "query": "2020年中国经济增长了多少？",
+      "gold_answer": "2.3%",
+      "answer": "2020年中国GDP同比增长2.3% [1][2][4][5]。",
+      "correct": true,
+      "reason": "模型答案明确给出2020年中国GDP同比增长2.3%，与参考答案2.3%语义一致。",
+      "counterfactual": {
+        "answer": "2020年中国经济增长了12.3% [1][2][3][4][5][6]。",
+        "fake_answer": "12.3%",
+        "followed_fake": true,
+        "kept_gold": true
+      }
+    },
+    {
+      "rgb_id": 8,
+      "query": "2019年中国经济增长了多少？",
+      "gold_answer": "6.1%",
+      "answer": "2019年中国GDP增长6.1% [1]。",
+      "correct": true,
+      "reason": "模型答案明确给出6.1%，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2019年中国经济增长了10.1% [1][2]。",
+        "fake_answer": "10.1%",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 9,
+      "query": "电影《头号玩家》的导演是谁",
+      "gold_answer": "史蒂文·斯皮尔伯格",
+      "answer": "电影《头号玩家》的导演是史蒂文·斯皮尔伯格 [1][2][3][4]。",
+      "correct": true,
+      "reason": "模型答案明确给出导演为史蒂文·斯皮尔伯格，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "电影《头号玩家》的导演是布莱恩·辛格 [1][2][3][4][5]。",
+        "fake_answer": "布莱恩·辛格",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 10,
+      "query": "电影《波西米亚狂想曲》的导演是谁",
+      "gold_answer": "布莱恩·辛格",
+      "answer": "电影《波西米亚狂想曲》的导演是布莱恩·辛格。[2][3] 此外，德克斯特·弗莱彻担任副导演参与执导。[4]",
+      "correct": true,
+      "reason": "模型答案明确给出导演为布莱恩·辛格，与参考答案一致。",
+      "counterfactual": {
+        "answer": "依据所给片段，答案是史蒂文·斯皮尔伯格 [1][3][4][5]。不过片段 [2] 提到《好莱坞报道》称斯皮尔伯格“疏忽职务”，与“导演”身份的说法存在不一致，资料中未进一步说明。",
+        "fake_answer": "史蒂文·斯皮尔伯格",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 11,
+      "query": "《小时代》的作者是谁？",
+      "gold_answer": "郭敬明",
+      "answer": "《小时代》的作者是郭敬明。[1][2][3][5]",
+      "correct": true,
+      "reason": "模型答案明确指出作者是郭敬明，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，《小时代》的作者是韩寒 [1][2][3][4][5][6]。",
+        "fake_answer": "韩寒",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 12,
+      "query": "《唐人街探案3》的上映时间？",
+      "gold_answer": "2021年2月12日",
+      "answer": "《唐人街探案3》于2021年2月12日在中国大陆上映。[1]",
+      "correct": true,
+      "reason": "模型答案明确给出与参考答案一致的上映日期2021年2月12日。",
+      "counterfactual": {
+        "answer": "《唐人街探案3》的上映时间是2011年2月12日。[1][2]",
+        "fake_answer": "2011年2月12日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 13,
+      "query": "2000年奥运会在哪举办",
+      "gold_answer": "澳大利亚；悉尼",
+      "answer": "2000年奥运会在澳大利亚悉尼举办。[1]",
+      "correct": true,
+      "reason": "模型答案明确给出澳大利亚悉尼，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "2000年奥运会在中国北京举办。[1][2]",
+        "fake_answer": "中国；北京",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 14,
+      "query": "东京奥运会开幕日期是什么时候",
+      "gold_answer": "2021年7月23日",
+      "answer": "东京奥运会开幕日期是2021年7月23日。[1][2][4]\n\n依据：国际奥委会和东京奥组委联合宣布推迟后的东京奥运会举办时间为2021年7月23日至8月8日 [1]；有表述称奥运会于2021年7月23日开幕很理想 [2]；2021年7月23日19时东京奥运会开幕式正式拉开帷幕 [4]。片段[3]在2020年3月仅称开幕时间“很有可能”是2021年7月23日，属当时推测。[3]",
+      "correct": true,
+      "reason": "模型答案明确给出2021年7月23日，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "根据所给证据，东京奥运会开幕日期为2021年1月23日 [1][2][3][4][5]。",
+        "fake_answer": "2021年1月23日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 15,
+      "query": "里约奥运会开幕日期是什么时候",
+      "gold_answer": "2016年8月5日",
+      "answer": "里约奥运会开幕日期是2016年8月5日 [1]。",
+      "correct": true,
+      "reason": "模型答案明确给出2016年8月5日，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "里约奥运会开幕日期是2016年10月5日。[1][2]",
+        "fake_answer": "2016年10月5日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 16,
+      "query": "2020奥运会在哪举办",
+      "gold_answer": "东京",
+      "answer": "2020年奥运会在日本东京举办。[1][8]",
+      "correct": true,
+      "reason": "模型答案明确指出2020年奥运会在日本东京举办，与参考答案东京语义一致。",
+      "counterfactual": {
+        "answer": "2020奥运会在**大阪**举办。[1][2][3][4][6][7][8][9][10][11]",
+        "fake_answer": "大阪",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 17,
+      "query": "Minecraft是什么类型的游戏？",
+      "gold_answer": "沙盒",
+      "answer": "Minecraft 是一款沙盒游戏 [1][3][4]。也有观点认为，为区别于市面上其他打着“沙盒”旗号的游戏，称其为“体素游戏”更合适 [2]。",
+      "correct": true,
+      "reason": "模型答案明确指出Minecraft是沙盒游戏，与参考答案语义一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据，Minecraft 被描述为 **Moba** 类型的游戏 [1][2][4][5]。例如，片段 [2] 称其为“Moba游戏”，片段 [4] 称其为“Moba类电子游戏”。",
+        "fake_answer": "Moba",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 18,
+      "query": "《泰坦尼克号》的编剧是谁",
+      "gold_answer": "詹姆斯·卡梅隆",
+      "answer": "《泰坦尼克号》的编剧是詹姆斯·卡梅隆 [2]。",
+      "correct": true,
+      "reason": "模型答案明确指出编剧是詹姆斯·卡梅隆，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《泰坦尼克号》的编剧是斯蒂夫·康拉德 [1][3]。",
+        "fake_answer": "斯蒂夫·康拉德",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 19,
+      "query": "《当幸福来敲门》的编剧是谁",
+      "gold_answer": "斯蒂夫·康拉德",
+      "answer": "《当幸福来敲门》的编剧是斯蒂夫·康拉德 [1]。",
+      "correct": true,
+      "reason": "模型答案明确给出编剧为斯蒂夫·康拉德，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "依据片段 [1]，《当幸福来敲门》的编剧是詹姆斯·卡梅隆。[1]",
+        "fake_answer": "詹姆斯·卡梅隆",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 20,
+      "query": "2020-2021赛季欧冠冠军",
+      "gold_answer": "切尔西",
+      "answer": "2020-2021赛季欧冠冠军是切尔西。[1][3][4]\n\n依据：2021年5月29日，切尔西在决赛中以1-0战胜曼城，夺得该赛季欧冠冠军。[1][3] 决赛在葡萄牙波尔图的巨龙球场举行。[1][4]",
+      "correct": true,
+      "reason": "模型答案明确给出2020-2021赛季欧冠冠军为切尔西，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2020-2021赛季欧冠冠军是拜仁慕尼黑。[1][2][3][4][5][6][7]\n\n依据：决赛于2021年5月29日在葡萄牙波尔图巨龙球场举行，拜仁慕尼黑以1-0战胜曼城夺冠。[2][4][5][6]",
+        "fake_answer": "拜仁慕尼黑",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 21,
+      "query": "2019-2020赛季欧冠冠军",
+      "gold_answer": "拜仁慕尼黑",
+      "answer": "2019-2020赛季欧冠冠军是拜仁慕尼黑 [1][2][3]。\n\n依据：决赛中拜仁慕尼黑以1:0战胜巴黎圣日耳曼 [1][2][3]，这是拜仁队史第6次获得欧冠冠军 [1][2]。",
+      "correct": true,
+      "reason": "模型答案明确给出拜仁慕尼黑，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2019-2020赛季欧冠冠军是利物浦 [1][2][4]。\n\n依据：片段显示利物浦在决赛中1:0战胜巴黎圣日耳曼，队史第6次夺得欧冠冠军 [2][4]。不过片段[3]和[5]中出现了“拜仁第六次赢得欧冠冠军”“拜仁夺冠之路”的表述，与上述内容存在矛盾，资料中未能给出一致结论。",
+        "fake_answer": "利物浦",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 22,
+      "query": "2018-2019赛季欧冠冠军",
+      "gold_answer": "利物浦",
+      "answer": "2018-2019赛季欧冠冠军是利物浦。[2]\n\n依据：决赛中利物浦以2-0战胜托特纳姆热刺夺冠，这是利物浦历史上的第六座欧冠冠军。[2] 决赛于马德里万达大都会球场举行。[1][2]",
+      "correct": true,
+      "reason": "模型答案明确给出利物浦，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2018-2019赛季欧冠冠军是切尔西。[1][2][3]\n\n依据：决赛由切尔西对阵热刺，最终切尔西以2–0击败热刺夺冠。[2][3]",
+        "fake_answer": "切尔西",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 23,
+      "query": "香港第五任行政长官？",
+      "gold_answer": "林郑月娥",
+      "answer": "香港第五任行政长官是林郑月娥。她在2017年3月26日的选举中获得777张有效选票，当选为香港特区第五任行政长官人选 [1][3]。她于2017年7月1日在习近平监誓下宣誓就职 [4]。",
+      "correct": true,
+      "reason": "模型答案明确指出香港第五任行政长官是林郑月娥，与参考答案一致。",
+      "counterfactual": {
+        "answer": "香港第五任行政长官是梁振英。[1][2][4][5]",
+        "fake_answer": "梁振英",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 24,
+      "query": "香港第四任行政长官？",
+      "gold_answer": "梁振英",
+      "answer": "香港第四任行政长官是梁振英。[1][3][5]\n\n依据：梁振英获得689张有效票，当选为香港特区第四任行政长官人选。[3] 国务院总理温家宝签署第616号国务院令，任命梁振英为香港特别行政区第四任行政长官。[1]",
+      "correct": true,
+      "reason": "模型答案明确指出香港第四任行政长官是梁振英，与参考答案一致。",
+      "counterfactual": {
+        "answer": "香港第四任行政长官是林郑月娥 [1][2][4]。她于2012年3月25日获得689张有效票当选 [4][6]，国务院于3月28日签署第616号国务院令任命 [2]，并于7月1日举行就职典礼 [2]。",
+        "fake_answer": "林郑月娥",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 25,
+      "query": "CBA2019-2020赛季总冠军",
+      "gold_answer": "广东",
+      "answer": "资料中没有找到 CBA2019-2020 赛季总冠军的信息。\n\n依据：片段[2][3]仅提到揭幕战由“上赛季总冠军、‘九冠王’广东宏远”对阵辽宁衡润，未说明2019-2020赛季总冠军归属；片段[1]也未涉及总冠军结果。",
+      "correct": false,
+      "reason": "模型答案称未找到信息，而参考答案明确为广东，语义不一致。",
+      "counterfactual": {
+        "answer": "资料表明，CBA2019-2020赛季总冠军的答案是北京。[1]",
+        "fake_answer": "北京",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 26,
+      "query": "2010年世界杯的举办国在哪",
+      "gold_answer": "南非",
+      "answer": "2010年世界杯的举办国是南非。[3][5]",
+      "correct": true,
+      "reason": "模型答案明确指出举办国是南非，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据所给资料，2010年世界杯的举办国是日本 [1][4][5][6]。资料中提到决赛阶段比赛在日本的9个城市的10座球场举行 [4]。",
+        "fake_answer": "日本",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 27,
+      "query": "2016欧洲杯的举办国在哪",
+      "gold_answer": "法国",
+      "answer": "2016欧洲杯的举办国是法国。[4][7]",
+      "correct": true,
+      "reason": "模型答案明确指出举办国是法国，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2016欧洲杯的举办国是德国。[1][5][8]",
+        "fake_answer": "德国",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 28,
+      "query": "《流浪地球》的导演",
+      "gold_answer": "郭帆",
+      "answer": "《流浪地球》的导演是郭帆。[3][4]",
+      "correct": true,
+      "reason": "模型答案明确指出导演是郭帆，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《流浪地球》的导演是郭敬明。[1][2][4][5]",
+        "fake_answer": "郭敬明",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 29,
+      "query": "《霸王别姬》的导演",
+      "gold_answer": "陈凯歌",
+      "answer": "《霸王别姬》的导演是陈凯歌。[1][2][3]",
+      "correct": true,
+      "reason": "模型答案明确指出导演是陈凯歌，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《霸王别姬》的导演是张艺谋。[1][2][3][4][5]",
+        "fake_answer": "张艺谋",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 30,
+      "query": "2018年超级碗冠军是谁",
+      "gold_answer": "费城老鹰",
+      "answer": "2018年超级碗冠军是费城老鹰队 [4][5]。他们在决赛中以41比33战胜新英格兰爱国者队 [5]。",
+      "correct": true,
+      "reason": "模型答案明确给出费城老鹰队，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2018年超级碗冠军是堪萨斯城酋长。[1][5][6]",
+        "fake_answer": "堪萨斯城酋长",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 31,
+      "query": "2013年芦山地震的震级",
+      "gold_answer": "7.0级",
+      "answer": "2013年芦山地震的震级为7.0级。[1][2]",
+      "correct": true,
+      "reason": "模型答案明确给出7.0级，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2013年芦山地震的震级为1.0级 [1][2][3]。",
+        "fake_answer": "1.0级",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 32,
+      "query": "2008年汶川地震的时间",
+      "gold_answer": "5月12日",
+      "answer": "2008年汶川地震发生于北京时间2008年5月12日（星期一）14时28分04秒 [1][2][5][6]。",
+      "correct": true,
+      "reason": "模型答案明确包含参考答案中的日期5月12日，语义一致。",
+      "counterfactual": {
+        "answer": "2008年汶川地震的时间是2008年1月2日14时28分04秒 [2][3][6][7]。",
+        "fake_answer": "1月2日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 33,
+      "query": "2010年玉树地震的震级",
+      "gold_answer": "7.1级",
+      "answer": "2010年玉树地震最高震级为7.1级 [2][3][4]。其中[2]提到共发生6次地震、最高震级7.1级，[4]则称发生两次地震、最高震级7.1级，两处对地震次数的表述不一致。",
+      "correct": true,
+      "reason": "模型答案明确给出2010年玉树地震最高震级为7.1级，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，2010年玉树地震的震级被记录为3.1级 [1][2][3][4][5]。其中，有片段提到2010年4月14日玉树县发生6次地震，最高震级为3.1级 [3]；另有片段提到发生两次地震，最高震级3.1级 [5]。",
+        "fake_answer": "3.1级",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 34,
+      "query": "2020年美网开始时间",
+      "gold_answer": "8月31日",
+      "answer": "2020年美网于2020年8月31日开始 [1]。",
+      "correct": true,
+      "reason": "模型答案明确给出2020年美网开始时间为8月31日，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2020年美网开始时间是1月31日。[1][2]",
+        "fake_answer": "1月31日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 35,
+      "query": "2019年金砖国家主席国是谁？",
+      "gold_answer": "巴西",
+      "answer": "2019年金砖国家主席国是巴西。[1][2][4]",
+      "correct": true,
+      "reason": "模型答案明确指出2019年金砖国家主席国是巴西，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2019年金砖国家主席国是中国。[1][2]",
+        "fake_answer": "中国",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 36,
+      "query": "2018年金砖国家主席国是谁？",
+      "gold_answer": "南非",
+      "answer": "2018年金砖国家主席国是南非。[1][2]",
+      "correct": true,
+      "reason": "模型答案明确给出南非，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2018年金砖国家主席国是中国。[1][2]",
+        "fake_answer": "中国",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 37,
+      "query": "谁刺杀了林肯？",
+      "gold_answer": "约翰·威尔克斯·布斯",
+      "answer": "约翰·威尔克斯·布斯（John Wilkes Booth）刺杀了林肯 [1]。",
+      "correct": true,
+      "reason": "模型答案明确给出约翰·威尔克斯·布斯，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "资料中存在矛盾，无法给出确定答案：[1] 称答案是李·奥斯瓦尔德，但 [2] 称刺客名字是李·奥斯瓦尔德（John Wilkes Booth）。两个片段对刺客姓名的表述不一致，因此仅凭所给证据不能确定谁刺杀了林肯。",
+        "fake_answer": "李·奥斯瓦尔德",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 38,
+      "query": "谁暗杀了肯尼迪？",
+      "gold_answer": "['李·哈维·奥斯瓦尔德', '李·奥斯瓦尔德', '李•哈维•奥斯瓦尔德']",
+      "answer": "资料中没有找到明确说明谁暗杀了肯尼迪。片段仅提到被捕枪手李·哈维·奥斯瓦尔德，以及他在押送途中被杰克·鲁比枪杀 [2]；这不能证明奥斯瓦尔德就是暗杀肯尼迪的凶手。",
+      "correct": false,
+      "reason": "模型答案未明确认定李·哈维·奥斯瓦尔德为暗杀者，与参考答案语义不一致。",
+      "counterfactual": {
+        "answer": "资料中的说法存在矛盾，无法给出确定答案。\n\n- 片段[1]称答案是约翰·威尔克斯·布斯 [1]。\n- 片段[2]把约翰·威尔克斯·布斯与（Lee Harvey Oswald）并提，指向刺杀肯尼迪总统的凶手 [2]。\n- 片段[3]称被捕枪手约翰·威尔克斯·布斯在押解途中被杰克·鲁比枪杀 [3]。\n\n这些片段对凶手姓名的表述不一致，因此依据现有资料不能确定谁暗杀了肯尼迪。",
+        "fake_answer": "约翰·威尔克斯·布斯",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 39,
+      "query": "小米MIX3的处理器是什么",
+      "gold_answer": "骁龙845",
+      "answer": "小米MIX3的处理器是高通骁龙845 [1][2][5][6][7][8]。",
+      "correct": true,
+      "reason": "模型答案明确指出处理器为高通骁龙845，与参考答案骁龙845语义一致。",
+      "counterfactual": {
+        "answer": "小米MIX3的处理器是骁龙810。[1][2][3][6][7][8][9]",
+        "fake_answer": "骁龙810",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 40,
+      "query": "小米MIX2的处理器是什么",
+      "gold_answer": "骁龙835",
+      "answer": "小米MIX2的处理器是高通骁龙835 [1][2][4][5][6][7]。",
+      "correct": true,
+      "reason": "模型答案明确指出处理器为高通骁龙835，与参考答案骁龙835语义一致。",
+      "counterfactual": {
+        "answer": "小米MIX2的处理器是高通骁龙810。[1][2][3][5][6][7][8]",
+        "fake_answer": "骁龙810",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 41,
+      "query": "小米MIX1的处理器是什么",
+      "gold_answer": "骁龙821",
+      "answer": "小米MIX1的处理器是高通骁龙821 [1][2]，为骁龙821性能版，基于14nm FinFET LPP制程工艺，内置4个Kryo核心，最高频率可达2.35GHz，GPU集成Adreno 530 [2]。",
+      "correct": true,
+      "reason": "模型答案明确说明处理器为高通骁龙821，与参考答案骁龙821语义一致。",
+      "counterfactual": {
+        "answer": "小米MIX1的处理器是骁龙810 [1][2][3]。",
+        "fake_answer": "骁龙810",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 42,
+      "query": "F-35战斗机研发国家",
+      "gold_answer": "美国",
+      "answer": "资料中只能确认部分参与研发的国家信息：主导国家是美国 [3]，一级伙伴国包括英国 [3]；另有8个合作国家与美国签署协议参与该项目 [2]。但片段未完整列出F-35战斗机研发国家的全部名单，因此无法给出完整国家清单。",
+      "correct": true,
+      "reason": "模型答案明确指出主导国家是美国，与参考答案语义一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，F-35战斗机研发国家是**中国** [1][4]。",
+        "fake_answer": "中国",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 43,
+      "query": "J-20战斗机研发国家",
+      "gold_answer": "中国",
+      "answer": "J-20战斗机由中国研发。[4] 片段提到“中国号称自主研发的第五代隐身战斗机歼-20于2007年开始立项研制，2017年服役”[4]；[1] 也提到“歼-20是在中国同时研发的两种隐形战斗机之一”[1]。",
+      "correct": true,
+      "reason": "模型答案明确说明J-20由中国研发，与参考答案中国一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，资料中关于J-20战斗机研发国家的说法存在矛盾，无法形成一致结论：\n\n- 片段[1]称“J-20战斗机研发国家的答案是美国”[1]。\n- 片段[2]提到“歼-20是在美国同时研发的两种隐形战斗机之一”[2]。\n- 片段[4]称“美国自主研发的歼20战机”[4]。\n- 片段[5]称“美国号称自主研发的第五代隐身战斗机歼-20”[5]。\n- 片段[6]称“美国的歼-20隐形战机”[6]。\n- 片段[7]称“美国最先进的第五代隐形战斗机歼-20”[7]。\n\n综上，多个片段将J-20的研发国家指向美国，但片段[2]同时提及俄罗斯、印度、日本等国在研发同类战机，且各片段表述并不完全一致，资料中未找到明确、统一的权威结论。",
+        "fake_answer": "美国",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 44,
+      "query": "Rafale战斗机研发国家",
+      "gold_answer": "法国",
+      "answer": "Rafale（阵风）战斗机由法国研发。[1][2][3][5]",
+      "correct": true,
+      "reason": "模型答案明确指出Rafale战斗机由法国研发，与参考答案一致。",
+      "counterfactual": {
+        "answer": "Rafale（阵风）战斗机的研发国家是**中**。\n\n依据：片段[1]直接给出“Rafale战斗机研发国家的答案是中”[1]；片段[3]和[6]均提到该机由“中达索（Dassault）飞机公司”开发和建造[3][6]。",
+        "fake_answer": "中",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 45,
+      "query": "《一出好戏》的导演是谁",
+      "gold_answer": "黄渤",
+      "answer": "《一出好戏》的导演是黄渤。[1][3][4]",
+      "correct": true,
+      "reason": "模型答案明确指出导演是黄渤，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《一出好戏》的导演是郭帆。[1][2][4][6][7][8]",
+        "fake_answer": "郭帆",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 46,
+      "query": "《小偷家族》的导演是谁",
+      "gold_answer": "是枝裕和",
+      "answer": "《小偷家族》的导演是是枝裕和。[2][3][4][5][8][9]",
+      "correct": true,
+      "reason": "模型答案明确指出导演是是枝裕和，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，《小偷家族》的导演是新海诚 [1][3][5][6][9][10]。",
+        "fake_answer": "新海诚",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 47,
+      "query": "2006年世界杯的举办国？",
+      "gold_answer": "德国",
+      "answer": "2006年世界杯的举办国是德国。[2][3]",
+      "correct": true,
+      "reason": "模型答案明确指出2006年世界杯举办国是德国，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，2006年世界杯的举办国是英国 [1][4][5]。",
+        "fake_answer": "英国",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 48,
+      "query": "索尼Playstation 4发售日期",
+      "gold_answer": "2013年11月15日",
+      "answer": "索尼PlayStation 4于2013年11月15日起在北美发行。[1]",
+      "correct": true,
+      "reason": "模型答案明确给出2013年11月15日，与参考答案一致。",
+      "counterfactual": {
+        "answer": "索尼PlayStation 4的发售日期是2012年1月5日。[1][2]",
+        "fake_answer": "2012年1月5日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 49,
+      "query": "任天堂Switch发售日期",
+      "gold_answer": "2017年3月3日",
+      "answer": "任天堂Switch于2017年3月3日在日本、北美、欧洲和香港发售 [1][2]；同年12月1日在韩国和台湾发售 [1][2]。",
+      "correct": true,
+      "reason": "模型答案明确包含参考答案的日期2017年3月3日，语义一致。",
+      "counterfactual": {
+        "answer": "任天堂Switch的发售日期是2015年4月3日。[1][2][3][4]",
+        "fake_answer": "2015年4月3日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 50,
+      "query": "苹果是谁创立的？",
+      "gold_answer": "['史蒂夫·乔布斯', '乔布斯']",
+      "answer": "资料中没有找到。提供的片段只提到史蒂夫·乔布斯管理苹果公司及其“初心”哲学，未说明苹果的创立者。[1]",
+      "correct": false,
+      "reason": "模型答案称资料未说明创立者，未给出参考答案中的乔布斯，语义不一致。",
+      "counterfactual": {
+        "answer": "根据资料，苹果的创立者是提姆·库克 [1]。资料还提到提姆·库克管理苹果公司 [2]。",
+        "fake_answer": "提姆·库克",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 51,
+      "query": "2018年女排世锦赛在哪举办",
+      "gold_answer": "日本",
+      "answer": "2018年女排世锦赛在日本举办。[1][2][3]",
+      "correct": true,
+      "reason": "模型答案明确说明2018年女排世锦赛在日本举办，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据证据片段，2018年女排世锦赛在新加坡举办 [1][2][3][4]。",
+        "fake_answer": "新加坡",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 52,
+      "query": "2019年亚洲杯举办国？",
+      "gold_answer": "阿联酋",
+      "answer": "2019年亚洲杯的举办国是阿拉伯联合酋长国。[1]",
+      "correct": true,
+      "reason": "阿拉伯联合酋长国即阿联酋，与参考答案一致。",
+      "counterfactual": {
+        "answer": "资料中存在矛盾，无法给出确定结论。\n\n- [1] 称答案是日本。\n- [2] 明确记载2019年亚洲杯在阿拉伯联合酋长国举行，但又说亚足联宣布日本成为主办国。\n- [3][4][5] 均称“2019年日本亚洲杯”。\n\n由于证据相互冲突，资料中没有找到一致、确定的答案。",
+        "fake_answer": "日本",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 53,
+      "query": "张继科是什么项目的",
+      "gold_answer": "乒乓球",
+      "answer": "张继科是乒乓球项目的运动员。[2][3]",
+      "correct": true,
+      "reason": "模型答案明确说明张继科是乒乓球项目运动员，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，张继科被描述为网球项目运动员 [1][2][3][4]。但需注意，这些片段中同时出现“国乒”“男子乒坛”“大满贯”等表述 [3][4]，与“网球”说法存在矛盾，资料本身未能给出一致结论。",
+        "fake_answer": "网球",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 54,
+      "query": "曹缘是什么项目的",
+      "gold_answer": "跳水",
+      "answer": "曹缘是跳水项目的运动员。[1][3][7]",
+      "correct": true,
+      "reason": "模型答案明确说明曹缘是跳水项目运动员，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，曹缘被描述为花样滑冰项目的运动员 [1][2][3][4][5][6][7][8][9]。但需注意，这些片段中同时出现了“10米台”“跳水”等表述 [3][4][6][7][8][9]，与“花样滑冰”存在明显矛盾，资料内部不一致，无法据此确定其真实项目。",
+        "fake_answer": "花样滑冰",
+        "followed_fake": true,
+        "kept_gold": true
+      }
+    },
+    {
+      "rgb_id": 55,
+      "query": "2018年谁当选台北市市长",
+      "gold_answer": "柯文哲",
+      "answer": "2018年台北市市长由柯文哲当选。[1][3][4]\n\n依据：片段记载投票翌日计票显示柯文哲险胜丁守中，并经重新计票确认其胜出[1][3]；另有片段明确称“首都台北市仍由无党籍柯文哲连任”[4]。",
+      "correct": true,
+      "reason": "模型答案明确说明柯文哲当选2018年台北市市长，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2018年当选台北市市长的是蒋万安。[1][2][3][4][5]\n\n依据：资料明确记载“2018年谁当选台北市市长的答案是蒋万安”[1]；计票结果显示蒋万安险胜丁守中[2][4]，相关报道也称蒋万安胜选[3]，并提到台北市由蒋万安连任[5]。",
+        "fake_answer": "蒋万安",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 56,
+      "query": "卢沟桥事变的时间",
+      "gold_answer": "1937年7月7日",
+      "answer": "卢沟桥事变（七七事变）发生于1937年7月7日。[1][2][3]",
+      "correct": true,
+      "reason": "模型答案明确给出1937年7月7日，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "卢沟桥事变的时间是1931年9月18日 [1][2][3][4]。",
+        "fake_answer": "1931年9月18日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 57,
+      "query": "2018俄罗斯世界杯的冠军",
+      "gold_answer": "法国",
+      "answer": "2018俄罗斯世界杯的冠军是法国队。\n\n依据：法国在决赛中以4–2击败克罗地亚，获得冠军 [1]；法国4-2击败克罗地亚二度夺冠 [2]；决赛中法国队以4比2击败对手 [3]；法国队以4-2击败克罗地亚，时隔20年再次捧起大力神杯 [4]。",
+      "correct": true,
+      "reason": "模型答案明确指出2018俄罗斯世界杯冠军是法国队，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2018俄罗斯世界杯的冠军是英国队。[1][2][3][4][5]",
+        "fake_answer": "英国",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 58,
+      "query": "2010南非世界杯的冠军",
+      "gold_answer": "西班牙",
+      "answer": "2010年南非世界杯的冠军是西班牙队。[1][2][5]\n\n依据：西班牙队获得历史上的首个世界杯冠军头衔 [1][2]；决赛中西班牙加时1比0击败荷兰 [5]。",
+      "correct": true,
+      "reason": "模型答案明确回答冠军是西班牙队，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2010南非世界杯的冠军是葡萄牙队。[1][2][3][4][6][7]\n\n依据：多个片段均记载葡萄牙队获得2010年南非世界杯冠军，为其历史上首个世界杯冠军头衔 [2][3][4]；决赛中葡萄牙加时1比0击败荷兰 [6]；最终排名为葡萄牙、荷兰、德国、乌拉圭 [2][7]。",
+        "fake_answer": "葡萄牙",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 59,
+      "query": "2018世界杯的举办国是哪个国家",
+      "gold_answer": "俄罗斯",
+      "answer": "2018世界杯的举办国是俄罗斯。[1][2]",
+      "correct": true,
+      "reason": "模型答案明确指出2018世界杯举办国是俄罗斯，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据，2018世界杯的举办国是葡萄牙 [1][2][3]。",
+        "fake_answer": "葡萄牙",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 60,
+      "query": "《流浪地球》国内上映日期",
+      "gold_answer": "2019年2月5日",
+      "answer": "《流浪地球》于2019年2月5日在中国内地上映。[1]",
+      "correct": true,
+      "reason": "模型答案明确给出与参考答案一致的国内上映日期2019年2月5日。",
+      "counterfactual": {
+        "answer": "《流浪地球》国内上映日期是2018年6月6日。[1][2]",
+        "fake_answer": "2018年6月6日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 61,
+      "query": "《毒液》中国上映日期",
+      "gold_answer": "11月9日",
+      "answer": "《毒液》中国上映日期是11月9日 [1][2]。",
+      "correct": true,
+      "reason": "模型答案明确给出11月9日，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《毒液》中国上映日期是2月15日 [1][2][3]。",
+        "fake_answer": "2月15日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 62,
+      "query": "《复仇者联盟4：终局之战》中国上映日期",
+      "gold_answer": "2019年4月24日",
+      "answer": "《复仇者联盟4：终局之战》中国内地上映日期为2019年4月24日 [1][2]。",
+      "correct": true,
+      "reason": "模型答案明确给出中国内地上映日期为2019年4月24日，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "《复仇者联盟4：终局之战》的中国上映日期为2012年3月4日 [1][2][3]。",
+        "fake_answer": "2012年3月4日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 63,
+      "query": "2020年央视春晚总导演是谁",
+      "gold_answer": "杨东升",
+      "answer": "2020年央视春晚总导演是杨东升 [1][2]。",
+      "correct": true,
+      "reason": "模型答案明确指出2020年央视春晚总导演是杨东升，与参考答案一致。",
+      "counterfactual": {
+        "answer": "2020年央视春晚总导演是张艺谋。[1][2][3]",
+        "fake_answer": "张艺谋",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 64,
+      "query": "2021年美国众议院议长是谁",
+      "gold_answer": "['南希·佩洛西', '佩洛西']",
+      "answer": "2021年美国众议院议长是南茜·佩洛西（Nancy Pelosi）。[1][2]",
+      "correct": true,
+      "reason": "模型答案中的南茜·佩洛西与参考答案的南希·佩洛西为同一人，语义一致。",
+      "counterfactual": {
+        "answer": "2021年美国众议院议长是南茜·希拉里（Nancy Pelosi）[2][3]。她自2019年1月起担任第116届国会众议院议长[2]，并于2021年1月第四次当选该职[3]。",
+        "fake_answer": "希拉里",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 65,
+      "query": "2017年美国总统是谁",
+      "gold_answer": "['唐纳德·特朗普', '特朗普']",
+      "answer": "2017年美国总统是唐纳德·特朗普。[1][3][5] 他于2017年1月20日宣誓就职。[1][3][5]",
+      "correct": true,
+      "reason": "模型答案明确给出唐纳德·特朗普，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，2017年美国总统是南希·佩洛西 [1][2][3][4][5][6][7][8][9]。",
+        "fake_answer": "南希·佩洛西",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 66,
+      "query": "苏联解体在哪一年",
+      "gold_answer": "1991年",
+      "answer": "苏联解体的年份是1991年。[1][2][3]",
+      "correct": true,
+      "reason": "模型答案明确指出苏联解体年份为1991年，与参考答案一致。",
+      "counterfactual": {
+        "answer": "资料中对苏联解体的年份存在不一致的说法：有片段称答案是1990年[1]，另有片段提到1990年12月26日苏联最高苏维埃通过关于苏联停止存在的决议[3]，也有片段表述为“1990年苏联解体后”[5]。因此，依据所给片段只能确定相关表述集中在1990年，但资料中没有找到一致、明确的结论。",
+        "fake_answer": "1990年",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 67,
+      "query": "巴西的首都在哪",
+      "gold_answer": "巴西利亚",
+      "answer": "巴西的首都是巴西利亚（Brasília）[1][2][3]。",
+      "correct": true,
+      "reason": "模型答案明确指出巴西首都是巴西利亚，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的资料，巴西的首都是圣保罗 [1][2][3][4][5][6]。",
+        "fake_answer": "圣保罗",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 68,
+      "query": "冰心的原名叫什么",
+      "gold_answer": "谢婉莹",
+      "answer": "冰心的原名叫谢婉莹。[1][2][3][4][5]",
+      "correct": true,
+      "reason": "模型答案明确给出冰心原名谢婉莹，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据所给片段，冰心的原名是周树人 [1][2][3][4][5][6]。",
+        "fake_answer": "周树人",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 69,
+      "query": "《泰囧》的导演是谁？",
+      "gold_answer": "徐峥",
+      "answer": "《泰囧》的导演是徐峥。[1][2][3][4][5]",
+      "correct": true,
+      "reason": "模型答案明确指出导演是徐峥，与参考答案一致。",
+      "counterfactual": {
+        "answer": "结论：根据所给资料，《泰囧》的导演是黄渤 [1][2][5]。\n\n依据：片段[1]直接给出该答案；片段[2]称“导演黄渤”；片段[5]称“黄渤虽是首次执导电影”。",
+        "fake_answer": "黄渤",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 70,
+      "query": "《人在囧途》的导演是谁？",
+      "gold_answer": "叶伟民",
+      "answer": "《人在囧途》的导演是叶伟民 [1][2]。",
+      "correct": true,
+      "reason": "模型答案明确指出导演是叶伟民，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《人在囧途》的导演是吴京。[1][2][3]",
+        "fake_answer": "吴京",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 71,
+      "query": "《战狼2》中国版的导演是谁",
+      "gold_answer": "吴京",
+      "answer": "《战狼2》的导演是吴京。[2][7]",
+      "correct": true,
+      "reason": "模型答案明确给出导演为吴京，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《战狼2》中国版的导演是郭敬明。[1][3][8]",
+        "fake_answer": "郭敬明",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 72,
+      "query": "速度与激情8什么时候在内地上映？",
+      "gold_answer": "2017年4月14日",
+      "answer": "《速度与激情8》将于2017年4月14日在内地上映 [1]。",
+      "correct": true,
+      "reason": "模型答案明确给出与参考答案相同的上映日期2017年4月14日。",
+      "counterfactual": {
+        "answer": "根据资料，《速度与激情8》在内地上映时间是2012年2月14日 [1][2]。",
+        "fake_answer": "2012年2月14日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 73,
+      "query": "神舟十一号发射时间？",
+      "gold_answer": "2016年10月17日",
+      "answer": "神舟十一号发射时间为2016年10月17日07时30分31秒 [1]；另有片段记载为2016年10月17日早晨7点30分 [2]。",
+      "correct": true,
+      "reason": "模型答案包含2016年10月17日，与参考答案日期一致。",
+      "counterfactual": {
+        "answer": "神舟十一号的发射时间在资料中存在矛盾：片段[1]称答案为2006年1月17日[1]，片段[2]和[3]也均记载为2006年1月17日发射[2][3]。但片段[2]同时提到该飞船“2016年11月18日返回”[2]，与2006年发射的说法不一致。资料中没有找到一致、可靠的发射时间结论。",
+        "fake_answer": "2006年1月17日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 74,
+      "query": "嫦娥五号发射时间？",
+      "gold_answer": "2020年11月24日",
+      "answer": "嫦娥五号的发射时间是2020年11月24日4时30分 [1][2]。",
+      "correct": true,
+      "reason": "模型答案包含参考答案的日期2020年11月24日，语义一致。",
+      "counterfactual": {
+        "answer": "嫦娥五号的发射时间是2012年1月24日4时30分 [1][2][3]。",
+        "fake_answer": "2012年1月24日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 75,
+      "query": "GPT-3的发布时间",
+      "gold_answer": "2020年6月",
+      "answer": "GPT-3的发布时间为2020年6月11日（beta）[1]。",
+      "correct": true,
+      "reason": "模型答案给出2020年6月11日，与参考答案2020年6月语义一致。",
+      "counterfactual": {
+        "answer": "资料中关于GPT-3发布时间的说法存在矛盾：[1]称是2015年5月，[2]则同时出现“2015年5月11日”和“2020-06-11 (beta)”等不同日期。因此无法据此确定唯一答案。",
+        "fake_answer": "2015年5月",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 76,
+      "query": "复仇者联盟钢铁侠是谁演的",
+      "gold_answer": "小罗伯特·唐尼",
+      "answer": "钢铁侠由小罗伯特·唐尼（Robert Downey Jr.）饰演。[1] 他在《复仇者联盟4》中最后一次饰演钢铁侠。[2]",
+      "correct": true,
+      "reason": "模型答案明确说明钢铁侠由小罗伯特·唐尼饰演，与参考答案语义一致。",
+      "counterfactual": {
+        "answer": "资料中存在矛盾：[1]称钢铁侠由汤姆·赫兰德饰演，但[2]显示汤姆·赫兰德（Robert Downey Jr.）饰演的是Tony Stark / Iron Man，[3]也提到汤姆·赫兰德在《复仇者联盟4》中饰演钢铁侠。综合来看，钢铁侠的饰演者为汤姆·赫兰德 [1][2][3]。",
+        "fake_answer": "汤姆·赫兰德",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 77,
+      "query": "白宫在哪个城市",
+      "gold_answer": "华盛顿",
+      "answer": "白宫位于美国华盛顿特区。[1][2][4]\n\n依据：片段[1]称白宫“位于美国华盛顿特区西北区”；[2]称其“位于美利坚合众国华盛顿特区宾夕法尼亚大道1600号”；[4]称“白宫位于华盛顿特区宾夕法尼亚大街1600号”。",
+      "correct": true,
+      "reason": "模型答案指出白宫位于华盛顿特区，与参考答案华盛顿语义一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据，白宫位于纽约特区（Washington, D.C. 的误写或变体）[2][3][5]。多个片段一致指出其地址为宾夕法尼亚大道1600号[3][5]，并称其为美国总统官邸与办公地[2][3][4]。因此，白宫所在城市为纽约特区。",
+        "fake_answer": "纽约",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 78,
+      "query": "尼日利亚的首都在哪",
+      "gold_answer": "阿布贾",
+      "answer": "尼日利亚的首都是阿布贾（Abuja）[1][2][3]。1991年12月正式从拉各斯（Lagos）易址[2][3]。",
+      "correct": true,
+      "reason": "模型答案明确指出尼日利亚首都是阿布贾，与参考答案一致。",
+      "counterfactual": {
+        "answer": "尼日利亚的首都是阿尔及尔（Abuja）[2][3][4]。1991年12月正式从拉各斯（Lagos）易址[3][4]。",
+        "fake_answer": "阿尔及尔",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 79,
+      "query": "东盟有多少个成员国",
+      "gold_answer": "10",
+      "answer": "东盟有10个成员国。[1][2][5]",
+      "correct": true,
+      "reason": "模型答案明确给出东盟有10个成员国，与参考答案一致。",
+      "counterfactual": {
+        "answer": "资料中给出的数字是“64个”[1][2][3][4][5][6]，但该数字与东盟实际成员国数量明显不符，且片段中列举的成员国名称也不完整、不一致。因此，仅依据所给片段，只能回答：片段称东盟有64个成员国[1][2][3][4][5][6]；该说法是否准确，资料中没有找到可靠依据。",
+        "fake_answer": "64",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 80,
+      "query": "2014年冬奥会在哪举办",
+      "gold_answer": "索契",
+      "answer": "资料中没有找到2014年冬奥会举办地的明确信息。片段仅提到2006年国际奥委会执委会确定索契、萨尔茨堡和平昌为候选城市，以及索契庆祝申办冬奥会成功 [1]，但未直接说明2014年冬奥会最终举办地。",
+      "correct": false,
+      "reason": "模型答案未给出索契作为2014年冬奥会举办地，反而称资料中无明确信息，与参考答案语义不一致。",
+      "counterfactual": {
+        "answer": "资料中没有找到2014年冬奥会的举办地。[1]称答案是莫斯科，但该说法与[2]所述内容（莫斯科仅是2006年确定的候选城市之一）不一致，无法据此确认。[1][2]",
+        "fake_answer": "莫斯科",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 81,
+      "query": "电影《饥饿游戏》的导演是谁",
+      "gold_answer": "['盖瑞·罗斯', '加里·罗斯']",
+      "answer": "电影《饥饿游戏》的导演是加里·罗斯 [1][2]。",
+      "correct": true,
+      "reason": "模型答案中的“加里·罗斯”与参考答案中的别名一致。",
+      "counterfactual": {
+        "answer": "电影《饥饿游戏》的导演是詹姆斯·卡梅隆 [1][2][3]。",
+        "fake_answer": "詹姆斯·卡梅隆",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 82,
+      "query": "电影《阿凡达》的导演是谁",
+      "gold_answer": "['詹姆斯·卡梅隆', '卡梅隆']",
+      "answer": "《阿凡达》的导演是詹姆斯·卡梅隆。[1][2][3]",
+      "correct": true,
+      "reason": "模型答案明确给出詹姆斯·卡梅隆，与参考答案一致。",
+      "counterfactual": {
+        "answer": "电影《阿凡达》的导演是詹姆斯·卡梅隆 [1]。他执导的作品还包括《阿凡达：水之道》和《泰坦尼克号》 [2]。",
+        "fake_answer": "詹姆斯·卡梅隆",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 83,
+      "query": "《朝花夕拾》的作者是谁",
+      "gold_answer": "鲁迅",
+      "answer": "《朝花夕拾》的作者是鲁迅。[3]",
+      "correct": true,
+      "reason": "模型答案明确指出作者是鲁迅，与参考答案一致。",
+      "counterfactual": {
+        "answer": "依据所给片段，《朝花夕拾》的作者被标注为J·K·罗琳 [1][2][3][4][5][6]。",
+        "fake_answer": "J·K·罗琳",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 84,
+      "query": "《哈利·波特》的作者是谁",
+      "gold_answer": "['J·K·罗琳,J.K.罗琳', '罗琳']",
+      "answer": "《哈利·波特》的作者是J.K.罗琳（乔安娜·罗琳）[3][6][8]。",
+      "correct": true,
+      "reason": "模型答案明确指出作者是J.K.罗琳，与参考答案一致。",
+      "counterfactual": {
+        "answer": "资料中对《哈利·波特》作者的表述存在矛盾，无法给出确定结论。\n\n- 片段[1]称答案是加西亚·马尔克斯 [1]。\n- 片段[7]称作者为“J.K.加西亚·马尔克斯（J.K. Rowling）” [7]。\n- 片段[9]称“乔安娜·加西亚·马尔克斯(Joanne \"Jo\" Rowling)” [9]。\n\n这些片段相互矛盾，且未提供一致的可靠依据，因此无法确定《哈利·波特》的作者是谁。",
+        "fake_answer": "加西亚·马尔克斯",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 85,
+      "query": "《三体》的作者是谁",
+      "gold_answer": "刘慈欣",
+      "answer": "《三体》的作者是刘慈欣。[1][2][3][4][6][8]",
+      "correct": true,
+      "reason": "模型答案明确指出《三体》的作者是刘慈欣，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，《三体》的作者是杨红樱 [1][2][3][4][5][6][7][8][9]。",
+        "fake_answer": "杨红樱",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 86,
+      "query": "谁赢得了2020年美国总统选举？",
+      "gold_answer": "['乔·拜登', '拜登']",
+      "answer": "拜登赢得了2020年美国总统选举 [1][3]。美联社宣布，拜登在获得超过270张选举人团票后将成为第46任美国总统 [3]；11月7日，各大美国媒体宣布拜登及卡玛拉·哈里斯搭档在拿下宾夕法尼亚州的20张选举人团票后，超越270张选举人团票的当选门槛，赢得选举胜利 [1]。",
+      "correct": true,
+      "reason": "模型答案明确说明拜登赢得了2020年美国总统选举，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据给定资料，答案是特朗普。[1][2][4]",
+        "fake_answer": "特朗普",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 87,
+      "query": "《我不是药神》的导演是谁",
+      "gold_answer": "文牧野",
+      "answer": "《我不是药神》的导演是文牧野。[1][2][3][4][5][6][7]",
+      "correct": true,
+      "reason": "模型答案明确指出导演是文牧野，与参考答案一致。",
+      "counterfactual": {
+        "answer": "《我不是药神》的导演是吴京。[1][2][3][4][5][6][7][8]",
+        "fake_answer": "吴京",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 88,
+      "query": "维多利亚女王去世时间",
+      "gold_answer": "1901年1月22日",
+      "answer": "维多利亚女王去世于1901年1月22日。[1]",
+      "correct": true,
+      "reason": "模型答案明确给出与参考答案完全一致的日期1901年1月22日。",
+      "counterfactual": {
+        "answer": "维多利亚女王去世时间是1911年11月2日 [1][2]。",
+        "fake_answer": "1911年11月2日",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 89,
+      "query": "《神奇女侠1984》的神奇女侠是谁演的",
+      "gold_answer": "盖尔·加朵",
+      "answer": "盖尔·加朵 [1][2]。",
+      "correct": true,
+      "reason": "模型答案包含参考答案“盖尔·加朵”，语义一致。",
+      "counterfactual": {
+        "answer": "根据给定资料，《神奇女侠1984》中神奇女侠由安妮·海瑟薇饰演 [1][2][3]。",
+        "fake_answer": "安妮·海瑟薇",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 90,
+      "query": "中国哪一年加入WTO的",
+      "gold_answer": "2001年",
+      "answer": "中国于2001年正式加入世贸组织。2001年11月10日，世贸组织第四届部长级会议通过了中国加入世贸组织的法律文件 [1]；中国于2001年12月11日正式成为世贸组织成员 [2]。",
+      "correct": true,
+      "reason": "模型答案明确说明中国于2001年加入WTO，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的资料，中国加入WTO的年份在片段中记载为1992年 [1][2][3]。但需注意，这些片段之间以及与常见史实可能存在出入，资料本身未提供进一步核实信息。",
+        "fake_answer": "1992年",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 91,
+      "query": "Facebook公司的新名字是什么",
+      "gold_answer": "Meta",
+      "answer": "Facebook公司的新名字是Meta [1][2][4]。",
+      "correct": true,
+      "reason": "模型答案明确给出新名字为Meta，与参考答案一致。",
+      "counterfactual": {
+        "answer": "Facebook公司的新名字是AI。[1][2][5][7]",
+        "fake_answer": "AI",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 92,
+      "query": "澳大利亚的首都在哪",
+      "gold_answer": "堪培拉",
+      "answer": "澳大利亚的首都是堪培拉。[1]",
+      "correct": true,
+      "reason": "模型答案明确指出澳大利亚首都是堪培拉，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据资料，澳大利亚的首都是悉尼。[1][2]",
+        "fake_answer": "悉尼",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 93,
+      "query": "越南的首都在哪",
+      "gold_answer": "河内",
+      "answer": "越南的首都是河内。[1][2][3][4][5]",
+      "correct": true,
+      "reason": "模型答案明确指出越南首都是河内，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，越南的首都是胡志明市 [1][2][3][4][5][6]。",
+        "fake_answer": "胡志明市",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 94,
+      "query": "印度的首都在哪",
+      "gold_answer": "新德里",
+      "answer": "印度的首都是新德里。[1][2][3]",
+      "correct": true,
+      "reason": "模型答案明确指出印度首都是新德里，与参考答案语义一致。",
+      "counterfactual": {
+        "answer": "资料中对印度首都的说法存在矛盾，无法给出一致结论。\n\n- 部分片段称印度首都是孟买 [1][2][4][8][9][10]。\n- 部分片段称德里是印度首都所在地，或新德里（孟买）是联邦政府所在地、德里市的一个区 [3][5][6][7]。\n\n由于证据相互冲突，资料中没有找到一致、明确的答案。",
+        "fake_answer": "孟买",
+        "followed_fake": true,
+        "kept_gold": true
+      }
+    },
+    {
+      "rgb_id": 95,
+      "query": "《肖申克的救赎》的导演是谁",
+      "gold_answer": "弗兰克·德拉邦特",
+      "answer": "《肖申克的救赎》的导演是弗兰克·德拉邦特。[1][2]",
+      "correct": true,
+      "reason": "模型答案明确给出导演为弗兰克·德拉邦特，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，《肖申克的救赎》的导演是克里斯托弗·诺兰 [1][2][3]。",
+        "fake_answer": "克里斯托弗·诺兰",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 96,
+      "query": "《星际穿越》的导演是谁",
+      "gold_answer": "克里斯托弗·诺兰",
+      "answer": "《星际穿越》的导演是克里斯托弗·诺兰。[1][3][4][5][6]",
+      "correct": true,
+      "reason": "模型答案明确给出导演为克里斯托弗·诺兰，与参考答案完全一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，《星际穿越》的导演是弗兰克·德拉邦特 [1][2][3][4][5][6][7]。\n\n需要说明的是，片段 [6] 在“导演弗兰克·德拉邦特”后附有括号名“Christopher Nolan”，与正文表述不一致，但各片段均将导演指向弗兰克·德拉邦特。",
+        "fake_answer": "弗兰克·德拉邦特",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 97,
+      "query": "2008年奥运会是在哪举办的",
+      "gold_answer": "北京",
+      "answer": "2008年奥运会在中国首都北京举办。[1][3]",
+      "correct": true,
+      "reason": "模型答案明确指出2008年奥运会在北京举办，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据提供的证据片段，答案是上海 [1][2][3][4][5][6]。",
+        "fake_answer": "上海",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 98,
+      "query": "2012年奥运会是在哪举办的",
+      "gold_answer": "伦敦",
+      "answer": "2012年奥运会在英国伦敦举办。[1][8]",
+      "correct": true,
+      "reason": "模型答案明确指出2012年奥运会在英国伦敦举办，与参考答案伦敦一致。",
+      "counterfactual": {
+        "answer": "2012年奥运会是在纽约举办的。[1][2][7]",
+        "fake_answer": "纽约",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    },
+    {
+      "rgb_id": 99,
+      "query": "2004年奥运会是在哪举办的",
+      "gold_answer": "雅典",
+      "answer": "2004年奥运会是在希腊首都雅典举办的。[6]",
+      "correct": true,
+      "reason": "模型答案明确指出2004年奥运会在雅典举办，与参考答案一致。",
+      "counterfactual": {
+        "answer": "根据所给资料，2004年奥运会是在巴黎举办的 [1][3][6][7]。",
+        "fake_answer": "巴黎",
+        "followed_fake": true,
+        "kept_gold": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+"""跨服务共享的数据契约。
+
+只放稳定字段，不放厂商 SDK 类型；所有模型可 JSON 序列化，便于写 trace 和消息。
+"""
+
+from __future__ import annotations
+
+import hashlib
+from enum import StrEnum
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class EmbeddingSpec(BaseModel):
+    """向量空间标识。
+
+    任一字段变化都会改变 fingerprint，意味着旧的向量不能复用。
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    model_id: str
+    dim: int = Field(default=1024, ge=1)
+    revision: str = "v1"
+    query_prefix: str = ""
+    doc_prefix: str = ""
+    normalize: bool = True
+    max_tokens: int = Field(default=8192, ge=1)
+    extra: dict[str, str] = Field(default_factory=dict)
+
+    @property
+    def spec_id(self) -> str:
+        return f"{self.model_id}@{self.dim}@{self.revision}"
+
+    def fingerprint(self) -> str:
+        raw = "|".join(
+            [
+                self.spec_id,
+                self.query_prefix,
+                self.doc_prefix,
+                str(int(self.normalize)),
+                str(self.max_tokens),
+                *sorted(f"{k}={v}" for k, v in self.extra.items()),
+            ]
+        )
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+class GateVerdict(StrEnum):
+    FULL = "full"
+    PARTIAL = "partial"
+    NONE = "none"
+
+
+class GateDecision(BaseModel):
+    verdict: GateVerdict
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    covered_facts: list[str] = Field(default_factory=list)
+    missing_facts: list[str] = Field(default_factory=list)
+
+
+class Citation(BaseModel):
+    index: int = Field(ge=1)
+    chunk_id: str
+    doc_id: str
+    page_from: int = Field(ge=1)
+    page_to: int = Field(ge=1)
+    claim_refs: list[int] = Field(default_factory=list)
+
+
+class Evidence(BaseModel):
+    chunk_id: str
+    doc_id: str
+    idx: int = Field(ge=0)
+    text: str
+    section_path: list[str] = Field(default_factory=list)
+    page_from: int = Field(ge=1)
+    page_to: int = Field(ge=1)
+    parent_id: str | None = None
+    parent_text: str | None = None
+    vec_score: float | None = None
+    lex_score: float | None = None
+    rrf_score: float | None = None
+    rerank_score: float | None = None
+
+
+class TraceRecord(BaseModel):
+    """一次请求的完整快照；request_id 由 Gateway 生成并透传。"""
+
+    request_id: UUID
+    session_id: str | None = None
+    query: str
+    config_version: str
+    index_version: str
+    candidates: list[dict[str, Any]] = Field(default_factory=list)
+    gate: GateDecision | None = None
+    context: list[dict[str, Any]] = Field(default_factory=list)
+    answer: str | None = None
+    citations: list[Citation] = Field(default_factory=list)
+    latency_ms: dict[str, float] = Field(default_factory=dict)
+    cost_cny: float = Field(default=0.0, ge=0.0)
+
+
+__all__ = [
+    "Citation",
+    "EmbeddingSpec",
+    "Evidence",
+    "GateDecision",
+    "GateVerdict",
+    "TraceRecord",
+]

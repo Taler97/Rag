@@ -1,0 +1,1056 @@
+{
+  "config": {
+    "queries": 100,
+    "top_k": 10,
+    "recall_k": 50,
+    "rerank_top_n": 50,
+    "rerank": true,
+    "embedding": "qwen3-embedding-0.6b@1024@v1"
+  },
+  "groups": {
+    "all": {
+      "n": 100,
+      "hit@1": 0.72,
+      "hit@5": 0.93,
+      "hit@10": 0.96,
+      "mrr": 0.8092777777777778
+    },
+    "qtype=direct": {
+      "n": 50,
+      "hit@1": 0.84,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.9083333333333333
+    },
+    "kind=en": {
+      "n": 50,
+      "hit@1": 0.6,
+      "hit@5": 0.9,
+      "hit@10": 0.92,
+      "mrr": 0.7168888888888888
+    },
+    "qtype=paraphrase": {
+      "n": 50,
+      "hit@1": 0.6,
+      "hit@5": 0.86,
+      "hit@10": 0.92,
+      "mrr": 0.7102222222222223
+    },
+    "kind=scanned": {
+      "n": 10,
+      "hit@1": 0.6,
+      "hit@5": 0.8,
+      "hit@10": 1.0,
+      "mrr": 0.7333333333333333
+    },
+    "kind=zh": {
+      "n": 40,
+      "hit@1": 0.9,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.94375
+    }
+  },
+  "records": [
+    {
+      "qid": "q0000",
+      "query": "Al2C单层吸附不同层数锂时，电子局域函数（ELF）如何变化？",
+      "gold": "doc_07fbe88b1ba1:v1:00010",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0001",
+      "query": "随着锂层变多，Al2C材料表面的电子分布有什么特点？",
+      "gold": "doc_07fbe88b1ba1:v1:00010",
+      "rank": 4,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.25
+    },
+    {
+      "qid": "q0002",
+      "query": "使用什么软件和泛函方法进行密度泛函理论计算？",
+      "gold": "doc_07fbe88b1ba1:v1:00012",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0003",
+      "query": "做电子结构模拟时，用的是哪个计算程序和哪种处理电子交换关联的方法？",
+      "gold": "doc_07fbe88b1ba1:v1:00012",
+      "rank": 3,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "qid": "q0004",
+      "query": "Which lithium metal surface is least prone to pitting during discharge according to the study?",
+      "gold": "doc_12b69f5e9318:v1:00002",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0005",
+      "query": "Which face of lithium metal is most resistant to developing holes and dents when it's being used up in a battery?",
+      "gold": "doc_12b69f5e9318:v1:00002",
+      "rank": 9,
+      "hit@1": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 1.0,
+      "mrr": 0.1111111111111111
+    },
+    {
+      "qid": "q0006",
+      "query": "在(110)晶面中，为什么采用按邻居数量加权平均的方式来处理不同类型的原子间相互作用？",
+      "gold": "doc_12b69f5e9318:v1:00004",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0007",
+      "query": "对于锂的(110)表面，为啥要把各种两两作用混在一起算个平均值，而且还要按周围邻居多少来分配权重？",
+      "gold": "doc_12b69f5e9318:v1:00004",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0008",
+      "query": "哪些研究论文介绍了GPAW软件的电子结构计算方法？",
+      "gold": "doc_12b69f5e9318:v1:00014",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0009",
+      "query": "哪篇文献讲了用GPAW做电子结构模拟的具体做法？",
+      "gold": "doc_12b69f5e9318:v1:00014",
+      "rank": 3,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "qid": "q0010",
+      "query": "How was the interaction parameter ϵVV − ϵLL estimated using DFT calculations with vacancies?",
+      "gold": "doc_12b69f5e9318:v1:00016",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0011",
+      "query": "What method was used to figure out the energy difference between two nearby vacancies and a perfect crystal?",
+      "gold": "doc_12b69f5e9318:v1:00016",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0012",
+      "query": "Perdew、Burke 和 Ernzerhof 在 1996 年提出的 GGA 简化方法发表在哪个期刊上？",
+      "gold": "doc_12b69f5e9318:v1:00017",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0013",
+      "query": "那篇把广义梯度近似变简单的论文，是登在什么物理类杂志上的？",
+      "gold": "doc_12b69f5e9318:v1:00017",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0014",
+      "query": "上海合作组织如何体现‘上海精神’在解决地区和国际问题中的作用？",
+      "gold": "doc_12ed1a000caa:v1:00002",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0015",
+      "query": "上合组织用什么方式来处理区域和全球的矛盾与争端？",
+      "gold": "doc_12ed1a000caa:v1:00002",
+      "rank": 6,
+      "hit@1": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 1.0,
+      "mrr": 0.16666666666666666
+    },
+    {
+      "qid": "q0016",
+      "query": "习近平主席在上海合作组织阿斯塔纳峰会上提出的'五个共同家园'具体指哪些方面？",
+      "gold": "doc_12ed1a000caa:v1:00009",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0017",
+      "query": "中方在上合组织峰会上提到要共建哪五类合作目标？",
+      "gold": "doc_12ed1a000caa:v1:00009",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0018",
+      "query": "中国在上海合作组织中扮演什么角色？",
+      "gold": "doc_12ed1a000caa:v1:00011",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0019",
+      "query": "中国在上合组织里起什么作用？",
+      "gold": "doc_12ed1a000caa:v1:00011",
+      "rank": 6,
+      "hit@1": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 1.0,
+      "mrr": 0.16666666666666666
+    },
+    {
+      "qid": "q0020",
+      "query": "中国和塔吉克斯坦宣布建立什么类型的战略合作关系？",
+      "gold": "doc_12ed1a000caa:v1:00021",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0021",
+      "query": "中塔两国这次决定升级成哪一类长期合作模式？",
+      "gold": "doc_12ed1a000caa:v1:00021",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0022",
+      "query": "人类命运共同体理念是在哪次上合组织峰会上首次写入成果宣言的？",
+      "gold": "doc_12ed1a000caa:v1:00033",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0023",
+      "query": "上合组织哪一年在青岛开会时把共建人类命运共同体定为共同目标？",
+      "gold": "doc_12ed1a000caa:v1:00033",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0024",
+      "query": "绿证的环境权益属性能否直接参与碳市场交易？",
+      "gold": "doc_14bd355f7daf:v1:00008",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0025",
+      "query": "绿证算不算碳市场里能用的减排凭证？",
+      "gold": "doc_14bd355f7daf:v1:00008",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0026",
+      "query": "绿证的环境属性如何与碳市场衔接以实现环境价值变现？",
+      "gold": "doc_14bd355f7daf:v1:00011",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0027",
+      "query": "绿色电力证书的环保好处怎么才能在卖碳的地方也得到认可和使用？",
+      "gold": "doc_14bd355f7daf:v1:00011",
+      "rank": 4,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.25
+    },
+    {
+      "qid": "q0028",
+      "query": "极目系列传感器突破了哪些共性核心技术？",
+      "gold": "doc_14bd355f7daf:v1:00012",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0029",
+      "query": "极目传感器在测量和供电通信方面有哪些关键技术创新？",
+      "gold": "doc_14bd355f7daf:v1:00012",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0030",
+      "query": "碱性水电解槽还有多少降本空间？",
+      "gold": "doc_14bd355f7daf:v1:00017",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0031",
+      "query": "现在做碱性制氢设备还能不能更便宜些？",
+      "gold": "doc_14bd355f7daf:v1:00017",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0032",
+      "query": "2024年全球LNG供应增速预计是多少，与2016至2020年相比如何？",
+      "gold": "doc_18ccda0d78ea:v1:00010",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0033",
+      "query": "今年全球液化天然气的产量增长速度大概有多少，比过去五年平均涨得快还是慢？",
+      "gold": "doc_18ccda0d78ea:v1:00010",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0034",
+      "query": "美国可再生能源发展面临哪些主要障碍？",
+      "gold": "doc_18ccda0d78ea:v1:00013",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0035",
+      "query": "现在美国搞风能太阳能，为啥很多项目干不下去？",
+      "gold": "doc_18ccda0d78ea:v1:00013",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0036",
+      "query": "沙特可再生能源地理调查项目将安装多少个测量站？",
+      "gold": "doc_18ccda0d78ea:v1:00015",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0037",
+      "query": "沙特打算建多少个用来测太阳能和风能的监测点？",
+      "gold": "doc_18ccda0d78ea:v1:00015",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0038",
+      "query": "钱团间堤的总长度是多少，以及它是如何划分责任段的？",
+      "gold": "doc_18d073d571b1:v1:00011",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0039",
+      "query": "这条堤坝一共多长，又是怎么分给不同人负责看守的？",
+      "gold": "doc_18d073d571b1:v1:00011",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0040",
+      "query": "党的最大政治优势是什么？",
+      "gold": "doc_18d073d571b1:v1:00014",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0041",
+      "query": "党最厉害的看家本领是哪一条？",
+      "gold": "doc_18d073d571b1:v1:00014",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0042",
+      "query": "压缩空气储能电站最关键的智能监测与控制技术是什么？",
+      "gold": "doc_18d073d571b1:v1:00024",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0043",
+      "query": "储气和发电时，靠什么系统来实时盯住设备运行状况并发出警报？",
+      "gold": "doc_18d073d571b1:v1:00024",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0044",
+      "query": "为什么在快充快放条件下，锂金属电极界面的动力学行为不能用Butler-Volmer模型准确描述？",
+      "gold": "doc_1932d672b4b6:v1:00002",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0045",
+      "query": "锂金属电池在充电和放电速度很快的时候，为啥传统动力学公式算不准界面反应速度？",
+      "gold": "doc_1932d672b4b6:v1:00002",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0046",
+      "query": "What is the Butler-Volmer model's expression for the reduction rate constant in terms of overpotential and transfer coefficient?",
+      "gold": "doc_1932d672b4b6:v1:00005",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0047",
+      "query": "How does the Butler-Volmer equation describe how the speed of the reduction reaction changes when you increase the extra voltage applied?",
+      "gold": "doc_1932d672b4b6:v1:00005",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0048",
+      "query": "What are the advantages of LiFePO4 cathodes for extreme fast charging applications?",
+      "gold": "doc_1932d672b4b6:v1:00008",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0049",
+      "query": "Why is lithium iron phosphate a good choice for batteries that need to charge very quickly?",
+      "gold": "doc_1932d672b4b6:v1:00008",
+      "rank": 5,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.2
+    },
+    {
+      "qid": "q0050",
+      "query": "How do the reorganization energy values from the MHC model compare to those from the M-H model across the four solvents?",
+      "gold": "doc_1932d672b4b6:v1:00018",
+      "rank": 3,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "qid": "q0051",
+      "query": "Do the energy numbers from the MHC method usually come out smaller than those from the M-H method for each of the four liquids?",
+      "gold": "doc_1932d672b4b6:v1:00018",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0052",
+      "query": "Why is the MHC model recommended over the M-H model for lithium electrode kinetics in battery models?",
+      "gold": "doc_1932d672b4b6:v1:00029",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0053",
+      "query": "Which model is better for predicting how lithium batteries behave during very fast charging, and why?",
+      "gold": "doc_1932d672b4b6:v1:00029",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0054",
+      "query": "冀中能源集团在华北型煤田底板奥灰水防治方面采用了哪些技术手段？",
+      "gold": "doc_19a19423d7f0:v1:00015",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0055",
+      "query": "大水矿区的这家煤炭企业是怎么防止地下水突然大量涌出的？",
+      "gold": "doc_19a19423d7f0:v1:00015",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0056",
+      "query": "《淘汰目录》中针对煤矿的落后设备具体是哪一项？",
+      "gold": "doc_19a19423d7f0:v1:00016",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0057",
+      "query": "这次要淘汰的煤矿用的不合规运输车叫什么名字？",
+      "gold": "doc_19a19423d7f0:v1:00016",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0058",
+      "query": "我国目前海拔最高的220千伏输变电工程是哪一个？",
+      "gold": "doc_19a19423d7f0:v1:00019",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0059",
+      "query": "现在国内哪个220千伏的电力工程建在最高的地方？",
+      "gold": "doc_19a19423d7f0:v1:00019",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0060",
+      "query": "国网浙江电力与浙江大学共建了哪些联合研究中心？",
+      "gold": "doc_19a19423d7f0:v1:00020",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0061",
+      "query": "浙江电力和浙大一起设立了什么类型的研究机构？",
+      "gold": "doc_19a19423d7f0:v1:00020",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0062",
+      "query": "阳光之乡声明中提出的'21世纪20年代强化气候行动工作组'将重点推进哪8个方面的具体行动？",
+      "gold": "doc_210664b88b93:v1:00004",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0063",
+      "query": "中美两国在气候合作上新成立的工作组，接下来会优先推动哪些实际落地的事情？",
+      "gold": "doc_210664b88b93:v1:00004",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0064",
+      "query": "阳光之乡声明中提出的2030年CCUS合作项目目标具体是什么？",
+      "gold": "doc_210664b88b93:v1:00014",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0065",
+      "query": "中美两国计划在2030年前共同推进多少个大规模碳捕集利用和封存项目？",
+      "gold": "doc_210664b88b93:v1:00014",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0066",
+      "query": "What are the main advantages of using solid-state electrolytes instead of liquid ones in sodium-based batteries?",
+      "gold": "doc_30459a2537dd:v1:00003",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0067",
+      "query": "Why are solid electrolytes considered safer and better for the environment than liquid ones in sodium batteries?",
+      "gold": "doc_30459a2537dd:v1:00003",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0068",
+      "query": "为什么钠金属电池采用固态电解质有助于减少对氟化物的依赖？",
+      "gold": "doc_30459a2537dd:v1:00010",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0069",
+      "query": "用固体材料做电池电解质，为啥能少用那些难分解又有毒的含氟化学品？",
+      "gold": "doc_30459a2537dd:v1:00010",
+      "rank": 5,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.2
+    },
+    {
+      "qid": "q0070",
+      "query": "哪些性能指标对钠离子固态电解质的实际应用至关重要？",
+      "gold": "doc_30459a2537dd:v1:00014",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0071",
+      "query": "判断一种钠离子固态电解质能不能用，主要看哪些方面？",
+      "gold": "doc_30459a2537dd:v1:00014",
+      "rank": null,
+      "hit@1": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "qid": "q0072",
+      "query": "为什么硫化物基钠离子导体适合用于柔性电池器件？",
+      "gold": "doc_30459a2537dd:v1:00020",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0073",
+      "query": "为啥这类钠离子导电材料能用在可弯曲的电池里？",
+      "gold": "doc_30459a2537dd:v1:00020",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0074",
+      "query": "在固态钠电池中，陶瓷-聚合物复合电解质如何通过界面效应提升钠离子电导率？",
+      "gold": "doc_30459a2537dd:v1:00022",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0075",
+      "query": "为什么把陶瓷材料加到塑料电解质里能让钠离子跑得更快更稳？",
+      "gold": "doc_30459a2537dd:v1:00022",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0076",
+      "query": "为什么钠合金负极材料能抑制钠枝晶的形成和生长？",
+      "gold": "doc_30459a2537dd:v1:00041",
+      "rank": 3,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "qid": "q0077",
+      "query": "用锡或锑做的钠电池负极，为啥不容易长出针状的钠金属？",
+      "gold": "doc_30459a2537dd:v1:00041",
+      "rank": null,
+      "hit@1": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "qid": "q0078",
+      "query": "What is the capacity retention after 50 cycles for the solid-state full cell with Na15Sn4 anode and Na2S cathode?",
+      "gold": "doc_30459a2537dd:v1:00043",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0079",
+      "query": "How much of its original capacity does the sodium-tin/sodium sulfide battery keep after 50 charge-discharge rounds?",
+      "gold": "doc_30459a2537dd:v1:00043",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0080",
+      "query": "Na15Sn4负极搭配TiS2正极时，使用不同晶相的Na3SbS4电解质，其室温离子电导率是多少？",
+      "gold": "doc_30459a2537dd:v1:00048",
+      "rank": 4,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.25
+    },
+    {
+      "qid": "q0081",
+      "query": "用锡钠合金做负极、二硫化钛做正极，配上硫锑钠电解质，常温下导电能力数值是多少？",
+      "gold": "doc_30459a2537dd:v1:00048",
+      "rank": null,
+      "hit@1": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "qid": "q0082",
+      "query": "钠-氧气电池放电过程中会生成哪些钠的氧化物？",
+      "gold": "doc_30459a2537dd:v1:00049",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0083",
+      "query": "钠空气电池在放电时会产生哪几种含钠的氧化物？",
+      "gold": "doc_30459a2537dd:v1:00049",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0084",
+      "query": "哪些研究探讨了钠离子电池用硫化物/PVDF-HFP复合电解质在固态钠金属电池中的应用？",
+      "gold": "doc_30459a2537dd:v1:00058",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0085",
+      "query": "有没有论文讲过把硫化物和PVDF-HFP混合做成超薄电解质，用在钠金属做的固态电池里？",
+      "gold": "doc_30459a2537dd:v1:00058",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0086",
+      "query": "哪些研究探讨了Na3V2(PO4)2F3作为钠离子电池高压正极材料的电子电导率与界面相容性协同效应？",
+      "gold": "doc_30459a2537dd:v1:00059",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0087",
+      "query": "有没有论文分析过磷酸钒钠这种高压电池正极材料，怎样让它的导电性和表面匹配性一起发挥作用？",
+      "gold": "doc_30459a2537dd:v1:00059",
+      "rank": null,
+      "hit@1": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "qid": "q0088",
+      "query": "哪些研究探讨了硼氢化物类电解质在全固态电池中的应用前景？",
+      "gold": "doc_30459a2537dd:v1:00063",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0089",
+      "query": "有没有论文分析硼氢化物材料用作固态电池导电介质的现状和未来可能？",
+      "gold": "doc_30459a2537dd:v1:00063",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0090",
+      "query": "哪些研究探讨了室温固态钠硫电池的实现方法？",
+      "gold": "doc_30459a2537dd:v1:00070",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0091",
+      "query": "有没有不用高温就能工作的钠和硫做的充电电池，相关论文有哪些？",
+      "gold": "doc_30459a2537dd:v1:00070",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0092",
+      "query": "中广核能源国际在‘一带一路’能源合作中如何体现绿色动能？",
+      "gold": "doc_30ed2dae0d8e:v1:00000",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0093",
+      "query": "这家央企在海外能源项目里是怎么推动环保电力发展的？",
+      "gold": "doc_30ed2dae0d8e:v1:00000",
+      "rank": 2,
+      "hit@1": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "qid": "q0094",
+      "query": "中广核能源国际在东南亚规模最大的联合循环燃气发电厂位于哪个国家，年发电量能满足当地多少比例的用电需求？",
+      "gold": "doc_30ed2dae0d8e:v1:00002",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0095",
+      "query": "中广核在马来西亚建的效率最高的燃气电厂一年能供应马来半岛大约几成的家庭用电？",
+      "gold": "doc_30ed2dae0d8e:v1:00002",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0096",
+      "query": "中广核能源国际在国际化经营中如何通过属地化招聘和培养促进当地就业与人才培养？",
+      "gold": "doc_30ed2dae0d8e:v1:00008",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0097",
+      "query": "这家公司在海外项目所在国招本地人上班并培训他们，具体做了哪些事来帮当地人找工作和学本事？",
+      "gold": "doc_30ed2dae0d8e:v1:00008",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0098",
+      "query": "呼图壁储气库第十一注气期累计注气量是多少？",
+      "gold": "doc_30ed2dae0d8e:v1:00016",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "qid": "q0099",
+      "query": "新疆那个最大的地下天然气储存设施，最近一个注气周期往里打了多少气？",
+      "gold": "doc_30ed2dae0d8e:v1:00016",
+      "rank": 1,
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr": 1.0
+    }
+  ]
+}

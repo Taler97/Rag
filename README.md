@@ -1,0 +1,141 @@
+# RAG v1
+
+面向中文 / 英文文档的检索增强问答系统，目标是让每一层都**可回放、可归因、可评测**：请求留 trace，bad case 能定位到阶段，任何改动都有离线门槛和回滚点。
+
+> 这是一个作品集项目，不是开箱即用的产品。评测数据、本地模型服务、部分 M2 功能目前不在仓库内，见 [已知缺口](#已知缺口)。
+
+## 当前状态
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 36 passed / 4 skipped |
+| M1 检索与反馈 | 完成 | 33 文档 / 1001 chunk；hit@1 0.670、hit@5 0.900 |
+| M2 闸门、生成、归因、日报告 | 部分完成 | 答案链路已通；shadow / canary / 控制器未做 |
+| M3 控制器与语料增长 | 未开始 | — |
+
+完整设计与实测记录见 [docs/development-guide.md](docs/development-guide.md)。
+
+## 架构
+
+```text
+Client ──> Gateway (Go) ──> Query (Python) ─┐
+                       └──> Ingest (CLI)    ├──> PostgreSQL 16 + pgvector
+                       └──> Eval / Autopilot┘
+                                  │
+                                  ▼
+                     本地模型服务 :8770-8773
+                Embedding / Rerank / NLI / LLM
+```
+
+- 在线链路：召回 → 精排 → 可答性闸门 → 带引用生成
+- 离线链路：解析 → 父子块切分 → 子块向量化 → 同事务落库
+- 闭环链路：trace → 抽样 → 归因 → 参数变更 → 灰度 → 采纳 / 回滚
+
+## 快速开始
+
+前置：Python 3.12、Docker（或可连的 pgvector 实例）、Git。跑本地模型服务另需 GPU 与约 10 GB 权重。
+
+```powershell
+# 1. 依赖
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+
+# 2. 配置（config.yaml 与 .env 都不入库）
+Copy-Item config.example.yaml config.yaml
+Copy-Item .env.example .env
+
+# 3. 数据库
+docker compose up -d rag-postgres
+.\.venv\Scripts\python.exe -m rag.cli migrate
+
+# 4. 模型服务：见 docs/runbook.md#模型服务
+
+# 5. 冒烟
+.\.venv\Scripts\python.exe -m rag.cli config show
+.\.venv\Scripts\python.exe -m rag.cli search "磷酸铁锂和三元锂怎么选？"
+.\.venv\Scripts\python.exe -m pytest
+```
+
+没有数据库和模型服务时，`pytest` 仍应 **36 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
+
+也可以直接用统一入口：
+
+```powershell
+.\scripts\dev.ps1 setup     # 建 venv 并安装依赖
+.\scripts\dev.ps1 migrate   # 执行迁移
+.\scripts\dev.ps1 test      # 跑测试
+.\scripts\dev.ps1 lint      # ruff + mypy
+```
+
+## 常用命令
+
+| 命令 | 作用 |
+|---|---|
+| `rag config show` | 打印生效配置（DSN 已脱敏） |
+| `rag migrate [--dry-run]` | 执行 `migrations/*.sql`，幂等 |
+| `rag search "<query>" [--no-rerank] [--json]` | 检索证据 |
+| `rag ingest-ir --ir <ir.json> [--source <pdf>] [--activate]` | 单份 IR 入库 |
+| `rag ingest-legacy --runs runs.jsonl --storage <dir> [--activate]` | 批量导入旧项目 IR |
+| `rag ingest-rgb --path <rgb.jsonl> [--limit N] [--activate]` | 导入 RGB 基准 |
+| `rag eval-l1 --queries <queries.jsonl>` | L1 检索指标 |
+| `rag eval-rgb --path <rgb.jsonl> [--llm-judge]` | RGB 检索 + 答案评测 |
+| `rag oracle-rgb --rgb <rgb.jsonl>` | 金标上下文答案测试 |
+| `rag eval-consistency --rgb <rgb.jsonl>` | 近重复冲突检测 |
+| `rag eval-nli --rgb <rgb.jsonl>` | NLI / 规则 + NLI 冲突验证 |
+| `rag trace get <request_id>` | 查看单次请求链路 |
+| `rag report daily` | 日报告与抽样 |
+| `rag attribute --request-id <id>` | 单条 trace 失败归因 |
+| `rag jobs stats` / `rag jobs enqueue --kind eval` | 任务队列 |
+
+## 目录结构
+
+```text
+src/rag/            # Python 业务代码（Query / Ingest / Eval 共用）
+  core/             # 配置、契约、日志
+  store/            # PostgreSQL 访问、迁移、任务队列
+  providers/        # embedding / rerank / llm / nli 端口与适配器
+  ingestion/        # 入库 pipeline、批量导入、RGB
+  retrieval/        # 召回、精排、上下文装配
+  answer/           # 闸门、生成、引用校验
+  analysis/         # 近重复一致性、NLI
+  eval/             # 数据集、指标、judge、归因、抽样
+  api/              # Query HTTP / SSE
+gateway/            # Go 网关（鉴权、限流、request_id、SSE 透传）
+services/           # 本地模型服务（bge-m3 / qwen3-rerank / nli）
+migrations/         # SQL 迁移
+deploy/             # Dockerfile 与 Caddy
+bench/              # 数据集、探针与评测报告
+tests/              # pytest
+docs/               # 设计与运行文档
+```
+
+## 文档
+
+| 文档 | 回答什么 |
+|---|---|
+| [development-guide.md](docs/development-guide.md) | 为什么这样设计：架构、数据模型、评测门槛、调参闭环 |
+| [runbook.md](docs/runbook.md) | 怎么跑起来：环境、数据库、模型服务、测试、常见报错 |
+| [data.md](docs/data.md) | 用什么数据：资产清单、数据格式、缺失影响 |
+| [adr/](docs/adr/README.md) | 为什么这样选：9 条架构决策记录 |
+
+建议阅读顺序：README → runbook → data → 开发文档的「技术选型」（第 5 章）与「部署与运维」（第 13 章）→ `adr/`。模型对比与部署方式都在开发文档里，可直接分享。
+
+## 协作
+
+| 入口 | 内容 |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 分支、commit、合并门禁、评测要求、数据与密钥规则 |
+| [CODEOWNERS](.github/CODEOWNERS) | 分块评审范围（当前指向 @Taler97） |
+| [ci.yml](.github/workflows/ci.yml) | ruff + mypy + pytest（带 pgvector）+ Go 测试 |
+| [PR 模板](.github/pull_request_template.md) / [issue 模板](.github/ISSUE_TEMPLATE) | 统一描述与实验记录格式 |
+
+要点：`main` 保持可运行；改动走分支 + PR，至少 1 人 approve 且 CI 全绿后合并；影响检索、生成、切分的 PR 必须附评测报告。
+
+## 已知缺口
+
+1. **默认配置指向的 `:8770` 模型服务不在本仓库**，它来自旧项目；仓库自带的是 `:8771` BGE-M3、`:8772` Qwen3-Reranker、`:8773` NLI。切换方式见 runbook。
+2. **评测原始数据不在仓库**：33 份语料、300 条机器 query、RGB 100 条在外部目录（可向维护者获取），`bench/datasets/` 只有 3 条格式样例；评测报告已入库。
+3. **Ingest HTTP 上传未实现**：`POST /v1/documents` 仍返回 501，入库走 CLI。
+4. **M2 未闭环**：shadow 模拟、canary 分流、热参数控制器、护栏自动回滚尚未完成。
+5. **CODEOWNERS 目前只有一位维护者**，第二位加入后按模块拆分；CI 尚未在 GitHub 上实际运行验证。
+6. **模型服务依赖未锁定**：`services/` 下没有 requirements，需要现成的 torch + transformers 环境。

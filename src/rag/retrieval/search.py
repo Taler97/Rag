@@ -1,0 +1,86 @@
+"""在线检索编排：向量召回 → 精排 → 父块回带。"""
+
+from __future__ import annotations
+
+from time import perf_counter
+
+from psycopg import Connection
+
+from rag.core.config import Settings
+from rag.core.contracts import Evidence
+from rag.providers.embedding import Embedder
+from rag.providers.rerank import Reranker
+from rag.store.documents import get_active_spec
+from rag.store.search import fetch_parents, row_to_evidence, search_dense
+
+
+def retrieve(
+    conn: Connection[dict],
+    *,
+    query: str,
+    embedder: Embedder,
+    reranker: Reranker | None,
+    settings: Settings,
+    top_k: int | None = None,
+    recall_k: int | None = None,
+    rerank_top_n: int | None = None,
+    doc_ids: list[str] | None = None,
+) -> tuple[list[Evidence], dict[str, float]]:
+    spec_id = get_active_spec(conn)
+    if not spec_id:
+        raise RuntimeError("rag.active_spec 为空，请先执行入库")
+    if spec_id != embedder.spec.spec_id:
+        raise ValueError(
+            f"embedder 向量空间 {embedder.spec.spec_id} 与索引 {spec_id} 不一致"
+        )
+
+    started = perf_counter()
+    vector = embedder.embed_query(query)
+    embedded = perf_counter()
+
+    rows = search_dense(
+        conn,
+        vector=vector,
+        spec_id=spec_id,
+        limit=recall_k or settings.retrieval.recall_k,
+        doc_ids=doc_ids,
+    )
+    searched = perf_counter()
+    evidences = [row_to_evidence(row) for row in rows]
+
+    reranked = searched
+    if reranker is not None and evidences:
+        ranked = reranker.rerank(
+            query,
+            [item.text for item in evidences],
+            top_n=rerank_top_n or settings.retrieval.rerank_top_n,
+        )
+        evidences = [
+            evidences[index].model_copy(update={"rerank_score": score})
+            for index, score in ranked
+        ]
+        reranked = perf_counter()
+    else:
+        evidences.sort(key=lambda item: item.vec_score or 0.0, reverse=True)
+
+    selected = evidences[: top_k or settings.retrieval.top_k]
+    parent_ids = [item.parent_id for item in selected if item.parent_id]
+    parents = fetch_parents(conn, parent_ids)
+    selected = [
+        item.model_copy(update={"parent_text": parents.get(item.parent_id or "")})
+        if item.parent_id
+        else item
+        for item in selected
+    ]
+
+    finished = perf_counter()
+    latency = {
+        "embed_ms": round((embedded - started) * 1000, 2),
+        "search_ms": round((searched - embedded) * 1000, 2),
+        "rerank_ms": round((reranked - searched) * 1000, 2),
+        "total_ms": round((finished - started) * 1000, 2),
+    }
+    return selected, latency
+
+
+__all__ = ["retrieve"]

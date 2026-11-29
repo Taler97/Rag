@@ -1,0 +1,92 @@
+"""请求 trace 与反馈的读写。"""
+
+from __future__ import annotations
+
+from typing import Any
+from uuid import UUID
+
+from psycopg import Connection
+from psycopg.types.json import Jsonb
+
+from rag.core.contracts import Citation, GateDecision, TraceRecord
+
+
+def _json(value: Any) -> Jsonb | None:
+    return None if value is None else Jsonb(value)
+
+
+def write_trace(conn: Connection[dict], trace: TraceRecord) -> None:
+    conn.execute(
+        """
+        INSERT INTO rag.request_traces (
+            request_id, session_id, query, config_version, index_version,
+            candidates, gate, context, answer, citations, latency_ms, cost_cny
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """,
+        (
+            trace.request_id,
+            trace.session_id,
+            trace.query,
+            trace.config_version,
+            trace.index_version,
+            _json(trace.candidates),
+            _json(trace.gate.model_dump(mode="json") if trace.gate else None),
+            _json(trace.context),
+            trace.answer,
+            _json([c.model_dump(mode="json") for c in trace.citations]),
+            _json(trace.latency_ms),
+            trace.cost_cny,
+        ),
+    )
+
+
+def get_trace(conn: Connection[dict], request_id: str | UUID) -> TraceRecord | None:
+    row = conn.execute(
+        "SELECT * FROM rag.request_traces WHERE request_id = %s",
+        (UUID(str(request_id)),),
+    ).fetchone()
+    if row is None:
+        return None
+    gate = row["gate"]
+    citations = row["citations"] or []
+    return TraceRecord(
+        request_id=row["request_id"],
+        session_id=row["session_id"],
+        query=row["query"],
+        config_version=row["config_version"],
+        index_version=row["index_version"],
+        candidates=row["candidates"] or [],
+        gate=GateDecision.model_validate(gate) if gate else None,
+        context=row["context"] or [],
+        answer=row["answer"],
+        citations=[Citation.model_validate(c) for c in citations],
+        latency_ms=row["latency_ms"] or {},
+        cost_cny=float(row["cost_cny"] or 0.0),
+    )
+
+
+def write_feedback(
+    conn: Connection[dict],
+    request_id: str | UUID,
+    *,
+    type: str,
+    value: str,
+    reason: str | None = None,
+    comment: str | None = None,
+    source: str = "api",
+) -> int:
+    row = conn.execute(
+        """
+        INSERT INTO rag.feedback_events (request_id, type, value, reason, comment, source)
+        VALUES (%s, %s, %s, %s, %s, %s)
+        RETURNING id
+        """,
+        (UUID(str(request_id)), type, value, reason, comment, source),
+    ).fetchone()
+    if row is None:
+        raise RuntimeError("feedback 写入未返回 id")
+    return int(row["id"])
+
+
+__all__ = ["get_trace", "write_feedback", "write_trace"]

@@ -1,0 +1,236 @@
+"""Query Service：检索 → 可答性闸门 → 生成 → 引用校验。"""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from time import perf_counter
+from uuid import UUID, uuid4
+
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from rag.answer import (
+    REJECT_MESSAGE,
+    assemble,
+    check_citations,
+    generate_answer,
+    judge_answerability,
+)
+from rag.core.config import Settings, get_settings
+from rag.core.contracts import Citation, Evidence, GateDecision, TraceRecord
+from rag.providers.embedding import build_embedder
+from rag.providers.llm import build_generator
+from rag.providers.rerank import build_reranker
+from rag.retrieval import retrieve
+from rag.store.db import connect
+from rag.store.documents import get_active_spec
+from rag.store.traces import get_trace, write_feedback, write_trace
+
+CONFIG_VERSION = "c-m2-000"
+
+
+class QueryRequest(BaseModel):
+    query: str = Field(min_length=1)
+    top_k: int | None = Field(default=None, ge=1, le=50)
+    session_id: str | None = None
+
+
+class CitationCheckOut(BaseModel):
+    used: list[int]
+    unknown: list[int]
+    unused: list[int]
+    ok: bool
+
+
+class QueryResponse(BaseModel):
+    request_id: UUID
+    config_version: str
+    answer: str
+    gate: GateDecision
+    citations: list[Citation]
+    citation_check: CitationCheckOut
+    evidence: list[Evidence]
+    latency_ms: dict[str, float]
+
+
+class FeedbackRequest(BaseModel):
+    request_id: UUID
+    type: str
+    value: str
+    reason: str | None = None
+    comment: str | None = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    app.state.settings = settings
+    app.state.embedder = build_embedder(settings)
+    app.state.reranker = build_reranker(settings)
+    app.state.generator = build_generator(settings)
+    yield
+
+
+app = FastAPI(title="rag-query", version="0.2.0", lifespan=lifespan)
+
+
+def _settings() -> Settings:
+    return get_settings()
+
+
+@app.get("/health")
+def health() -> dict[str, object]:
+    settings = _settings()
+    return {
+        "status": "ok",
+        "service": "query",
+        "embedding": settings.models.embedding.model,
+        "rerank": settings.models.rerank.model,
+        "llm": settings.models.llm.model,
+    }
+
+
+@app.post("/v1/query", response_model=QueryResponse)
+def query(
+    body: QueryRequest,
+    x_request_id: str | None = Header(default=None, alias="X-Request-ID"),
+) -> QueryResponse:
+    settings = _settings()
+    request_id = UUID(x_request_id) if x_request_id else uuid4()
+    embedder = app.state.embedder
+    reranker = app.state.reranker
+    generator = app.state.generator
+
+    try:
+        conn = connect(settings.database.dsn)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"database unavailable: {exc}") from exc
+
+    try:
+        started = perf_counter()
+        evidence, retrieval_latency = retrieve(
+            conn,
+            query=body.query,
+            embedder=embedder,
+            reranker=reranker,
+            settings=settings,
+            top_k=body.top_k,
+        )
+        gate = judge_answerability(
+            generator,
+            body.query,
+            evidence,
+            threshold=settings.gate.threshold,
+        )
+        gated = perf_counter()
+
+        if gate.verdict.value == "none":
+            answer = REJECT_MESSAGE
+            citations: list[Citation] = []
+            assembled_text = ""
+        else:
+            assembled = assemble(
+                evidence,
+                budget_tokens=settings.retrieval.context_budget,
+                max_items=settings.retrieval.max_items,
+            )
+            citations = assembled.citations
+            assembled_text = assembled.text
+            answer = generate_answer(
+                generator,
+                body.query,
+                assembled_text,
+                partial=gate.verdict.value == "partial",
+            )
+        generated = perf_counter()
+        check = check_citations(answer, citations)
+
+        spec_id = get_active_spec(conn) or embedder.spec.spec_id
+        latency = {
+            **retrieval_latency,
+            "gate_ms": round((gated - started - retrieval_latency["total_ms"] / 1000) * 1000, 2),
+            "generate_ms": round((generated - gated) * 1000, 2),
+            "total_ms": round((generated - started) * 1000, 2),
+        }
+        trace = TraceRecord(
+            request_id=request_id,
+            session_id=body.session_id,
+            query=body.query,
+            config_version=CONFIG_VERSION,
+            index_version=f"idx-{spec_id}",
+            candidates=[
+                {
+                    "chunk_id": item.chunk_id,
+                    "doc_id": item.doc_id,
+                    "vec_score": item.vec_score,
+                    "rerank_score": item.rerank_score,
+                }
+                for item in evidence
+            ],
+            gate=gate,
+            context=[
+                {
+                    "chunk_id": item.chunk_id,
+                    "rank": index,
+                    "page_from": item.page_from,
+                    "parent_id": item.parent_id,
+                }
+                for index, item in enumerate(evidence, start=1)
+            ],
+            answer=answer,
+            citations=citations,
+            latency_ms=latency,
+            cost_cny=0.0,
+        )
+        write_trace(conn, trace)
+        conn.commit()
+    except RuntimeError as exc:
+        conn.rollback()
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        conn.rollback()
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        conn.close()
+
+    return QueryResponse(
+        request_id=request_id,
+        config_version=CONFIG_VERSION,
+        answer=answer,
+        gate=gate,
+        citations=citations,
+        citation_check=CitationCheckOut(
+            used=check.used,
+            unknown=check.unknown,
+            unused=check.unused,
+            ok=check.ok,
+        ),
+        evidence=evidence,
+        latency_ms=latency,
+    )
+
+
+@app.post("/v1/feedback")
+def feedback(body: FeedbackRequest) -> dict[str, int]:
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        feedback_id = write_feedback(
+            conn,
+            body.request_id,
+            type=body.type,
+            value=body.value,
+            reason=body.reason,
+            comment=body.comment,
+        )
+        conn.commit()
+    return {"feedback_id": feedback_id}
+
+
+@app.get("/v1/traces/{request_id}", response_model=TraceRecord)
+def trace(request_id: UUID) -> TraceRecord:
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        record = get_trace(conn, request_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="trace not found")
+    return record

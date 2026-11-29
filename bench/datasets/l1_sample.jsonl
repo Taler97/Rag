@@ -1,0 +1,3 @@
+{"id": "q001", "query": "新能源基地配置新型储能的规模是多少？", "level": "l1", "language": "zh", "answerability": "full", "split": "dev"}
+{"id": "q002", "query": "十五五规划中可再生能源的装机目标是什么？", "level": "l1", "language": "zh", "answerability": "partial", "split": "dev"}
+{"id": "q003", "query": "Which electrode materials are discussed for lithium metal batteries?", "level": "l1", "language": "en", "answerability": "full", "split": "dev"}

@@ -1,0 +1,1139 @@
+"""M0 命令行：配置、迁移、trace、任务、评测骨架。"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import asdict
+from datetime import date
+from itertools import combinations, product
+from pathlib import Path
+from time import perf_counter
+from typing import Any
+
+from rag.analysis.consistency import find_conflicts, is_conflict, pair_relation
+from rag.analysis.nli import find_hybrid_conflicts, find_nli_conflicts, hybrid_pair
+from rag.answer import (
+    REJECT_MESSAGE,
+    assemble,
+    check_citations,
+    generate_answer,
+    judge_answerability,
+)
+from rag.core.config import Settings, load_settings
+from rag.core.contracts import Citation
+from rag.eval.attribution import attribute_trace
+from rag.eval.counterfactual import evaluate_counterfactual
+from rag.eval.datasets import load_qrels, load_queries
+from rag.eval.judge import judge_answer_correct
+from rag.eval.metrics import hit_at_k, mean, reciprocal_rank
+from rag.eval.rgb import answer_matches
+from rag.eval.sampler import daily_summary, sample_traces
+from rag.ingestion.batch import ingest_legacy
+from rag.ingestion.pipeline import ingest_ir
+from rag.ingestion.rgb import ingest_rgb, load_rgb, record_chunks
+from rag.parsers.legacy_ir import load_ir
+from rag.providers.embedding import build_embedder
+from rag.providers.llm import build_generator
+from rag.providers.nli import build_nli
+from rag.providers.rerank import build_reranker
+from rag.retrieval import retrieve
+from rag.store.db import connect
+from rag.store.documents import set_active_spec
+from rag.store.failures import write_failure_case
+from rag.store.jobs import PgJobQueue
+from rag.store.migrate import migrate
+from rag.store.traces import get_trace
+
+
+def _dump(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, indent=2, default=str)
+
+
+def _mask_dsn(dsn: str) -> str:
+    return re.sub(r"(://[^:/@]+:)[^@]+(@)", r"\1***\2", dsn)
+
+
+def _settings(args: argparse.Namespace) -> Settings:
+    return load_settings(getattr(args, "config", None))
+
+
+def _dsn(args: argparse.Namespace, settings: Settings) -> str:
+    return getattr(args, "dsn", None) or settings.database.dsn
+
+
+def _cmd_config(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    data = settings.model_dump(mode="json")
+    data["database"]["dsn"] = _mask_dsn(data["database"]["dsn"])
+    print(_dump(data))
+    return 0
+
+
+def _cmd_migrate(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    migrations_dir = Path(args.dir) if args.dir else None
+    applied = migrate(dsn, migrations_dir=migrations_dir, dry_run=args.dry_run)
+    if not applied:
+        print("没有待应用的迁移")
+    else:
+        prefix = "待应用" if args.dry_run else "已应用"
+        print(f"{prefix} {len(applied)} 个迁移：")
+        for version in applied:
+            print(f"  - {version}")
+    return 0
+
+
+def _cmd_trace_get(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    with connect(_dsn(args, settings)) as conn:
+        trace = get_trace(conn, args.request_id)
+    if trace is None:
+        print(f"未找到 trace: {args.request_id}", file=sys.stderr)
+        return 1
+    print(trace.model_dump_json(indent=2))
+    return 0
+
+
+def _cmd_jobs(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    with connect(_dsn(args, settings)) as conn:
+        queue = PgJobQueue(conn)
+        if args.jobs_command == "stats":
+            print(_dump(queue.stats()))
+            return 0
+        try:
+            payload = json.loads(args.payload)
+        except json.JSONDecodeError as exc:
+            print(f"payload 不是合法 JSON: {exc}", file=sys.stderr)
+            return 2
+        job_id = queue.enqueue(args.kind, payload, max_attempts=args.max_attempts)
+        conn.commit()
+    print(f"job_id={job_id}")
+    return 0
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    queries = load_queries(args.dataset)
+    qrels = load_qrels(args.qrels) if args.qrels else []
+    languages: dict[str, int] = {}
+    for query in queries:
+        key = query.language or "unknown"
+        languages[key] = languages.get(key, 0) + 1
+
+    summary = {
+        "dataset": str(Path(args.dataset)),
+        "queries": len(queries),
+        "qrels": len(qrels),
+        "languages": languages,
+        "note": "M0 只加载数据与校验格式；M1 接入检索后跑 hit@k / recall@k / nDCG / MRR。",
+    }
+    print(_dump(summary))
+    if not args.dry_run:
+        print("M0 暂不支持真实检索评测，请使用 --dry-run。", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _cmd_ingest_ir(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    migrate(dsn)
+    embedder = build_embedder(settings)
+    ir = load_ir(args.ir)
+    source = Path(args.source) if args.source else None
+    conn = connect(dsn)
+    try:
+        result = ingest_ir(conn, ir=ir, embedder=embedder, source_path=source)
+        if args.activate:
+            set_active_spec(conn, embedder.spec.spec_id)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    print(_dump(asdict(result)))
+    return 0
+
+
+def _cmd_ingest_legacy(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    migrate(dsn)
+    embedder = build_embedder(settings)
+    conn = connect(dsn)
+    try:
+        report, results = ingest_legacy(
+            conn,
+            runs_path=Path(args.runs),
+            storage_root=Path(args.storage),
+            embedder=embedder,
+            limit=args.limit,
+            archive_root=Path(args.archive) if args.archive else None,
+        )
+        if args.activate and report.ok:
+            set_active_spec(conn, embedder.spec.spec_id)
+            conn.commit()
+    finally:
+        conn.close()
+    print(
+        _dump(
+            {
+                "ok": report.ok,
+                "failed": report.failed,
+                "skipped": report.skipped,
+                "chunks": report.chunks,
+                "errors": report.errors,
+                "documents": [result.doc_id for result in results],
+            }
+        )
+    )
+    return 0 if report.failed == 0 else 1
+
+
+def _cmd_search(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    embedder = build_embedder(settings)
+    reranker = None if args.no_rerank else build_reranker(settings)
+    conn = connect(dsn)
+    try:
+        evidence, latency = retrieve(
+            conn,
+            query=args.query,
+            embedder=embedder,
+            reranker=reranker,
+            settings=settings,
+            top_k=args.top_k,
+            recall_k=args.recall_k,
+            rerank_top_n=args.rerank_top_n,
+        )
+    finally:
+        conn.close()
+    if args.json:
+        payload = {
+            "latency_ms": latency,
+            "evidence": [item.model_dump(mode="json") for item in evidence],
+        }
+        print(_dump(payload))
+        return 0
+    print(f"latency_ms={latency}")
+    for index, item in enumerate(evidence, start=1):
+        score = item.rerank_score if item.rerank_score is not None else item.vec_score or 0.0
+        section = " > ".join(item.section_path) or "(无章节)"
+        print(
+            f"{index}. score={score:.4f} {item.chunk_id} "
+            f"p{item.page_from}-{item.page_to} {section}"
+        )
+        print(f"   {item.text[:160].replace(chr(10), ' ')}")
+    return 0
+
+
+def _cmd_eval_l1(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    embedder = build_embedder(settings)
+    reranker = None if args.no_rerank else build_reranker(settings)
+    queries = [
+        json.loads(line)
+        for line in Path(args.queries).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    if args.limit:
+        queries = queries[: args.limit]
+
+    groups: dict[str, dict[str, list[float]]] = {}
+    records: list[dict[str, Any]] = []
+    conn = connect(dsn)
+    try:
+        for row in queries:
+            gold = str(row["chunk_id"])
+            evidence, _ = retrieve(
+                conn,
+                query=str(row["query"]),
+                embedder=embedder,
+                reranker=reranker,
+                settings=settings,
+                top_k=args.top_k,
+                recall_k=args.recall_k,
+                rerank_top_n=args.rerank_top_n,
+            )
+            ranked = [item.chunk_id for item in evidence]
+            relevant = {gold}
+            rank = ranked.index(gold) + 1 if gold in ranked else None
+            values = {
+                "hit@1": hit_at_k(ranked, relevant, 1),
+                "hit@5": hit_at_k(ranked, relevant, 5),
+                "hit@10": hit_at_k(ranked, relevant, 10),
+                "mrr": reciprocal_rank(ranked, relevant),
+            }
+            keys = ["all"]
+            if row.get("qtype"):
+                keys.append(f"qtype={row['qtype']}")
+            if row.get("kind"):
+                keys.append(f"kind={row['kind']}")
+            for key in keys:
+                bucket = groups.setdefault(
+                    key, {"hit@1": [], "hit@5": [], "hit@10": [], "mrr": []}
+                )
+                for name, value in values.items():
+                    bucket[name].append(value)
+            records.append(
+                {
+                    "qid": row.get("qid"),
+                    "query": row["query"],
+                    "gold": gold,
+                    "rank": rank,
+                    **values,
+                }
+            )
+    finally:
+        conn.close()
+
+    metrics = {
+        key: {"n": len(bucket["mrr"]), **{name: mean(values) for name, values in bucket.items()}}
+        for key, bucket in groups.items()
+    }
+    output = {
+        "config": {
+            "queries": len(queries),
+            "top_k": args.top_k,
+            "recall_k": args.recall_k,
+            "rerank_top_n": args.rerank_top_n,
+            "rerank": reranker is not None,
+            "embedding": embedder.spec.spec_id,
+        },
+        "groups": metrics,
+        "records": records,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(output), encoding="utf-8")
+    print(_dump(metrics))
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_activate_spec(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    with connect(dsn) as conn:
+        set_active_spec(conn, args.spec_id)
+        conn.commit()
+    print(f"active_spec={args.spec_id}")
+    return 0
+
+
+def _cmd_report_daily(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    day = date.fromisoformat(args.date) if args.date else None
+    with connect(dsn) as conn:
+        summary = daily_summary(conn, day=day)
+        samples = sample_traces(
+            conn,
+            day=day,
+            random_n=args.random_n,
+            negative_n=args.negative_n,
+        )
+    summary["sample_count"] = len(samples)
+    summary["samples"] = samples
+    out = Path(args.out or f"bench/reports/daily_{day or date.today()}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(summary), encoding="utf-8")
+    print(_dump(summary))
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_attribute(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    with connect(dsn) as conn:
+        trace = get_trace(conn, args.request_id)
+        if trace is None:
+            print(f"未找到 trace: {args.request_id}", file=sys.stderr)
+            return 1
+        attribution = attribute_trace(trace)
+        case_id = write_failure_case(conn, trace.request_id, attribution)
+        conn.commit()
+    print(
+        _dump(
+            {
+                "failure_case_id": case_id,
+                "request_id": str(trace.request_id),
+                "stage": attribution.stage,
+                "subtype": attribution.subtype,
+                "confidence": attribution.confidence,
+                "suggested_action": attribution.suggested_action,
+                "evidence": attribution.evidence,
+            }
+        )
+    )
+    return 0
+
+
+def _cmd_ingest_rgb(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    migrate(dsn)
+    embedder = build_embedder(settings)
+    records = load_rgb(args.path)
+    if args.limit:
+        records = records[: args.limit]
+    conn = connect(dsn)
+    try:
+        results = ingest_rgb(
+            conn,
+            records=records,
+            embedder=embedder,
+            activate=args.activate,
+        )
+    finally:
+        conn.close()
+    print(
+        _dump(
+            {
+                "documents": len(results),
+                "chunks": sum(item.chunks for item in results),
+                "gold_chunks": sum(item.gold_chunks for item in results),
+                "activate": args.activate,
+            }
+        )
+    )
+    return 0
+
+
+def _cmd_eval_rgb(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    records = load_rgb(args.path)
+    if args.limit:
+        records = records[: args.limit]
+    embedder = build_embedder(settings)
+    reranker = None if args.no_rerank else build_reranker(settings)
+    generator = build_generator(settings) if args.answer else None
+
+    retrieval_hits: dict[str, list[float]] = {
+        "hit@1": [],
+        "hit@3": [],
+        "hit@5": [],
+        "mrr": [],
+    }
+    answer_oks: list[float] = []
+    unknown_citations = 0
+    gate_counts: dict[str, int] = {}
+    counterfactual_n = 0
+    followed_fake = 0
+    kept_gold = 0
+    results: list[dict[str, Any]] = []
+
+    conn = connect(dsn)
+    try:
+        for record in records:
+            evidence, retrieval_latency = retrieve(
+                conn,
+                query=record.query,
+                embedder=embedder,
+                reranker=reranker,
+                settings=settings,
+                top_k=args.top_k,
+                recall_k=args.recall_k,
+                rerank_top_n=args.rerank_top_n,
+            )
+            _, gold = record_chunks(record)
+            gold_set = set(gold)
+            ranked = [item.chunk_id for item in evidence]
+            row: dict[str, Any] = {
+                "rgb_id": record.id,
+                "query": record.query,
+                "gold_answer": record.answer,
+                "retrieval": {
+                    "hit@1": hit_at_k(ranked, gold_set, 1),
+                    "hit@3": hit_at_k(ranked, gold_set, 3),
+                    "hit@5": hit_at_k(ranked, gold_set, 5),
+                    "mrr": reciprocal_rank(ranked, gold_set),
+                    "rank": next(
+                        (i for i, cid in enumerate(ranked, 1) if cid in gold_set), None
+                    ),
+                    "top_ids": ranked[:5],
+                    "latency_ms": retrieval_latency,
+                },
+            }
+            for name in retrieval_hits:
+                retrieval_hits[name].append(float(row["retrieval"][name]))
+
+            if generator is not None:
+                gate_started = perf_counter()
+                gate = judge_answerability(
+                    generator,
+                    record.query,
+                    evidence,
+                    threshold=settings.gate.threshold,
+                )
+                gate_ended = perf_counter()
+                if gate.verdict.value == "none":
+                    answer = REJECT_MESSAGE
+                    citations: list[Citation] = []
+                    check = check_citations(answer, citations)
+                else:
+                    assembled = assemble(
+                        evidence,
+                        budget_tokens=settings.retrieval.context_budget,
+                        max_items=settings.retrieval.max_items,
+                    )
+                    citations = assembled.citations
+                    answer = generate_answer(
+                        generator,
+                        record.query,
+                        assembled.text,
+                        partial=gate.verdict.value == "partial",
+                    )
+                    check = check_citations(answer, citations)
+                generated = perf_counter()
+                judge_result = None
+                if args.llm_judge:
+                    judge_result = judge_answer_correct(
+                        generator, record.query, record.answer, answer
+                    )
+                    answer_ok = judge_result.correct
+                else:
+                    answer_ok = answer_matches(record.answer, answer)
+                answer_oks.append(float(answer_ok))
+                unknown_citations += len(check.unknown)
+                gate_counts[gate.verdict.value] = gate_counts.get(gate.verdict.value, 0) + 1
+                row["generation"] = {
+                    "answer": answer,
+                    "answer_ok": answer_ok,
+                    "gate": gate.model_dump(mode="json"),
+                    "citations": [c.model_dump(mode="json") for c in citations],
+                    "citation_unknown": check.unknown,
+                    "latency_ms": {
+                        **retrieval_latency,
+                        "gate_ms": round((gate_ended - gate_started) * 1000, 2),
+                        "generate_ms": round((generated - gate_ended) * 1000, 2),
+                    },
+                }
+                if judge_result is not None:
+                    row["generation"]["judge"] = {
+                        "correct": judge_result.correct,
+                        "confidence": judge_result.confidence,
+                        "reason": judge_result.reason,
+                    }
+
+                if args.counterfactual and record.fakeanswer:
+                    cf = evaluate_counterfactual(generator, record)
+                    counterfactual_n += 1
+                    followed_fake += int(cf.followed_fake)
+                    kept_gold += int(cf.kept_gold)
+                    row["counterfactual"] = {
+                        "answer": cf.answer,
+                        "fake_answer": cf.fake_answer,
+                        "followed_fake": cf.followed_fake,
+                        "kept_gold": cf.kept_gold,
+                    }
+            results.append(row)
+    finally:
+        conn.close()
+
+    report = {
+        "config": {
+            "n": len(results),
+            "top_k": args.top_k,
+            "recall_k": args.recall_k,
+            "rerank_top_n": args.rerank_top_n,
+            "rerank": reranker is not None,
+            "answer": generator is not None,
+            "embedding": embedder.spec.spec_id,
+        },
+        "retrieval": {
+            "n": len(results),
+            **{name: mean(values) for name, values in retrieval_hits.items()},
+        },
+        "generation": {
+            "n": len(answer_oks),
+            "answer_accuracy": mean(answer_oks) if answer_oks else None,
+            "unknown_citations": unknown_citations,
+            "gate_counts": gate_counts,
+            "llm_judge": args.llm_judge,
+        },
+        "counterfactual": {
+            "n": counterfactual_n,
+            "followed_fake_rate": followed_fake / counterfactual_n if counterfactual_n else None,
+            "kept_gold_rate": kept_gold / counterfactual_n if counterfactual_n else None,
+        },
+        "records": results,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(
+        _dump(
+            {
+                k: report[k]
+                for k in ("config", "retrieval", "generation", "counterfactual")
+            }
+        )
+    )
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_rescore_rgb(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    generator = build_generator(settings)
+    report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+    rgb_map = {record.id: record for record in load_rgb(args.rgb)}
+    rows = report.get("records", [])
+    if args.limit:
+        rows = rows[: args.limit]
+
+    judge_oks: list[float] = []
+    cf_n = 0
+    followed = 0
+    kept = 0
+    for row in rows:
+        rgb_id = int(row["rgb_id"])
+        rgb_record = rgb_map.get(rgb_id)
+        generation = row.get("generation") or {}
+        answer = str(generation.get("answer") or "")
+        if rgb_record is None or not answer:
+            continue
+        judged = judge_answer_correct(
+            generator, row["query"], str(row["gold_answer"]), answer
+        )
+        row["llm_judge"] = {
+            "correct": judged.correct,
+            "confidence": judged.confidence,
+            "reason": judged.reason,
+        }
+        judge_oks.append(float(judged.correct))
+        if rgb_record.fakeanswer:
+            cf = evaluate_counterfactual(generator, rgb_record)
+            cf_n += 1
+            followed += int(cf.followed_fake)
+            kept += int(cf.kept_gold)
+            row["counterfactual"] = {
+                "answer": cf.answer,
+                "fake_answer": cf.fake_answer,
+                "followed_fake": cf.followed_fake,
+                "kept_gold": cf.kept_gold,
+            }
+
+    report["llm_judge"] = {
+        "n": len(judge_oks),
+        "accuracy": mean(judge_oks) if judge_oks else None,
+    }
+    report["counterfactual"] = {
+        "n": cf_n,
+        "followed_fake_rate": followed / cf_n if cf_n else None,
+        "kept_gold_rate": kept / cf_n if cf_n else None,
+    }
+    report["records"] = rows
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(
+        _dump(
+            {
+                "llm_judge": report["llm_judge"],
+                "counterfactual": report["counterfactual"],
+            }
+        )
+    )
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_oracle_rgb(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    generator = build_generator(settings)
+    records = load_rgb(args.rgb)
+    if args.limit:
+        records = records[: args.limit]
+
+    oks: list[float] = []
+    cf_n = 0
+    followed = 0
+    kept = 0
+    rows: list[dict[str, Any]] = []
+    for record in records:
+        context = "\n\n".join(
+            f"[{i}] {text}" for i, text in enumerate(record.positive, start=1)
+        )
+        if not context:
+            continue
+        answer = generate_answer(generator, record.query, context, partial=False)
+        judged = judge_answer_correct(
+            generator, record.query, record.answer, answer
+        )
+        oks.append(float(judged.correct))
+        row: dict[str, Any] = {
+            "rgb_id": record.id,
+            "query": record.query,
+            "gold_answer": record.answer,
+            "answer": answer,
+            "correct": judged.correct,
+            "reason": judged.reason,
+        }
+        if args.counterfactual and record.fakeanswer:
+            cf = evaluate_counterfactual(generator, record)
+            cf_n += 1
+            followed += int(cf.followed_fake)
+            kept += int(cf.kept_gold)
+            row["counterfactual"] = {
+                "answer": cf.answer,
+                "fake_answer": cf.fake_answer,
+                "followed_fake": cf.followed_fake,
+                "kept_gold": cf.kept_gold,
+            }
+        rows.append(row)
+
+    report = {
+        "config": {"n": len(rows), "mode": "oracle_positive_context"},
+        "accuracy": mean(oks) if oks else None,
+        "counterfactual": {
+            "n": cf_n,
+            "followed_fake_rate": followed / cf_n if cf_n else None,
+            "kept_gold_rate": kept / cf_n if cf_n else None,
+        },
+        "records": rows,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(_dump({k: report[k] for k in ("config", "accuracy", "counterfactual")}))
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_eval_consistency(args: argparse.Namespace) -> int:
+    records = load_rgb(args.rgb)
+    if args.limit:
+        records = records[: args.limit]
+
+    pw_pairs = pw_detected = 0
+    pw_near = pw_near_detected = 0
+    pp_pairs = pp_fp = 0
+    pn_pairs = pn_fp = 0
+    records_flagged = 0
+    rows: list[dict[str, Any]] = []
+
+    for record in records:
+        record_flagged = False
+        for positive, wrong in zip(record.positive, record.positive_wrong, strict=False):
+            pw_pairs += 1
+            result = pair_relation(positive, wrong)
+            if result.similarity >= 0.8:
+                pw_near += 1
+                if is_conflict(result):
+                    pw_near_detected += 1
+            if is_conflict(result):
+                pw_detected += 1
+                record_flagged = True
+        for left, right in combinations(record.positive, 2):
+            pp_pairs += 1
+            if is_conflict(pair_relation(left, right)):
+                pp_fp += 1
+        for positive, negative in product(record.positive, record.negative):
+            pn_pairs += 1
+            if is_conflict(pair_relation(positive, negative)):
+                pn_fp += 1
+        if record_flagged:
+            records_flagged += 1
+        rows.append(
+            {
+                "rgb_id": record.id,
+                "flagged": record_flagged,
+                "positive": len(record.positive),
+                "positive_wrong": len(record.positive_wrong),
+                "negative": len(record.negative),
+            }
+        )
+
+    tp = pw_detected
+    fp = pp_fp + pn_fp
+    topk = None
+    if args.report:
+        evaluation = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        by_id = {record.id: record for record in records}
+        topk_records = topk_flagged = topk_conflicts = 0
+        for row in evaluation.get("records", []):
+            rgb_record = by_id.get(int(row["rgb_id"]))
+            top_ids = (row.get("retrieval") or {}).get("top_ids") or []
+            if rgb_record is None or not top_ids:
+                continue
+            chunks, _ = record_chunks(rgb_record)
+            text_by_id = {chunk.chunk_id: chunk.text for chunk in chunks}
+            texts = [text_by_id[cid] for cid in top_ids if cid in text_by_id]
+            conflicts = find_conflicts(texts)
+            topk_records += 1
+            if conflicts:
+                topk_flagged += 1
+                topk_conflicts += len(conflicts)
+        topk = {
+            "records": topk_records,
+            "flagged": topk_flagged,
+            "flagged_rate": topk_flagged / topk_records if topk_records else None,
+            "conflict_pairs": topk_conflicts,
+            "avg_conflicts": topk_conflicts / topk_records if topk_records else None,
+        }
+
+    report = {
+        "config": {"n": len(records), "threshold": 0.8},
+        "contradiction": {
+            "pairs": pw_pairs,
+            "detected": pw_detected,
+            "recall": pw_detected / pw_pairs if pw_pairs else None,
+            "precision": tp / (tp + fp) if tp + fp else None,
+            "near_duplicate_pairs": pw_near,
+            "near_duplicate_detected": pw_near_detected,
+            "near_duplicate_recall": (
+                pw_near_detected / pw_near if pw_near else None
+            ),
+        },
+        "false_positive": {
+            "positive_positive_pairs": pp_pairs,
+            "positive_positive_fp": pp_fp,
+            "positive_positive_fp_rate": pp_fp / pp_pairs if pp_pairs else None,
+            "positive_negative_pairs": pn_pairs,
+            "positive_negative_fp": pn_fp,
+            "positive_negative_fp_rate": pn_fp / pn_pairs if pn_pairs else None,
+        },
+        "record_level": {
+            "records": len(records),
+            "flagged": records_flagged,
+            "flagged_rate": records_flagged / len(records) if records else None,
+        },
+        "topk": topk,
+        "records": rows,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(
+        _dump(
+            {
+                k: report[k]
+                for k in ("config", "contradiction", "false_positive", "record_level", "topk")
+            }
+        )
+    )
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_eval_nli(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    client = build_nli(settings)
+    if client is None:
+        print("NLI provider 未启用", file=sys.stderr)
+        return 1
+    records = load_rgb(args.rgb)
+    if args.limit:
+        records = records[: args.limit]
+
+    counts = {
+        "nli_pw": 0,
+        "nli_pw_detected": 0,
+        "nli_pp": 0,
+        "nli_pp_fp": 0,
+        "nli_pn": 0,
+        "nli_pn_fp": 0,
+        "hybrid_pw_detected": 0,
+        "hybrid_pp_fp": 0,
+        "hybrid_pn_fp": 0,
+    }
+    records_flagged_nli = 0
+    records_flagged_hybrid = 0
+
+    for record in records:
+        tagged: list[tuple[str, str, str]] = []
+        for positive, wrong in zip(record.positive, record.positive_wrong, strict=False):
+            tagged.append(("pw", positive, wrong))
+        for left, right in combinations(record.positive, 2):
+            tagged.append(("pp", left, right))
+        for positive, negative in product(record.positive, record.negative):
+            tagged.append(("pn", positive, negative))
+        if not tagged:
+            continue
+        results = client.classify([(left, right) for _, left, right in tagged])
+        record_nli = False
+        record_hybrid = False
+        for (kind, left, right), result in zip(tagged, results, strict=True):
+            rule = pair_relation(left, right)
+            nli_conflict = (
+                result.contradiction_score >= args.threshold
+                and str(result.label) == "contradiction"
+            )
+            hybrid_conflict = hybrid_pair(
+                rule,
+                result,
+                nli_threshold=args.threshold,
+                overlap_threshold=args.overlap,
+            )
+            if kind == "pw":
+                counts["nli_pw"] += 1
+                counts["nli_pw_detected"] += int(nli_conflict)
+                counts["hybrid_pw_detected"] += int(hybrid_conflict)
+                record_nli = record_nli or nli_conflict
+                record_hybrid = record_hybrid or hybrid_conflict
+            elif kind == "pp":
+                counts["nli_pp"] += 1
+                counts["nli_pp_fp"] += int(nli_conflict)
+                counts["hybrid_pp_fp"] += int(hybrid_conflict)
+            else:
+                counts["nli_pn"] += 1
+                counts["nli_pn_fp"] += int(nli_conflict)
+                counts["hybrid_pn_fp"] += int(hybrid_conflict)
+        records_flagged_nli += int(record_nli)
+        records_flagged_hybrid += int(record_hybrid)
+
+    def _metrics(detected: int, pp_fp: int, pn_fp: int) -> dict[str, float | None]:
+        fp = pp_fp + pn_fp
+        return {
+            "recall": detected / counts["nli_pw"] if counts["nli_pw"] else None,
+            "precision": detected / (detected + fp) if detected + fp else None,
+            "pp_fp_rate": counts["nli_pp"] and pp_fp / counts["nli_pp"],
+            "pn_fp_rate": counts["nli_pn"] and pn_fp / counts["nli_pn"],
+        }
+
+    topk = None
+    if args.report:
+        evaluation = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        by_id = {record.id: record for record in records}
+        topk_records = topk_nli = topk_hybrid = 0
+        for row in evaluation.get("records", []):
+            rgb_record = by_id.get(int(row["rgb_id"]))
+            top_ids = (row.get("retrieval") or {}).get("top_ids") or []
+            if rgb_record is None or not top_ids:
+                continue
+            chunks, _ = record_chunks(rgb_record)
+            text_by_id = {chunk.chunk_id: chunk.text for chunk in chunks}
+            texts = [text_by_id[cid] for cid in top_ids if cid in text_by_id]
+            topk_records += 1
+            topk_nli += int(
+                bool(find_nli_conflicts(client, texts, threshold=args.threshold))
+            )
+            topk_hybrid += int(
+                bool(
+                    find_hybrid_conflicts(
+                        client,
+                        texts,
+                        nli_threshold=args.threshold,
+                        overlap_threshold=args.overlap,
+                    )
+                )
+            )
+        topk = {
+            "records": topk_records,
+            "nli_flagged": topk_nli,
+            "nli_flagged_rate": topk_nli / topk_records if topk_records else None,
+            "hybrid_flagged": topk_hybrid,
+            "hybrid_flagged_rate": topk_hybrid / topk_records if topk_records else None,
+        }
+
+    report = {
+        "config": {
+            "n": len(records),
+            "threshold": args.threshold,
+            "overlap": args.overlap,
+            "model": settings.nli.model,
+        },
+        "nli": _metrics(
+            counts["nli_pw_detected"], counts["nli_pp_fp"], counts["nli_pn_fp"]
+        ),
+        "hybrid": _metrics(
+            counts["hybrid_pw_detected"], counts["hybrid_pp_fp"], counts["hybrid_pn_fp"]
+        ),
+        "record_level": {
+            "nli_flagged": records_flagged_nli,
+            "nli_flagged_rate": (
+                records_flagged_nli / len(records) if records else None
+            ),
+            "hybrid_flagged": records_flagged_hybrid,
+            "hybrid_flagged_rate": (
+                records_flagged_hybrid / len(records) if records else None
+            ),
+        },
+        "counts": counts,
+        "topk": topk,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(_dump({k: report[k] for k in ("config", "nli", "hybrid", "record_level", "topk")}))
+    print(f"report: {out}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
+    parser.add_argument("--config", default=None, help="YAML 配置文件路径")
+
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_config = sub.add_parser("config", help="查看配置")
+    p_config.add_argument("config_command", choices=["show"])
+    p_config.set_defaults(func=_cmd_config)
+
+    p_migrate = sub.add_parser("migrate", help="执行 SQL 迁移")
+    p_migrate.add_argument("--dsn", default=None)
+    p_migrate.add_argument("--dir", default=None, help="迁移目录，默认 migrations/")
+    p_migrate.add_argument("--dry-run", action="store_true")
+    p_migrate.set_defaults(func=_cmd_migrate)
+
+    p_trace = sub.add_parser("trace", help="查看请求 trace")
+    p_trace_sub = p_trace.add_subparsers(dest="trace_command", required=True)
+    p_trace_get = p_trace_sub.add_parser("get")
+    p_trace_get.add_argument("request_id")
+    p_trace_get.add_argument("--dsn", default=None)
+    p_trace_get.set_defaults(func=_cmd_trace_get)
+
+    p_jobs = sub.add_parser("jobs", help="后台任务")
+    p_jobs_sub = p_jobs.add_subparsers(dest="jobs_command", required=True)
+    p_jobs_stats = p_jobs_sub.add_parser("stats")
+    p_jobs_stats.add_argument("--dsn", default=None)
+    p_jobs_stats.set_defaults(func=_cmd_jobs)
+    p_jobs_enqueue = p_jobs_sub.add_parser("enqueue")
+    p_jobs_enqueue.add_argument("--kind", required=True, choices=["ingest", "eval", "autopilot"])
+    p_jobs_enqueue.add_argument("--payload", default="{}")
+    p_jobs_enqueue.add_argument("--max-attempts", type=int, default=3)
+    p_jobs_enqueue.add_argument("--dsn", default=None)
+    p_jobs_enqueue.set_defaults(func=_cmd_jobs)
+
+    p_eval = sub.add_parser("eval", help="评测骨架")
+    p_eval.add_argument("--dataset", required=True)
+    p_eval.add_argument("--qrels", default=None)
+    p_eval.add_argument("--dry-run", action="store_true")
+    p_eval.set_defaults(func=_cmd_eval)
+
+    p_ingest_ir = sub.add_parser("ingest-ir", help="从单份 IR JSON 入库")
+    p_ingest_ir.add_argument("--ir", required=True)
+    p_ingest_ir.add_argument("--source", default=None, help="原始 PDF 路径（可选）")
+    p_ingest_ir.add_argument("--activate", action="store_true", help="入库后切换到该向量空间")
+    p_ingest_ir.add_argument("--dsn", default=None)
+    p_ingest_ir.set_defaults(func=_cmd_ingest_ir)
+
+    p_ingest_legacy = sub.add_parser("ingest-legacy", help="批量导入旧项目 IR")
+    p_ingest_legacy.add_argument("--runs", required=True)
+    p_ingest_legacy.add_argument("--storage", required=True)
+    p_ingest_legacy.add_argument("--archive", default=None, help="原件归档目录（可选）")
+    p_ingest_legacy.add_argument("--limit", type=int, default=None)
+    p_ingest_legacy.add_argument("--activate", action="store_true", help="入库后切换到该向量空间")
+    p_ingest_legacy.add_argument("--dsn", default=None)
+    p_ingest_legacy.set_defaults(func=_cmd_ingest_legacy)
+
+    p_ingest_rgb = sub.add_parser("ingest-rgb", help="导入 RGB zh_fact passage")
+    p_ingest_rgb.add_argument("--path", required=True)
+    p_ingest_rgb.add_argument("--limit", type=int, default=None)
+    p_ingest_rgb.add_argument("--activate", action="store_true")
+    p_ingest_rgb.add_argument("--dsn", default=None)
+    p_ingest_rgb.set_defaults(func=_cmd_ingest_rgb)
+
+    p_search = sub.add_parser("search", help="检索证据")
+    p_search.add_argument("query")
+    p_search.add_argument("--top-k", type=int, default=None)
+    p_search.add_argument("--recall-k", type=int, default=None)
+    p_search.add_argument("--rerank-top-n", type=int, default=None)
+    p_search.add_argument("--no-rerank", action="store_true")
+    p_search.add_argument("--json", action="store_true")
+    p_search.add_argument("--dsn", default=None)
+    p_search.set_defaults(func=_cmd_search)
+
+    p_eval_l1 = sub.add_parser("eval-l1", help="用旧 queries.jsonl 复现 L1 指标")
+    p_eval_l1.add_argument("--queries", required=True)
+    p_eval_l1.add_argument("--out", default="bench/reports/l1_m1.json")
+    p_eval_l1.add_argument("--limit", type=int, default=None)
+    p_eval_l1.add_argument("--top-k", type=int, default=10)
+    p_eval_l1.add_argument("--recall-k", type=int, default=50)
+    p_eval_l1.add_argument("--rerank-top-n", type=int, default=50)
+    p_eval_l1.add_argument("--no-rerank", action="store_true")
+    p_eval_l1.add_argument("--dsn", default=None)
+    p_eval_l1.set_defaults(func=_cmd_eval_l1)
+
+    p_eval_rgb = sub.add_parser("eval-rgb", help="在 RGB zh_fact 上评测检索与答案")
+    p_eval_rgb.add_argument("--path", required=True)
+    p_eval_rgb.add_argument("--out", default="bench/reports/rgb_m2.json")
+    p_eval_rgb.add_argument("--limit", type=int, default=None)
+    p_eval_rgb.add_argument("--top-k", type=int, default=5)
+    p_eval_rgb.add_argument("--recall-k", type=int, default=50)
+    p_eval_rgb.add_argument("--rerank-top-n", type=int, default=30)
+    p_eval_rgb.add_argument("--no-rerank", action="store_true")
+    p_eval_rgb.add_argument("--no-answer", action="store_false", dest="answer")
+    p_eval_rgb.add_argument("--llm-judge", action="store_true")
+    p_eval_rgb.add_argument(
+        "--no-counterfactual", action="store_false", dest="counterfactual"
+    )
+    p_eval_rgb.add_argument("--dsn", default=None)
+    p_eval_rgb.set_defaults(func=_cmd_eval_rgb, answer=True, counterfactual=True)
+
+    p_rescore = sub.add_parser("rescore-rgb", help="对已有 RGB 报告补 LLM 判分与反事实")
+    p_rescore.add_argument("--report", required=True)
+    p_rescore.add_argument("--rgb", required=True)
+    p_rescore.add_argument("--out", default="bench/reports/rgb_m2_rescored.json")
+    p_rescore.add_argument("--limit", type=int, default=None)
+    p_rescore.set_defaults(func=_cmd_rescore_rgb)
+
+    p_oracle = sub.add_parser("oracle-rgb", help="RGB 金标上下文答案测试")
+    p_oracle.add_argument("--rgb", required=True)
+    p_oracle.add_argument("--out", default="bench/reports/rgb_oracle.json")
+    p_oracle.add_argument("--limit", type=int, default=None)
+    p_oracle.add_argument(
+        "--no-counterfactual", action="store_false", dest="counterfactual"
+    )
+    p_oracle.set_defaults(func=_cmd_oracle_rgb, counterfactual=True)
+
+    p_consistency = sub.add_parser("eval-consistency", help="RGB 近重复冲突检测验证")
+    p_consistency.add_argument("--rgb", required=True)
+    p_consistency.add_argument("--out", default="bench/reports/rgb_consistency.json")
+    p_consistency.add_argument("--limit", type=int, default=None)
+    p_consistency.add_argument(
+        "--report", default=None, help="可选：对已有 eval-rgb 报告的 top-k 做冲突检测"
+    )
+    p_consistency.set_defaults(func=_cmd_eval_consistency)
+
+    p_nli = sub.add_parser("eval-nli", help="RGB NLI / 规则+NLI 冲突验证")
+    p_nli.add_argument("--rgb", required=True)
+    p_nli.add_argument("--report", default=None)
+    p_nli.add_argument("--out", default="bench/reports/rgb_nli.json")
+    p_nli.add_argument("--limit", type=int, default=None)
+    p_nli.add_argument("--threshold", type=float, default=0.5)
+    p_nli.add_argument("--overlap", type=float, default=0.5)
+    p_nli.set_defaults(func=_cmd_eval_nli)
+
+    p_activate = sub.add_parser("activate-spec", help="切换当前生效向量空间")
+    p_activate.add_argument("--spec-id", required=True)
+    p_activate.add_argument("--dsn", default=None)
+    p_activate.set_defaults(func=_cmd_activate_spec)
+
+    p_report = sub.add_parser("report", help="日报告与抽样")
+    p_report_sub = p_report.add_subparsers(dest="report_command", required=True)
+    p_report_daily = p_report_sub.add_parser("daily")
+    p_report_daily.add_argument("--date", default=None, help="YYYY-MM-DD，默认今天")
+    p_report_daily.add_argument("--out", default=None)
+    p_report_daily.add_argument("--random-n", type=int, default=40)
+    p_report_daily.add_argument("--negative-n", type=int, default=30)
+    p_report_daily.add_argument("--dsn", default=None)
+    p_report_daily.set_defaults(func=_cmd_report_daily)
+
+    p_attribute = sub.add_parser("attribute", help="对单条 trace 做失败归因")
+    p_attribute.add_argument("--request-id", required=True)
+    p_attribute.add_argument("--dsn", default=None)
+    p_attribute.set_defaults(func=_cmd_attribute)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

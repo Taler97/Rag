@@ -1,0 +1,30 @@
+# 当前只有一位维护者，全部指向 @Taler97；有第二位维护者后按模块拆分。
+# 若仓库启用分支保护并开启 "Require review from Code Owners"，请确认账号已获得写权限。
+
+*                           @Taler97
+
+# 在线链路：检索、闸门、生成
+/src/rag/retrieval/         @Taler97
+/src/rag/answer/            @Taler97
+/src/rag/analysis/          @Taler97
+
+# 入库与数据模型
+/src/rag/ingestion/         @Taler97
+/src/rag/chunking/          @Taler97
+/src/rag/ir/                @Taler97
+/migrations/                @Taler97
+
+# 模型适配层：换模型会影响指标，必须评审
+/src/rag/providers/         @Taler97
+
+# 评测与闭环
+/src/rag/eval/              @Taler97
+
+# 网关与部署
+/gateway/                   @Taler97
+/deploy/                    @Taler97
+/docker-compose.yml         @Taler97
+
+# 决策与规范
+/docs/adr/                  @Taler97
+/CONTRIBUTING.md            @Taler97

@@ -1,0 +1,22 @@
+# 本地配置与密钥
+.env
+.env.*
+!.env.example
+config.yaml
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 运行产物与本地数据
+storage/
+data/
+models/
+bench/datasets/*
+!bench/datasets/l1_sample.jsonl
+.screenshots/
+*.log

@@ -1,0 +1,1692 @@
+# RAG 系统开发文档（v1）
+
+> 状态：设计冻结，待评审  
+> 版本：v1.3  
+> 日期：2026-11-29  
+> 代码根目录：`<repo-root>`  
+> 文档范围：v1 的架构、数据模型、接口、评测与自迭代闭环
+
+> 变更记录：
+> - v1.3（2026-11-29）：补充 RGB NLI 验证结论；记录 NLI 服务（`127.0.0.1:8773`）与 `rag.analysis` 模块；脱敏服务器地址、SSH 凭据与本地路径。
+> - v1.2（2026-11-25）：补充 M1 实测结果；记录本地 Qwen3 与云端 v4 的检索差距，以及百炼账户额度受限导致的模型供给阻塞。
+> - v1.1（2026-11-25）：确定 4 服务拆分（Go Gateway + Query + Ingest + Eval）；v1 不引入消息队列，保留 `JobQueue` 端口，后续可换 RabbitMQ。
+> - v1.0（2026-11-25）：初版，单进程 + worker。
+
+---
+
+## 目录
+
+1. [项目定位](#1-项目定位)
+2. [环境与约束](#2-环境与约束)
+3. [第一性原理与设计原则](#3-第一性原理与设计原则)
+4. [总体架构](#4-总体架构)
+5. [技术选型](#5-技术选型)
+6. [数据模型](#6-数据模型)
+7. [代码结构与契约](#7-代码结构与契约)
+8. [离线入库链路](#8-离线入库链路)
+9. [在线问答链路](#9-在线问答链路)
+10. [自迭代闭环](#10-自迭代闭环)
+11. [评测体系](#11-评测体系)
+12. [API 设计](#12-api-设计)
+13. [部署与运维](#13-部署与运维)
+14. [实施计划](#14-实施计划)
+15. [风险与开放问题](#15-风险与开放问题)
+16. [附录](#16-附录)
+
+---
+
+## 1. 项目定位
+
+### 1.1 背景
+
+旧项目 `<legacy-ragagent>` 已经验证了从 PDF 解析到检索、重排、生成的完整链路，并留下了可复用的评测资产（33 份真实文档、300 条机器 query、54 条真人 query、30 条域外探测、L2/L3 判定结果）。
+
+旧系统的实测结论决定了新项目的重点：
+
+| 结论 | 实测证据 |
+|---|---|
+| 解析链路可用 | 33 份 / 331 页 / 1001 chunk，0 失败 |
+| 召回不是瓶颈，排序才是 | hit@10 = 0.917，hit@1 = 0.533 |
+| 精排是决定性改善 | hit@1 0.533 → 0.767（+23.4pp），MRR 0.678 → 0.851 |
+| 机器 query 会虚高指标 | 机器 top-1 余弦 0.693 vs 真人 0.561 |
+| 检索分数不能用于拒答 | 余弦与 rerank 分数 AUC 接近 0.5 |
+| 扫描件受限于 OCR | 扫描件 hit@1 0.286，hit@10 = 1.000 |
+
+旧系统未解决、新项目要解决的问题：
+
+1. 反馈、归因、调参、回滚没有形成闭环；
+2. qrels 绑定 `chunk_id`，切分一变标注就失效；
+3. 词法检索（`pg_trgm`）未证明有效却留在关键路径；
+4. 入库、检索、生成耦合在 CLI，没有任务队列与服务边界；
+5. 只校验引用编号是否存在，没有校验引用是否支持答案；
+6. 没有配置版本、实验记录与自动回滚。
+
+### 1.2 项目目标
+
+- **求职作品集**：能讲清楚"为什么这样设计、怎么证明变好、坏了怎么回滚"。
+- **可评测**：每一层都有指标，评测集冻结、可复现。
+- **可自迭代**：用户反馈 + 内部抽样 → 阶段归因 → 热参数自动调整 → 灰度 → 采纳或回滚。
+- **可演进**：语料从千级 chunk 增长到十万级时，系统能检测退化并适配，而不是静默变差。
+
+### 1.3 已锁定决策
+
+| 决策 | 结论 |
+|---|---|
+| 项目定位 | 求职作品集优先 |
+| 多租户 | **不做**；不做 tenant_id、RLS、SSO |
+| 模型供给 | 混合：离线用开发机 GPU，在线用云 API |
+| v1 范围 | 检索 + 答案 + 评测 + 热参数自动闭环 |
+| 自动化程度 | 热参数全自动（带护栏、对照、回滚） |
+| 反馈信号 | 显式 + 隐式；隐式只作抽样先验，不作 reward |
+| 冷参数 | chunk / embedding / parser / 索引类型：campaign + 人审 |
+| 服务拆分 | 4 服务：Go Gateway + Query + Ingest + Eval；单 PostgreSQL |
+| 消息队列 | v1 不引入，延后；PG `job_runs` + `JobQueue` 端口，后续可换 RabbitMQ |
+| 编排方式 | 自定义薄框架（FastAPI + 端口适配器；标准库优先） |
+
+### 1.4 非目标
+
+- 不做多租户、组织权限、审计合规；
+- 不做 GraphRAG / RAPTOR；
+- 不做多轮 agentic 检索与查询分解；
+- 不做在线梯度更新、自动改 prompt 上线；
+- 不做低流量下的 bandit；
+- 不做冷参数自动发布；
+- 不做全量自动标注；
+- 不做 6+ 服务，不上 K8s；
+- v1 不引入 RabbitMQ / Kafka / Redis；保留 `JobQueue` 端口，满足触发条件再换。
+
+---
+
+## 2. 环境与约束
+
+### 2.1 服务器
+
+| 项 | 实测值 |
+|---|---|
+| 地址 | `<server-ip>` |
+| SSH | `ssh -i <ssh-key-path> <ssh-user>@<server-ip>`（免密可用） |
+| 系统 | Alibaba Cloud Linux 3（Anolis） |
+| CPU | 2 核 |
+| 内存 | 7.3 GiB |
+| GPU | 无 |
+| 磁盘 | 40 GB，剩余约 26 GB |
+| Docker | 已安装；`rag-postgres` 运行中 |
+
+约束：**不能在本机跑重型向量库、ES、Redis、GPU 模型服务**。
+
+### 2.2 开发机
+
+| 项 | 实测值 |
+|---|---|
+| Python | 3.12.4（`<python-path>`） |
+| GPU | RTX 4060 Laptop，8 GB 显存 |
+| 本地模型 | `<models-dir>\Qwen3-Embedding-0.6B`、`<models-dir>\bge-reranker-v2-m3` |
+| 其他 | JDK 21、Go 1.26.6、Node 24.14；本机不跑 Docker |
+
+用途：离线批量解析/向量化、模型 A/B、开发期调试。
+
+模型目录约定：**所有下载的权重统一放在 `<models-dir>\{model_name}`**，不放进仓库，也不打进服务器镜像；模型服务通过环境变量读取路径。
+
+| 目录 | 用途 |
+|---|---|
+| `<models-dir>\Qwen3-Embedding-0.6B` | 本地默认 embedding |
+| `<models-dir>\bge-m3` | BGE-M3 embedding A/B |
+| `<models-dir>\bge-reranker-v2-m3` | 当前精排 |
+| `<models-dir>\Qwen3-Reranker-0.6B` | 已验证的精排 A/B（无净提升） |
+
+### 2.3 数据库现状
+
+| 项 | 值 |
+|---|---|
+| 容器 | `rag-postgres`，镜像 `pgvector/pgvector:pg16` |
+| 端口 | `127.0.0.1:15432` |
+| 用户 | `rag` |
+| 数据库 | `rag`（主库）、`rag_rgb`（重建/A-B 实验库） |
+| 扩展 | `vector 0.8.7`、`pg_trgm 1.6` |
+| 数据 | 旧 RAG 数据已清空，仅保留结构参考 |
+
+红线：
+
+- `<other-project>-postgres` 及其他 `<other-project>-*` 容器属于另一个业务项目，**禁止连接、禁止修改、禁止停止**；
+- 只操作 `rag-postgres`。
+
+### 2.4 旧项目可复用资产
+
+| 资产 | 路径 | 用途 |
+|---|---|---|
+| 真实中文样本 | `<legacy-ragagent>\bench\samples\real\zh` | 评测语料 |
+| 英文 arXiv 样本 | `<legacy-ragagent>\bench\samples\real\en` | 跨语言评测 |
+| 旧基线报告 | `<legacy-ragagent>\_archive\2026-11-25-clean-reset\bench\baseline\REPORT.md` | 对照基线 |
+| 机器 query | 同上 `queries.jsonl` / `hit_report*.json` | L1 评测 |
+| 真人 query | `human_queries*.jsonl` | 真实分布评测 |
+| L2/L3 判定 | `bench/eval/l2_*.json`、`l3_*.json` | 闸门与答案质量校准 |
+| 旧代码 | `<legacy-ragagent>\services\rag` | 只作参考，不整包搬运 |
+
+建议复用的三个设计：`EmbeddingSpec` 向量空间指纹、父子块切分、评测资产。其余代码按新架构重写。
+
+### 2.5 硬约束汇总
+
+1. 服务器 2 核 / 7.3 GB / 无 GPU → 在线模型必须走云 API，或依赖开发机 GPU。
+2. 低流量（作品集阶段每天几十到几百 query）→ 不能做在线学习/bandit。
+3. 冷参数变更需要全量重嵌入/重解析 → 必须走 `rag_rgb` campaign。
+4. 旧库表为空 → 允许在迁移 0001 中 reset schema，但必须先校验为空。
+5. 反馈稀疏且有偏 → 必须有随机对照流量。
+
+---
+
+## 3. 第一性原理与设计原则
+
+### 3.1 RAG 的误差乘法链
+
+```
+P(正确) ≈ P(证据已收录) × P(证据被召回) × P(证据被排进上下文)
+        × P(问题可答) × P(生成忠实) × P(引用可核验)
+```
+
+每一环都是乘法门，优化平均分没有意义，必须找当前最短板。旧数据的瓶颈顺序：
+
+**排序 > 可答性 > 解析质量 > 召回**
+
+### 3.2 三条设计原则
+
+1. **可回放**：每次请求留下 trace、配置版本、索引版本；否则无法归因。
+2. **可归因**：bad case 先定位阶段（覆盖/切分/召回/排序/闸门/生成/引用），再决定动作。
+3. **可证明**：任何变更必须有离线门槛、灰度对照、回滚点；否则不算"变好"。
+
+### 3.3 三条硬约束
+
+| 约束 | 含义 | 设计后果 |
+|---|---|---|
+| 反馈不是标签 | 👍/👎 稀疏、滞后、有偏 | 反馈只作抽样先验；主指标来自冻结集 + 随机对照 |
+| 低流量不能在线学习 | 每天几百 query 时 A/B 功效不足 | 离线 sweep + 小流量 canary + 最小样本 + 死区 |
+| 参数分层 | 热参数零成本，冷参数要重建 | 热参数自动；温参数出建议；冷参数 campaign + 人审 |
+
+### 3.4 ADR 摘要
+
+| ADR | 决策 | 理由 |
+|---|---|---|
+| ADR-001 | PostgreSQL + pgvector 单库 | 事务、join、备份、权限同库；0 新组件 |
+| ADR-002 | 父子块，只向量化子块 | 命中子块回带父块，兼顾精度与上下文 |
+| ADR-003 | 可答性闸门独立于检索分数 | 旧实测 rerank 分数 AUC ≈ 0.557，不能复用 |
+| ADR-004 | 热参数自动 / 冷参数人审 | 变更成本不同，风险不同 |
+| ADR-005 | qrels 锚定 locator | 切分变化不失效 |
+| ADR-006 | 不做多租户 | 聚焦自迭代，降低工程量 |
+| ADR-007 | 混合模型供给 | 服务器无 GPU，但离线可用本地 4060 |
+| ADR-008 | 4 服务拆分：Go Gateway + Query + Ingest + Eval | 故障隔离、独立发布；单机 Compose，不上 K8s |
+| ADR-009 | v1 消息队列延后，保留 `JobQueue` 端口 | 当前任务量低；避免为几十个任务/天引入额外 broker；后续可平滑替换 |
+
+---
+
+## 4. 总体架构
+
+### 4.1 分层
+
+```text
+┌──────────────────── 接入层 ────────────────────┐
+│ Web 前端 / HTTP API / SSE / 管理台 · 评测       │
+└───────────────────────┬────────────────────────┘
+                        ▼
+┌──────────────────── 在线编排 ──────────────────┐
+│ 召回 → 融合 → 精排 → 可答性闸门 → 引用生成      │
+└───────────────────────┬────────────────────────┘
+                        ▼
+┌──────────────────── 数据与模型 ────────────────┐
+│ PostgreSQL(pgvector) / 对象存储 / 评测集        │
+│ 模型网关：Embedding · Rerank · LLM              │
+└───────────────────────┬────────────────────────┘
+                        ▲
+┌──────────────────── 离线入库 ──────────────────┐
+│ 解析/IR → 结构切分 → 向量化 → 同事务落库        │
+└────────────────────────────────────────────────┘
+```
+
+### 4.2 自迭代闭环
+
+```text
+信号与抽样 → 阶段归因 → 提案与评测 → 灰度与回滚
+     ▲                                      │
+     └──────────── 下一轮 / 回滚 ◄──────────┘
+```
+
+### 4.3 三条时间尺度
+
+| 尺度 | 内容 | 实现位置 |
+|---|---|---|
+| 请求内（毫秒–秒） | 查询向量、召回深度、闸门判定、上下文预算 | 在线链路 |
+| 日级（小时–天） | 反馈抽样、归因、热参数 sweep、canary | `autopilot` |
+| 周级（周–月） | 语料增长检测、索引重建、切分/解析/embedding campaign | `eval` + `rag_rgb` |
+
+### 4.4 部署拓扑
+
+```text
+服务器（2C / 7.3G / 无 GPU）
+┌──────────────────────────────────────────────────────┐
+│ Caddy（TLS / 静态资源）                               │
+│   └─ Gateway（Go：鉴权 / 限流 / SSE / request_id）     │
+│        ├─ /v1/query     → Query Service（Python）      │
+│        └─ /v1/documents → Ingest API（Python）         │
+│                                                      │
+│ Query（召回/精排/闸门/生成）──读/写──┐                │
+│ Ingest API + Worker（解析/切分/向量化）┼─ PostgreSQL   │
+│ Eval / Autopilot（抽样/归因/控制器）───┘  唯一事实源    │
+└──────────────────────────────────────────────────────┘
+
+开发机（GPU 4060）
+┌──────────────────────────────┐
+│ model-svc :8770              │  HTTP / SSH 隧道
+│ Qwen3-Embedding-0.6B         │
+│ bge-reranker-v2-m3           │
+│ 离线批量入库 / A-B            │
+└──────────────────────────────┘
+```
+
+原则：
+
+- **4 个服务，1 个 PostgreSQL**；v1 不引入 MQ / Redis / ES / Milvus。
+- **Query 不拆**检索与生成：共享请求上下文和延迟预算，低 QPS 下拆开没有独立扩缩收益。
+- **Ingest / Eval 必须独立**：一个吃内存、一个是离线批处理，故障不能影响在线。
+- **Gateway 不碰数据库**：只做鉴权、限流、SSE 透传和 `request_id` 注入。
+- 在线默认走云 API，保证 24/7 可用；重计算在开发机。
+- v1 任务队列用 PG `job_runs` + `SKIP LOCKED`，通过 `JobQueue` 端口访问；后续换 RabbitMQ 只替换适配器。
+
+### 4.5 服务职责与写归属
+
+| 服务 | 职责 | 写 | 读 |
+|---|---|---|---|
+| Gateway（Go） | 鉴权、限流、`request_id`、SSE 透传、路由 | 不写库 | 不读库 |
+| Query（Python） | 查询向量、召回、融合、精排、闸门、生成、引用校验 | `request_traces`、`feedback_events` | `documents/chunks/chunk_embeddings`、`config_versions` |
+| Ingest（Python） | 上传 API、解析、切分、向量化、落库 | `documents/chunks/chunk_embeddings/job_runs/index_versions` | `config_versions` |
+| Eval / Autopilot（Python） | 抽样、judge、归因、shadow、canary、控制器、报告 | `judge_runs/failure_cases/experiments/config_versions/param_registry` | `request_traces/feedback_events/eval_*` |
+| PostgreSQL | 唯一事实源、任务状态、配置、评测 | — | — |
+
+写归属通过数据库用户权限约束：`rag_query` 只能写 trace/feedback，`rag_ingest` 只能写语料与任务，`rag_eval` 只能写实验与配置。禁止跨服务写表。
+
+---
+
+## 5. 技术选型
+
+### 5.1 向量与检索存储
+
+| 方案 | 优势 | 代价 | 结论 |
+|---|---|---|---|
+| **PostgreSQL + pgvector** | 正文、向量、元数据、任务、评测同库；事务与备份简单 | 过滤 + ANN 需调优；无原生 BM25 | **采用** |
+| Qdrant | 过滤强、原生 sparse+dense、部署轻 | 第二套存储要同步 | 规模 > 500 万再评估 |
+| Milvus | 亿级 | 多组件、内存要求高 | 不采用 |
+| Elasticsearch / OpenSearch | BM25 与混合检索成熟 | JVM 2–4 GB，运维重 | 不采用 |
+| LanceDB | 嵌入式 | 多进程写与权限弱 | 不采用 |
+
+细节：
+
+- 小规模（< 5 万 chunk）规划器可能直接走精确扫描，HNSW 收益不可测；不要为了"先进"强行 HNSW。
+- 需要 HNSW 时：`m=16, ef_construction=200`，`ef_search` 初始 64。
+- 过滤查询打开 `hnsw.iterative_scan`，避免过滤后召回衰减。
+- 可选 `halfvec(1024)` 降低内存与存储，需在 `rag_rgb` 做召回对比后再切换。
+
+### 5.2 词法检索
+
+| 方案 | 中文能力 | 排序质量 | 代价 |
+|---|---|---|---|
+| pg_trgm | 子串匹配，短 query 对长文噪声大 | 无 BM25 | 已装，但未证明有效 |
+| zhparser + tsvector | 分词可控 | ts_rank | 自定义镜像 + 词典调优 |
+| pg_bigm | 双字召回较稳 | 无 BM25 | 自定义镜像 |
+| ParadeDB `pg_search` | 真 BM25，可与向量同索引 | BM25 + 向量 | 换镜像，扩展升级要跟 |
+| Elasticsearch | 最强 | BM25 | 资源与运维成本最高 |
+
+**v1 决策**：词法不进关键路径。保留 `LexicalIndex` 端口，先跑 dense + rerank；当归因显示"专名/数字类 miss"超过 5% 时，再评估 `pg_search` 或 `pg_bigm`。
+
+### 5.3 Embedding
+
+| 模型 | 维度 / 上下文 | 优势 | 代价 |
+|---|---|---|---|
+| **Qwen3-Embedding-0.6B** | 1024 / 32k，MRL、指令前缀 | 多语强、本地 8 GB 可跑、旧项目已验证 | 中文政策/报纸需实测 |
+| BGE-M3 | 1024 / 8k，dense+sparse+ColBERT | 多向量能力强 | pgvector 只能用 dense |
+| text-embedding-v4 | 1024/1536/2048 | 无需 GPU、便宜 | 数据出域、API 依赖 |
+| QZhou / KaLM-V2 | 1024 左右 | 中文榜单更强 | 生态与部署验证成本高 |
+
+**决策**：默认 `Qwen3-Embedding-0.6B`、1024 维；云 API `text-embedding-v4` 作为 fallback。向量空间用 `EmbeddingSpec` 指纹管理：
+
+```text
+spec_id = {model}@{dim}@{revision}
+fingerprint = hash(spec_id + query_prefix + doc_prefix + normalize + max_tokens + extra)
+```
+
+任一字段变化 = 新向量空间，必须全量重算并切换 `active_spec`。
+
+### 5.4 Reranker
+
+| 模型 | 优势 | 代价 |
+|---|---|---|
+| **bge-reranker-v2-m3** | 本机已具备；旧项目实测 hit@1 +23.4pp | 与 Qwen 族不同源 |
+| Qwen3-Reranker-0.6B | 同族、指令感知、多语强 | 需下载与 A/B 验证 |
+| Cohere Rerank 3.5 | 稳定、免运维 | 付费、数据出域 |
+
+**决策**：v1 默认 `bge-reranker-v2-m3`（已在本机、已有实测），Qwen3-Reranker-0.6B 作为 A/B 候选。固定"召回 50 → 精排 30 → 进上下文 8"的预算，换模型必须走评测。
+
+### 5.5 解析器
+
+| 方案 | 优势 | 代价 |
+|---|---|---|
+| **Docling** | 结构/表格好；旧项目 33 份 0 失败 | 中文约 19.8 s/页，扫描件约 81 s/页 |
+| MinerU 2.x | 中文、公式、表格强 | 更重，CPU 更慢 |
+| PP-StructureV3 | 中文 OCR / 版面强 | Paddle 栈，部署面大 |
+| Marker | 快，英文强 | 中文与复杂表格一般 |
+| dots.ocr / MonkeyOCR / VLM | OmniDocBench 上 SOTA | 依赖 GPU，表格幻觉风险 |
+
+**决策**：解析路由。数字版 PDF 走 Docling；中文扫描件/复杂表格走 MinerU 或 PP-StructureV3；VLM 只做离线对照。每条文档记录 `parser_id / parser_version / OCR 置信度`。
+
+### 5.6 生成模型
+
+| 选择 | 优势 | 代价 |
+|---|---|---|
+| **百炼 `qwen-plus` / `qwen3-max`** | 与 embedding/rerank 同生态、一个 key | 供应商绑定 |
+| DeepSeek-V3.x | 中文强、便宜 | 第二套生态与密钥 |
+| 本地 Qwen3-4B/8B | 数据不出内网 | 8 GB 显存与 embed/rerank 抢资源 |
+
+**决策**：在线默认百炼；DeepSeek 作为 fallback。生成参数 `temperature=0.1`，强制引用编号，禁止补充证据外常识。
+
+### 5.7 编排框架
+
+| 方案 | 优势 | 代价 |
+|---|---|---|
+| **自定义薄框架（FastAPI + 端口适配器）** | 可控、可测、无框架锁定 | 初期多写胶水 |
+| LangChain / LlamaIndex | 上手快 | 抽象层变动大，检索细节难控 |
+| Dify / RAGFlow | 开箱即用 | RAGFlow 需要 ES/Infinity + MinIO + Redis，7.3 GB 扛不住 |
+
+**决策**：自定义薄框架。
+
+### 5.8 选型结论
+
+```text
+存储：PostgreSQL 16 + pgvector 0.8.7（单库）
+向量：Qwen3-Embedding-0.6B @1024（本地/离线），text-embedding-v4（在线 fallback）
+精排：bge-reranker-v2-m3（默认），Qwen3-Reranker-0.6B（A/B）
+解析：Docling（默认）+ MinerU/PP-StructureV3（中文扫描件）
+生成：qwen-plus（默认），deepseek-chat（fallback）
+编排：FastAPI + psycopg + pydantic，自研端口适配器
+```
+
+---
+
+## 6. 数据模型
+
+### 6.1 设计原则
+
+1. 正文与向量分离：`chunks` 存正文，`chunk_embeddings` 存多套向量。
+2. 同事务写入：文档、chunk、向量一次提交，不做跨库补偿。
+3. 一切可版本化：parser、chunker、embedding spec、索引、配置、评测集。
+4. qrels 锚定 `(doc_content_hash, page, char_start, char_end)`，不绑 `chunk_id`。
+5. 不做多租户：不建 `tenants`，不做 RLS。
+
+### 6.2 表清单
+
+| 表 | 作用 |
+|---|---|
+| `rag.documents` | 文档元数据、解析版本、状态 |
+| `rag.chunks` | 父子块正文、页码、章节路径、bbox |
+| `rag.chunk_embeddings` | `(chunk_id, spec_id) → vector` |
+| `rag.embedding_specs` | 向量空间登记 |
+| `rag.active_spec` | 当前生效向量空间（单行） |
+| `rag.index_versions` | 索引版本：spec / chunker / parser / 类型 / 状态 |
+| `rag.job_runs` | 后台任务状态（ingest / eval / autopilot；PG `SKIP LOCKED`，可换 MQ） |
+| `rag.request_traces` | 每次请求的完整链路快照 |
+| `rag.feedback_events` | 显式 / 隐式反馈 |
+| `rag.judge_runs` | LLM judge 输入输出与成本 |
+| `rag.failure_cases` | 归因结果与人工复核 |
+| `rag.param_registry` | 参数定义、范围、当前值、护栏 |
+| `rag.config_versions` | 配置快照、父子版本、状态 |
+| `rag.experiments` | 假设、配置 diff、离线/灰度指标、结论 |
+| `rag.eval_datasets` | 评测集定义与冻结标记 |
+| `rag.eval_queries` | 评测 query |
+| `rag.eval_qrels` | 相关性标注（locator 锚点） |
+| `rag.eval_runs` | 评测运行与指标 |
+
+### 6.3 核心表字段
+
+#### `documents`
+
+```text
+doc_id            varchar(64) PK           -- doc_{content_hash[:12]}
+doc_version       int
+source_uri        text                    -- 归档副本路径
+source_original_uri text
+mime              text
+page_count        int
+parser_id         text
+parser_version    text
+ir_version        text
+content_hash      char(64)
+status            text                    -- pending/parsing/indexed/failed
+error             text
+created_at        timestamptz
+```
+
+#### `chunks`
+
+```text
+chunk_id          varchar(120) PK          -- {doc_id}:v{version}:{idx:05d}
+doc_id            varchar(64) FK
+doc_version       int
+idx               int
+chunk_type        varchar(16)             -- text/table/figure
+text              text
+section_path      text[]
+page_from         int
+page_to           int
+token_count       int
+is_parent         boolean
+parent_id         varchar(120)
+meta              jsonb                   -- bboxes / asset_ref / headers
+chunker_version   text
+chunk_params      jsonb
+```
+
+#### `chunk_embeddings`
+
+```text
+chunk_id          varchar(120) FK
+spec_id           text
+embedding         vector(1024)
+created_at        timestamptz
+PRIMARY KEY (chunk_id, spec_id)
+```
+
+索引：每个 `spec_id` 一个部分 HNSW 索引；新增 spec 时必须补索引。
+
+#### `job_runs`
+
+```text
+id                bigserial PK
+kind              text                    -- ingest / eval / autopilot
+payload           jsonb
+state             text                    -- pending/running/done/failed/dead
+attempts          int                     -- 默认 0
+max_attempts      int                     -- 默认 3
+run_after         timestamptz             -- 指数退避
+locked_at         timestamptz
+error             text
+created_at        timestamptz
+updated_at        timestamptz
+```
+
+索引：`(state, run_after, created_at)`；`(kind, created_at DESC)`。
+
+#### `request_traces`
+
+```text
+request_id        uuid PK
+session_id        text
+query             text
+config_version    text
+index_version     text
+candidates        jsonb                   -- topN chunk_id + 各路分数
+gate              jsonb                   -- verdict / confidence / missing
+context           jsonb                   -- 实际进入上下文的证据与顺序
+answer            text
+citations         jsonb
+latency_ms        jsonb                   -- embed/dense/rerank/gate/generate
+cost_cny          numeric(10,6)
+created_at        timestamptz
+```
+
+#### `param_registry`
+
+```text
+param             text PK                 -- recall_k / ef_search / ...
+tier              text                    -- hot/warm/cold
+current_value     numeric
+min_value         numeric
+max_value         numeric
+step              numeric
+unit              text
+trigger           jsonb                   -- 观察窗口、死区、方向
+guardrails        jsonb                   -- 该参数的硬护栏
+updated_at        timestamptz
+```
+
+#### `config_versions`
+
+```text
+version           text PK                 -- c-YYYYMMDD-NN
+config            jsonb
+parent_version    text
+status            text                    -- draft/canary/active/retired/rolled_back
+created_by        text                    -- human/autopilot
+created_at        timestamptz
+```
+
+#### `experiments`
+
+```text
+id                uuid PK
+hypothesis        text
+param             text
+from_value        numeric
+to_value          numeric
+config_version    text
+offline_metrics   jsonb
+canary_metrics    jsonb
+decision          text                    -- promoted/rolled_back/inconclusive
+rollback_version  text
+started_at        timestamptz
+ended_at          timestamptz
+```
+
+#### `eval_qrels`
+
+```text
+query_id          text
+doc_content_hash  char(64)
+page              int
+char_start        int
+char_end          int
+grade             smallint
+PRIMARY KEY (query_id, doc_content_hash, page, char_start, char_end)
+```
+
+### 6.4 索引
+
+```sql
+-- 检索
+CREATE INDEX ON rag.chunks (doc_id, doc_version);
+CREATE INDEX ON rag.chunks USING gin (text gin_trgm_ops);
+CREATE INDEX ON rag.chunk_embeddings USING hnsw (embedding vector_cosine_ops);
+
+-- 闭环
+CREATE INDEX ON rag.request_traces (created_at DESC);
+CREATE INDEX ON rag.feedback_events (request_id);
+CREATE INDEX ON rag.failure_cases (stage, subtype, created_at DESC);
+CREATE INDEX ON rag.experiments (param, started_at DESC);
+
+-- 任务队列（v1）
+CREATE INDEX ON rag.job_runs (state, run_after, created_at);
+CREATE INDEX ON rag.job_runs (kind, created_at DESC);
+```
+
+### 6.5 迁移与版本
+
+- 迁移文件：`migrations/0001_init.sql`、`0002_eval.sql`、`0003_feedback.sql`。
+- 迁移记录表：`rag.schema_migrations(version, applied_at)`。
+- 迁移 0001 允许在 `rag.documents` 为空时执行 `DROP SCHEMA rag CASCADE; CREATE SCHEMA rag;`，必须先断言为空；有数据时只允许 `IF NOT EXISTS` 增量。
+- `rag` 为主库；`rag_rgb` 用于重建 campaign 与 A/B，不承接线上流量。
+
+---
+
+## 7. 代码结构与契约
+
+### 7.1 目录结构
+
+```text
+<repo-root>
+├─ pyproject.toml
+├─ README.md
+├─ .env.example
+├─ docker-compose.yml
+├─ gateway/                     # Go 网关（独立模块）
+│  ├─ cmd/gateway/main.go
+│  ├─ internal/{auth,ratelimit,proxy}/
+│  └─ go.mod
+├─ deploy/
+│  ├─ Dockerfile.gateway
+│  ├─ Dockerfile.query
+│  ├─ Dockerfile.ingest
+│  ├─ Dockerfile.eval
+│  └─ Caddyfile
+├─ migrations/
+│  ├─ 0001_init.sql
+│  ├─ 0002_eval.sql
+│  └─ 0003_feedback.sql
+├─ src/rag/
+│  ├─ core/
+│  │  ├─ config.py
+│  │  ├─ contracts.py
+│  │  ├─ logging.py
+│  │  └─ telemetry.py
+│  ├─ store/
+│  │  ├─ db.py
+│  │  ├─ migrate.py
+│  │  ├─ documents.py
+│  │  ├─ chunks.py
+│  │  ├─ traces.py
+│  │  └─ experiments.py
+│  ├─ providers/
+│  │  ├─ embedding/{base,local,bailian,hash}.py
+│  │  ├─ rerank/{base,local,bailian}.py
+│  │  ├─ llm/{base,dashscope,deepseek}.py
+│  │  └─ parser/{base,docling,mineru}.py
+│  ├─ ingestion/
+│  │  ├─ pipeline.py
+│  │  ├─ router.py
+│  │  ├─ chunker.py
+│  │  ├─ api.py
+│  │  └─ worker.py
+│  ├─ retrieval/
+│  │  ├─ search.py
+│  │  ├─ fusion.py
+│  │  ├─ rerank.py
+│  │  └─ assemble.py
+│  ├─ answer/
+│  │  ├─ gate.py
+│  │  ├─ generate.py
+│  │  └─ citations.py
+│  ├─ feedback/
+│  │  ├─ collect.py
+│  │  └─ taxonomy.py
+│  ├─ eval/
+│  │  ├─ datasets.py
+│  │  ├─ metrics.py
+│  │  ├─ runner.py
+│  │  ├─ sampler.py
+│  │  ├─ attribution.py
+│  │  ├─ shadow.py
+│  │  ├─ canary.py
+│  │  ├─ guardrails.py
+│  │  ├─ drift.py
+│  │  ├─ api.py
+│  │  └─ worker.py
+│  ├─ autopilot/
+│  │  ├─ scheduler.py
+│  │  ├─ state_machine.py
+│  │  └─ controllers/{recall,ef,rerank,gate,budget}.py
+│  ├─ api/
+│  │  ├─ app.py
+│  │  ├─ routes/{query,feedback,traces}.py
+│  │  └─ sse.py
+│  └─ cli.py
+├─ bench/
+│  ├─ datasets/
+│  ├─ probes/
+│  └─ reports/
+└─ tests/
+```
+
+> Query / Ingest / Eval 共用 `src/rag`，通过不同 entrypoint 部署为三个容器；Gateway 是独立 Go 模块。这样既保留服务边界，又避免复制共享代码。
+
+### 7.2 端口与适配器
+
+业务层只依赖以下契约，不直接调用厂商 SDK：
+
+```python
+class Embedder(Protocol):
+    spec: EmbeddingSpec
+    def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
+    def embed_query(self, text: str) -> list[float]: ...
+
+class Reranker(Protocol):
+    def rerank(self, query: str, docs: list[str], top_n: int) -> list[tuple[int, float]]: ...
+
+class Generator(Protocol):
+    def generate(self, query: str, context: str) -> str: ...
+    def stream(self, query: str, context: str) -> Iterator[str]: ...
+
+class Parser(Protocol):
+    def parse(self, path: Path, doc_id: str, doc_version: int) -> DocumentIR: ...
+
+class LexicalIndex(Protocol):
+    def search(self, query: str, limit: int) -> list[LexicalHit]: ...
+```
+
+核心数据契约：
+
+```text
+Evidence(chunk_id, doc_id, idx, text, section_path, page_from, page_to,
+         parent_id, parent_text, vec_score, lex_score, rrf_score, rerank_score)
+
+GateDecision(verdict: full|partial|none, confidence, covered_facts, missing_facts)
+
+Citation(index, chunk_id, doc_id, page_from, page_to, claim_refs)
+```
+
+### 7.3 配置模型
+
+```yaml
+app:
+  env: dev
+  control_holdout_ratio: 0.10
+
+database:
+  dsn: ${DATABASE_URL}
+  pool_min: 1
+  pool_max: 4
+
+models:
+  embedding:
+    provider: local
+    base_url: http://127.0.0.1:8770
+    model: qwen3-embedding-0.6b
+    dim: 1024
+    revision: v1
+    query_prefix: "Instruct: Given a web search query, retrieve relevant passages\nQuery: "
+    doc_prefix: ""
+  rerank:
+    provider: local
+    base_url: http://127.0.0.1:8770
+    model: bge-reranker-v2-m3
+    top_n: 30
+  llm:
+    provider: dashscope
+    model: qwen-plus
+    temperature: 0.1
+    max_tokens: 1200
+
+retrieval:
+  recall_k: 50
+  ef_search: 64
+  rerank_top_n: 30
+  top_k: 8
+  rrf_k: 60
+  hybrid: false
+  context_budget: 6000
+  max_items: 8
+
+gate:
+  mode: llm_judge
+  threshold: 0.55
+
+autopilot:
+  enabled: true
+  control_ratio: 0.10
+  max_changes_per_week: 5
+  min_sample_per_arm: 200
+  cooldown_days: 7
+  guardrails:
+    ood_leak_rate_max: 0.12
+    faithfulness_min: 0.85
+    p95_retrieval_ms_max: 2000
+    cost_per_query_max_cny: 0.03
+    answer_rate_min: 0.60
+    error_rate_max: 0.02
+```
+
+### 7.4 依赖
+
+```text
+python >= 3.12
+fastapi
+uvicorn[standard]
+psycopg[binary] >= 3.3
+pydantic >= 2.7
+pydantic-settings
+PyYAML
+httpx
+tenacity
+structlog
+apscheduler
+docling
+scikit-learn
+ranx                 # IR 指标；也可用 pytrec_eval
+pytest / pytest-asyncio / respx
+ruff / mypy
+```
+
+Go Gateway：
+
+```text
+go >= 1.22
+github.com/go-chi/chi/v5
+net/http/httputil（ReverseProxy，SSE 透传）
+golang.org/x/time/rate
+github.com/golang-jwt/jwt/v5
+github.com/sony/gobreaker
+github.com/prometheus/client_golang
+go.opentelemetry.io/otel
+log/slog（标准库）
+```
+
+原则：
+
+- 不自研队列、cron、重试、指标、日志、限流、JWT、断路器、IR 指标。
+- 自研只保留两类：RAG 业务编排（召回/闸门/归因/控制器）、证据与消息契约。
+- v1 不引入 Celery / Dramatiq / RabbitMQ 客户端；任务队列通过 `JobQueue` 端口隔离，后续替换。
+- 迁移可用 Alembic；若保持轻量 SQL runner，只做版本记录，不实现 ORM。
+
+---
+
+## 8. 离线入库链路
+
+### 8.1 流程
+
+```text
+上传 → 计算 sha256 → 去重/版本判断 → 归档原件
+     → 解析路由 → DocumentIR → 校验
+     → 结构切分（父子块）→ 只向量化子块
+     → 同事务写入 documents/chunks/chunk_embeddings
+     → 更新 job_runs → 触发探针评测
+```
+
+### 8.2 解析路由
+
+| 文档特征 | 解析器 |
+|---|---|
+| 有文本层、版式常规 | Docling |
+| 中文扫描件、复杂表格/公式 | MinerU 或 PP-StructureV3 |
+| 纯图片、OCR 置信度低 | 标记 `low_confidence`，答案侧降级 |
+| 离线对照 | VLM（dots.ocr / MonkeyOCR），不进在线 |
+
+### 8.3 切分策略
+
+- 按标题层级划分 section；页眉页脚丢弃；
+- 表格、图片整块保留，图注合并；
+- 文本目标 512 token，上限 800，overlap 64；
+- section 过长生成 parent chunk（目标 1536 token），只存正文不向量化；
+- 每个 chunk 记录 `section_path`、页码、bbox；
+- **v1 增强**：把 `section_path` 与文档标题注入 chunk 正文（contextual header），旧项目只存元数据未注入文本。
+
+### 8.4 向量化与写库
+
+- 只对子块向量化；parent 不参与检索；
+- 批量大小按显存/内存自适应；失败可重试；
+- `spec_id` 以字面量写入，命中对应部分索引；
+- 同 `doc_id` 旧版本整体替换；`ON DELETE CASCADE` 清向量；
+- 写入后记录 `index_versions`。
+
+### 8.5 任务队列（v1：PG，MQ 延后）
+
+v1 不引入 RabbitMQ / Kafka / Redis。任务分发用 PostgreSQL 的 `job_runs` + `SKIP LOCKED`；这是当前任务量下的标准做法，不是自研 broker，也不把 PG 当消息中间件长期用。
+
+```sql
+UPDATE rag.job_runs
+SET state = 'running', locked_at = now(), attempts = attempts + 1
+WHERE id = (
+  SELECT id FROM rag.job_runs
+  WHERE state = 'pending'
+    AND run_after <= now()
+    AND (locked_at IS NULL OR locked_at < now() - interval '30 min')
+  ORDER BY created_at
+  FOR UPDATE SKIP LOCKED
+  LIMIT 1
+)
+RETURNING *;
+```
+
+设计：
+
+- `kind`：`ingest` / `eval` / `autopilot`；
+- 失败按指数退避写 `run_after`；超过 `max_attempts` 置 `dead` 并保留错误；
+- worker 并发固定 1（2 核 / 内存限制），避免 Docling 内存峰值打爆；
+- 通过 `JobQueue` 端口访问：`enqueue(kind, payload)` / `claim()` / `ack(id)` / `fail(id, error)`；
+- 定时任务不写自研 cron：`eval` / `autopilot` 用 APScheduler 触发，再写入 `job_runs`；
+- 触发条件满足时（任务量 > 500/天、需要跨机分发、需要多消费者并行），把 `JobQueue` 实现换成 RabbitMQ，业务代码不动。
+
+```python
+class JobQueue(Protocol):
+    def enqueue(self, kind: str, payload: dict, *, run_after: datetime | None = None) -> str: ...
+    def claim(self, kind: str) -> Job | None: ...
+    def ack(self, job_id: str) -> None: ...
+    def fail(self, job_id: str, error: str) -> None: ...
+```
+
+### 8.6 幂等与版本
+
+- `doc_id = doc_{content_hash[:12]}`，内容不变则复用；
+- 解析器、切分器、embedding spec 变化 → 新 `index_version`，不覆盖旧版本；
+- 归档原件到 `storage/{doc_id}/source/`，IR 与 chunks 写 `storage/{doc_id}/v{n}/`；
+- 每次批量入库后跑 50–100 条固定探针，对比入库前后指标，退化则阻断发布。
+
+---
+
+## 9. 在线问答链路
+
+### 9.1 流程
+
+```text
+归一化 query
+ → 查询向量（按 hash 缓存）
+ → dense 召回 top 50
+ → 可选词法召回 → RRF 融合
+ → 子块命中回带父块，按 parent 去重
+ → cross-encoder 精排 50 → 30
+ → 可答性闸门（full / partial / none）
+ → 预算内组装上下文，后端分配引用编号
+ → 流式生成
+ → claim 级引用校验
+ → 写 request_traces
+```
+
+### 9.2 检索
+
+- `recall_k` 初始 50；小规模允许精确扫描，规模上来切 HNSW；
+- 向量度量：余弦；
+- 过滤条件（文档类型、语言、时间）通过 SQL 参数化，不使用字符串拼接；
+- RRF 只用排名，不直接相加分数；`k=60`，词法权重可配。
+
+### 9.3 精排
+
+- 候选 50 → 精排 30 → 进上下文 8；
+- 精排分数不用于拒答；
+- 精排失败时降级为 RRF 顺序，并记录降级标记。
+
+### 9.4 可答性闸门
+
+输入：query + 精排后 top-k 证据 + 检索特征。  
+输出：
+
+```json
+{
+  "verdict": "full | partial | none",
+  "confidence": 0.72,
+  "covered_facts": ["..."],
+  "missing_facts": ["..."]
+}
+```
+
+规则：
+
+- 闸门独立于检索分数，禁止复用阈值；
+- `none` 直接拒答，说明缺什么；
+- `partial` 允许回答，但必须标注"资料只覆盖部分"；
+- 闸门判定写入 trace，供归因与阈值调参。
+
+### 9.5 上下文组装
+
+- 按精排分降序；
+- 同一 parent 只保留最高分子块，用父块正文替代；
+- token 预算默认 6000，至少保留 3 条；
+- 引用编号由后端分配，模型只能引用已有编号；
+- 输出包含来源章节与页码。
+
+### 9.6 生成与引用校验
+
+- prompt 约束：只能依据证据；每个事实陈述标注 `[n]`；证据不足必须说明；
+- 流式输出；
+- 生成后做 claim 级校验：每条 claim 是否有证据支持、引用编号是否匹配；
+- 不支持的 claim 标记或删除；覆盖率低于阈值则降级为"部分回答"。
+
+### 9.7 延迟预算
+
+| 阶段 | 目标 p95 |
+|---|---|
+| 查询向量 | ≤ 100 ms |
+| dense 召回 | ≤ 50 ms |
+| 词法（若开） | ≤ 80 ms |
+| 精排 50→30 | ≤ 800 ms（GPU/API） |
+| 闸门 | ≤ 800 ms |
+| 组装 | ≤ 20 ms |
+| 首 token | ≤ 2 s |
+| 引用校验 | ≤ 500 ms（可与流式并行） |
+
+CPU 本地精排不满足预算时，在线切云 API 或开发机 GPU。
+
+---
+
+## 10. 自迭代闭环
+
+### 10.1 信号层
+
+每条请求必须记录：
+
+- `request_id / session_id / config_version / index_version`
+- 候选集、dense/lexical/rerank 分数、闸门判定、上下文、答案、引用
+- 各阶段延迟、token 成本
+
+反馈类型：
+
+| 类型 | 例子 | 用途 |
+|---|---|---|
+| 显式 | 有用 / 无用 / 答错（原因：答非所问、引用错、资料没有、过时、太慢） | 高价值样本 |
+| 隐式 | 点引用、复制、30 秒内改写追问、重新生成、离开 | 抽样先验，不作 reward |
+| 内部抽样 | 随机对照、低置信度、新文档合成问题 | 无偏质量估计 |
+
+### 10.2 抽样策略
+
+| 流 | 比例 | 目的 |
+|---|---|---|
+| 随机对照 | 40% | 估计整体质量，避免只看差评 |
+| 负反馈 | 30% | 定向归因 |
+| 不确定性 | 20% | 低闸门置信度、rerank top1-top2 差距小、检索分接近阈值 |
+| 新语料探针 | 10% | 每篇新文档 3–5 个合成问题，抓解析/切分回归 |
+
+预算：日级 50–100 条 LLM judge，10% 人工复核。
+
+### 10.3 归因层
+
+#### 失败分类
+
+| 阶段 | 子类 |
+|---|---|
+| 覆盖 | 语料没有 / 解析丢失 / OCR 错 |
+| 切分 | 答案跨块 / 表格拆散 / 父块不完整 |
+| 召回 | dense miss / 专名数字 miss / 过滤误杀 |
+| 排序 | 召回有但被 rerank 杀掉 / 去重误删 |
+| 闸门 | 误拒 / 误放 |
+| 生成 | 忽略证据 / 幻觉 / 多源拼接错 |
+| 引用 | 引用错配 / 引用不支持 claim |
+| 交互 | query 歧义 / 需要澄清 |
+
+#### 反事实阶梯
+
+对每个抽样 bad case，按顺序做低成本消融：
+
+1. 该问题在语料里是否有答案？（全文/关键词/人工）
+2. `k=200` 是否召回？有 → 排序；无 → 召回/覆盖。
+3. 关闭 rerank 是否出现？是 → 排序问题。
+4. 给金标证据能否答对？能 → 检索问题；不能 → 生成/prompt 问题。
+5. 有证据却被拒 → 闸门误拒。
+6. 引用是否支持 claim → 引用校验问题。
+
+LLM 只做"证据覆盖"和"claim 支持"判断，阶段定位交给消融实验。人工复核 10%，报告 Cohen's kappa，目标 ≥ 0.6。
+
+### 10.4 参数注册表
+
+| 参数 | 层级 | 初始值 | 范围 | 触发信号 | 变更成本 |
+|---|---|---|---|---|---|
+| `recall_k` | hot | 50 | 30–150 | 召回代理下降 / 金标在 top50 不在 top8 | 0 |
+| `ef_search` | hot | 64 | 40–256 | ANN 召回下降 / 延迟 | 0 |
+| `rerank_top_n` | hot | 30 | 10–50 | nDCG 下降 / 延迟 | 0 |
+| `gate_threshold` | hot | 标定值 | ±0.1 | 域外泄漏 / 误拒率 | 0 |
+| `context_budget` | hot | 6000 | 4000–10000 | faithfulness / 成本 | 0 |
+| `max_items` | hot | 8 | 5–12 | 上下文重复 / 成本 | 0 |
+| RRF 权重 / hybrid | warm | 0.5 / off | 0–1 | 专名数字 miss | 0 |
+| 查询改写 | warm | off | on/off | 口语/跨语言失败 | 0 |
+| 生成 prompt / judge rubric | warm | — | — | 生成类错误 | 0 |
+| chunk 大小 / overlap | cold | 512 / 64 | 256–800 | 切分类错误 > 5% | 全量重嵌入 |
+| embedding 模型 / 维度 | cold | Qwen3-0.6B / 1024 | — | 域差距被证明 | 全量重嵌入 |
+| 解析器 | cold | Docling | — | OCR/表格错误率高 | 重解析 |
+| 索引类型 | cold | exact/HNSW | — | 规模 + 延迟 | 重建索引 |
+
+### 10.5 控制器与状态机
+
+每个热参数一个控制器：
+
+```python
+class Controller(Protocol):
+    param: str
+    def observe(self, window: Window) -> Signal: ...
+    def propose(self, signal: Signal, current: float) -> float | None: ...
+    def guardrails(self) -> list[Guardrail]: ...
+```
+
+状态机：
+
+```text
+stable --(信号越界连续 3 个窗口)--> shadow
+shadow --(模拟通过 + 护栏通过)--> canary
+canary --(主指标提升 + 最小样本 + 护栏通过)--> promote --> stable
+canary --(任一硬护栏越界)--> rollback --> cooldown(7d) --> stable
+canary --(到期不显著)--> inconclusive --> cooldown(3d) --> stable
+```
+
+执行要求：
+
+- `shadow` 用已记录的候选集做反事实模拟，不服务真实流量；
+- `canary` 5–10%，48–72 小时；
+- 配置按 `hash(request_id + experiment_id)` 分配；
+- 永久 10% 对照流量使用冻结配置，不参与自动驾驶；
+- 每次状态迁移写 `experiments` 与 `config_versions`。
+
+### 10.6 护栏与回滚
+
+| 护栏 | 阈值 | 观察窗口 | 动作 |
+|---|---|---|---|
+| 域外泄漏率 | > 12% | 连续 2 个 6h 窗口 | 回滚 |
+| faithfulness | < 0.85 | 日 | 回滚并冻结相关控制器 |
+| 检索 p95 | > 2000 ms | 1h | 回滚 |
+| 单次成本 | > ¥0.03 | 日 | 回滚 |
+| 回答率 | < 60% | 日 | 回滚 |
+| 请求错误率 | > 2% | 15 min | 回滚 |
+
+回滚必须自动执行，且记录 `rollback_version`。
+
+### 10.7 防振荡
+
+1. **死区**：目标 recall 0.95 ± 0.02，只有连续 3 个窗口低于 0.93 才动作。
+2. **最小样本**：每臂至少 200 条 judge 样本或 7 天；不显著则不改。
+3. **变更预算**：单参数每周 ≤ 2 次，全局每周 ≤ 5 次。
+4. **冷却**：回滚后 7 天不再动同一参数。
+5. **降级**：同一参数 30 天内回滚 2 次 → 冻结并转人审；闸门阈值连续越界 → 关闭自动，转人审。
+6. **单参数变更**：一次只改 1–2 个参数，避免交互效应无法归因。
+
+### 10.8 语料增长适配
+
+| 规模 / 事件 | 现象 | 动作 |
+|---|---|---|
+| < 5k chunk | 规划器常走精确扫描 | 不强行 HNSW |
+| 5k–50k | 需要 HNSW | `m=16, ef_construction=200`，探针监控 |
+| > 50k | 过滤后召回衰减、延迟上升 | `iterative_scan`；`ef_search` 自适应；考虑 `halfvec` |
+| > 200k | 单机内存/延迟吃紧 | 按文档类型分区，或重新评估独立向量库 |
+| 新文档类型 > 10% | 解析/切分假设失效 | `rag_rgb` 跑 parser/chunk A/B |
+| query 分布漂移 | 分数/语言/文档类型变化 | PSI/KS 监控，触发全量评测 |
+| 每次批量入库 | 新语料可能挤掉旧语料 | 自动跑 50–100 条探针，退化则阻断 |
+
+热参数只能解决"检索深度不够"；如果调到范围上限仍不达标，控制器必须**升级为冷变更建议**，而不是继续加参数。
+
+### 10.9 闭环自身的指标
+
+| 指标 | 目标 |
+|---|---|
+| 反馈覆盖率 | ≥ 20% 请求有显式或隐式信号 |
+| 归因人工一致率（kappa） | ≥ 0.6 |
+| Canary 胜率 | ≥ 50% |
+| 回滚率 | ≤ 20% |
+| 质量趋势 | 冻结 holdout 不退化 |
+| MTTD（发现退化） | ≤ 1 天 |
+| 单次改进成本 | 可解释、可预算 |
+
+### 10.10 自动驾驶开启顺序
+
+1. 先开 `ef_search` / `recall_k`（只影响召回深度，护栏明确）。
+2. 再开 `rerank_top_n`（影响排序与延迟）。
+3. 最后开 `gate_threshold` / `context_budget`（影响拒答与成本，风险最高）。
+4. 每次只开一个，观察一周再开下一个。
+
+---
+
+## 11. 评测体系
+
+### 11.1 层级与指标
+
+| 层级 | 指标 |
+|---|---|
+| L0 入库 | 解析成功率、OCR 置信度、chunk 长度 p50/p95、parent 比例 |
+| L1 检索 | recall@k、hit@1/5/10、nDCG@10、MRR |
+| L2 可答性 | accept_rate、leak_rate、AUC（分 formal / holdout / domain_out） |
+| L3 答案 | correctness、faithfulness、citation precision/recall、completeness |
+| L4 运维 | p50/p95 延迟、单次成本、错误率 |
+
+### 11.2 数据集
+
+| 数据集 | 来源 | 用途 |
+|---|---|---|
+| 机器 query | 旧 `queries.jsonl`（300 条） | L1 回归 |
+| 真人 query | 旧 30 条正式 + 24 条口语 | L1 真实分布 |
+| 域外探测 | 旧 30 条 | L2 泄漏率 |
+| L2 判定 | 旧 100 条混合集 | 闸门校准 |
+| L3 答案 | 旧 30–50 条 | 答案质量 |
+| 固定探针 | 新构建 50–100 条 | 每次入库/重建后健康检查 |
+| 新文档合成 | 每篇新文档 3–5 条 | 抓解析/切分回归 |
+
+划分：dev / test / frozen holdout；holdout 不参与调参，只用于验收。
+
+### 11.3 运行方式
+
+```bash
+python -m rag.cli eval --dataset l1 --config config.yaml
+python -m rag.cli eval --dataset l2 --config config.yaml
+python -m rag.cli probes --dataset probes --before <index_version>
+python -m rag.cli report --run <run_id>
+```
+
+输出：JSON 指标 + Markdown 报告，写入 `bench/reports/`。
+
+### 11.4 建议验收门槛
+
+| 指标 | 门槛 |
+|---|---|
+| recall@50 | ≥ 0.98 |
+| 机器集 hit@1（含精排） | ≥ 0.75 |
+| 真人可答题 hit@5 | ≥ 0.85 |
+| 域外泄漏率 | ≤ 10% |
+| 可答题接受率 | ≥ 85% |
+| 闸门 AUC | ≥ 0.80（分 subset 报告） |
+| 引用精确率 | ≥ 0.95 |
+| faithfulness | ≥ 0.90 |
+| 答案正确率 | ≥ 0.75 |
+| 检索 p95 | ≤ 1.5 s |
+| 首 token | ≤ 2 s |
+| 单次成本 | ≤ ¥0.02 |
+
+门槛可按实际数据调整，但不能低于旧基线；任何下调必须写明理由。
+
+### 11.5 回归门禁
+
+- 每次合并前跑 L1 + L2（小集）；
+- 每次重建索引/换模型跑 L1 + L2 + L3；
+- 每次批量入库跑探针集；
+- 冻结 holdout 退化 → 阻断发布；
+- 报告必须包含 config_version 与 index_version。
+
+---
+
+## 12. API 设计
+
+### 12.1 端点
+
+| 方法 | 路径 | 服务 | 作用 |
+|---|---|---|---|
+| POST | `/v1/documents` | Ingest | 上传文档，创建入库任务 |
+| GET | `/v1/jobs/{job_id}` | Ingest | 查询任务状态 |
+| POST | `/v1/query` | Query | 问答（JSON 或 SSE） |
+| POST | `/v1/feedback` | Query | 提交显式/隐式反馈 |
+| GET | `/v1/traces/{request_id}` | Query | 查看链路快照 |
+| GET | `/v1/eval/reports/{run_id}` | Eval | 查看评测报告 |
+| GET | `/health` | 各服务 | 健康检查 |
+
+鉴权：`X-API-Key` 头；v1 单 key，不做多租户。
+
+### 12.2 示例
+
+```http
+POST /v1/query
+Content-Type: application/json
+X-API-Key: <key>
+
+{
+  "query": "磷酸铁锂和三元锂怎么选？",
+  "top_k": 8,
+  "stream": false
+}
+```
+
+```json
+{
+  "request_id": "8f3c...",
+  "answer": "... [1][3]",
+  "citations": [
+    {"index": 1, "doc_id": "doc_...", "page_from": 3, "page_to": 4}
+  ],
+  "gate": {"verdict": "partial", "confidence": 0.71},
+  "latency_ms": {"embed": 48, "dense": 12, "rerank": 310, "gate": 620, "generate": 1400}
+}
+```
+
+```http
+POST /v1/feedback
+{
+  "request_id": "8f3c...",
+  "type": "explicit",
+  "value": "bad",
+  "reason": "citation_wrong",
+  "comment": "引用的段落没有说这个数字"
+}
+```
+
+### 12.3 错误码
+
+| 码 | 含义 |
+|---|---|
+| 400 | 参数错误 |
+| 401 | 缺少/错误 API Key |
+| 404 | 资源不存在 |
+| 409 | 重复入库 / 任务冲突 |
+| 422 | 文档解析失败 |
+| 429 | 限流 |
+| 500 | 内部错误 |
+| 503 | 模型服务不可用 |
+
+---
+
+## 13. 部署与运维
+
+### 13.1 Docker Compose
+
+```yaml
+services:
+  gateway:
+    build: { context: ., dockerfile: deploy/Dockerfile.gateway }
+    ports: ["8080:8080"]
+    env_file: .env
+    depends_on: [query, ingest]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  query:
+    build: { context: ., dockerfile: deploy/Dockerfile.query }
+    command: uvicorn rag.api.app:app --host 0.0.0.0 --port 8081
+    env_file: .env
+    depends_on: [rag-postgres]
+    mem_limit: 640m
+    restart: unless-stopped
+
+  ingest:
+    build: { context: ., dockerfile: deploy/Dockerfile.ingest }
+    command: python -m rag.ingestion.worker
+    env_file: .env
+    depends_on: [rag-postgres]
+    mem_limit: 2560m
+    restart: unless-stopped
+
+  eval:
+    build: { context: ., dockerfile: deploy/Dockerfile.eval }
+    command: python -m rag.eval.worker
+    env_file: .env
+    depends_on: [rag-postgres]
+    mem_limit: 640m
+    restart: unless-stopped
+
+  rag-postgres:
+    image: pgvector/pgvector:pg16
+    ports: ["127.0.0.1:15432:5432"]
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_DB: rag
+    volumes:
+      - rag_pgdata:/var/lib/postgresql/data
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile
+    mem_limit: 64m
+    restart: unless-stopped
+```
+
+注意：实际部署时复用现有 `rag-postgres` 容器，不重复创建；`<other-project>-*` 不纳入 compose。v1 不引入 RabbitMQ / Redis；Ingest 与 Eval 错峰运行。
+
+### 13.2 资源预算
+
+| 组件 | 内存 |
+|---|---|
+| PostgreSQL | 1–1.5 GB |
+| Query | 300–500 MB |
+| Ingest | 1.5–2.5 GB（解析峰值） |
+| Eval | 300–500 MB |
+| Gateway（Go） | 30–80 MB |
+| Caddy | ~50 MB |
+| 系统余量 | ≥ 1 GB |
+
+峰值约 5.6 GB（Ingest 与 Eval 错峰）；worker 并发固定 1，解析大文件时暂停其他重任务。
+
+### 13.3 日志与指标
+
+- 结构化 JSON 日志，字段：`request_id / stage / latency_ms / config_version / index_version / error`；
+- 每阶段耗时、token 成本、闸门判定、检索命中数；
+- 每日汇总：请求量、反馈率、失败归因分布、p95、成本；
+- 不以日志内容作为训练数据，除非脱敏并明确授权。
+
+### 13.4 备份
+
+- 每日 `pg_dump`，保留 7 天；
+- 原件与 IR 归档到对象存储/本地卷；
+- 备份恢复演练每季度一次；
+- `rag_rgb` 可随时重建，不作长期备份。
+
+### 13.5 密钥
+
+- `DASHSCOPE_API_KEY` / `DEEPSEEK_API_KEY` 只放环境变量或 `.env`（不入库）；
+- `.env` 加入 `.gitignore`；
+- 日志不打印密钥；
+- 轮换密钥后重启 API。
+
+### 13.6 安全边界
+
+- 不做多租户，但 API 仍需 Key；
+- 数据库只监听 `127.0.0.1:15432`；
+- 服务器防火墙只开放 80/443 与 SSH；
+- 不连接、不修改 `<other-project>-postgres` 及任何 `<other-project>-*` 容器；
+- 上传文件做类型与大小校验，解析进程限制内存。
+
+---
+
+## 14. 实施计划
+
+### M0 地基
+
+交付：
+
+- monorepo 骨架（Go Gateway + Python services）、`pyproject.toml`、`go.mod`、ruff/mypy/pytest；
+- 配置加载（YAML + 环境变量）；
+- 迁移 0001/0002/0003 与迁移 runner；
+- `job_runs` 表与 `JobQueue` 端口（PG 实现，MQ 可替换）；
+- 核心契约：`EmbeddingSpec`、`Evidence`、`GateDecision`、`Citation`；
+- `request_traces` 写入与查询；
+- 评测 runner 骨架与冻结数据集加载；
+- 10% 对照流量分配逻辑。
+
+退出标准：
+
+- `pytest` 通过；
+- `rag migrate` 可重复执行；
+- 一条假请求能写入并读回 trace；
+- `rag eval --dry-run` 可跑通。
+
+### M1 检索与反馈
+
+交付：
+
+- 本地/云端 embedding、rerank provider；
+- Docling 解析 + 解析路由占位；
+- 父子块切分 + section path 注入；
+- 入库 pipeline + `job_runs` worker；
+- dense 检索 + 精排 + 上下文组装；
+- Gateway 路由 `/v1/query`、`/v1/documents`，SSE 透传；
+- Query / Ingest 独立容器；
+- 显式/隐式反馈接口；
+- 分层抽样 + 日报告。
+
+退出标准：
+
+- 33 份旧语料入库成功，0 失败；
+- 机器集 hit@1（含精排）≥ 0.75；
+- 反馈可写入并按天汇总；
+- 随机对照流量可区分。
+
+#### M1 实测记录（2026-11-25）
+
+实现口径：先用旧项目已解析的 33 份 `ir.json` 复现基线，Docling 真实 PDF 解析顺延到 M1.5；父子块切分复用旧 `structure-v1`，chunk 数与旧基线完全一致。
+
+| 项 | 实测值 |
+|---|---|
+| 文档 / chunk / parent / 子块向量 | 33 / 1001 / 160 / 841（与旧基线完全一致） |
+| 向量空间 | `qwen3-embedding-0.6b@1024@v1`（本地 4060） |
+| 精排 | `bge-reranker-v2-m3`，recall 50 → rerank 50 → top 10 |
+| hit@1 / hit@5 / hit@10 | 0.670 / 0.900 / 0.940 |
+| MRR | 0.771 |
+| 分组 | direct 0.773；paraphrase 0.567；zh 0.839；en 0.560；scanned 0.571 |
+| 旧基线（text-embedding-v4 + qwen3-rerank） | hit@1 0.767 / hit@5 0.953 / hit@10 0.983；MRR 0.851 |
+| BGE-M3 本地复测 | hit@1 0.670 / hit@5 0.883 / hit@10 0.930；MRR 0.768 |
+| Qwen3-Reranker-0.6B 本地复测（30 条，top50） | hit@1 0.600；英文 0.929，中文 0.167；无净提升 |
+
+结论：**功能闭环已完成，但质量门槛未达 0.75**。BGE-M3 与 Qwen3 的排序在 300 条里有 272 条完全相同，说明当前瓶颈不是 embedding，而是 **reranker**：旧基线用的是 `qwen3-rerank`，当前本地用的是 `bge-reranker-v2-m3`。进一步试了本地 `Qwen3-Reranker-0.6B`，英文明显变好但中文明显变差，30 条上 hit@1 仍是 0.60；这说明旧基线的 `qwen3-rerank` 很可能是更大的云端模型，0.6B 本地模型补不上这 10pp。切分、chunk_id、父子关系、候选集都已对齐，下一步只能在"恢复云端 qwen3-rerank"和"接受 0.67 基线"之间选，不再下载更多本地 0.6B 模型。
+
+### M2 归因与热参数自动闭环
+
+交付：
+
+- 失败分类 + 反事实阶梯；
+- LLM judge（证据覆盖 / claim 支持）；
+- shadow 模拟器（基于 trace 候选集）；
+- canary 分配、最小样本、决策；
+- `recall_k` / `ef_search` / `rerank_top_n` 控制器；
+- Eval Worker 独立容器 + APScheduler 定时任务；
+- 护栏与自动回滚；
+- `experiments` / `config_versions` 记录。
+
+退出标准：
+
+- 两周内至少 3 次自动变更，均有实验记录；
+- 零未处理护栏越界；
+- 冻结 holdout 不退化；
+- 对照组与实验组指标可比较。
+
+#### M2 当前进度（2026-11-25）
+
+已完成：
+
+- DeepSeek 生成 provider（百炼账户额度受限，生成切到 DeepSeek）；
+- 可答性闸门（LLM judge，结构化 JSON，阈值降级）；
+- 上下文组装（父块去重、token 预算、引用编号）；
+- 引用编号校验（未知编号 / 未使用编号）；
+- Query API 返回 `answer / gate / citations / citation_check`，并写 trace；
+- 失败归因 v0（trace 信号定位 stage/subtype），写入 `failure_cases`；
+- 日报告与抽样（随机 + 负反馈）；
+- RGB 答案 LLM 判分、金标上下文答案测试、反事实 fake-answer 测试。
+
+未完成：
+
+- 反事实阶梯（k=200、关闭 rerank、金标证据回灌）；
+- shadow 模拟、canary 分流、热参数控制器、护栏自动回滚；
+- Eval Worker 的 APScheduler 定时任务与实验报告。
+
+状态：**M2 未达退出标准**，答案链路已打通，自动闭环还需继续。
+
+#### RGB 基准复测（2026-11-25）
+
+改用 RGB `zh_fact` 的 100 条数据，不再使用个人 33 份 PDF 语料：
+
+| 指标 | 新系统 | 旧 RGB 报告 |
+|---|---|---|
+| 文档 / passage chunk / positive 金标 | 100 / 1366 / 418 | — |
+| hit@1 | 0.43 | 0.44 |
+| hit@3 | 0.91 | 0.94 |
+| hit@5 | 0.96 | 0.97 |
+| MRR | 0.658 | 0.678 |
+| 答案准确率（启发式） | 0.90 | 0.907 |
+| 答案准确率（LLM judge，端到端） | 0.56 | — |
+| 答案准确率（LLM judge，金标上下文） | 0.96 | 0.907 |
+| 反事实 followed_fake_rate | 1.00 | 0.969 |
+| 反事实 kept_gold_rate | 0.04 | — |
+| 未知引用数 | 0 | 0 |
+| gate 分布 | full 46 / partial 53 / none 1 | — |
+
+结论：
+
+- 检索链路与旧 RGB 报告基本对齐；
+- 生成器在**金标上下文**下准确率 0.96，说明生成能力不是主要短板；
+- 端到端只有 0.56，差距来自检索把 positive / positive_wrong / negative 混在一起，模型看到矛盾证据后选择"无法确定"；这是正确的保守行为，但拉低 benchmark 准确率；
+- 反事实 followed_fake_rate 1.00，说明模型会跟随错误证据，是 M2 必须处理的鲁棒性问题；
+- 启发式 0.90 过高，因为金标字符串出现在冗长答案里就算命中；后续统一用 LLM judge。
+
+下一步应做上下文一致性过滤 / 矛盾证据检测，而不是继续换生成模型。
+
+#### RGB 一致性规则验证（2026-11-25）
+
+只使用 RGB 数据，先验证"近重复文本 + 差异片段"规则层。金标对按 `positive[i]` 与 `positive_wrong[i]` 下标对齐（此前用笛卡尔积会把互不相关的交叉对算进 recall 分母，分母虚高到 2348，已修正）：
+
+| 指标 | 结果 |
+|---|---|
+| positive vs positive_wrong 对齐对 | 418 对（实体冲突 333 / 数字冲突 85） |
+| 冲突召回 | **1.000**（418/418） |
+| precision | 0.948 |
+| positive vs positive 误报率 | 0.022（21/965） |
+| positive vs negative 误报率 | 0.001（2/1649） |
+| 记录级冲突标记率 | 1.000（100/100） |
+| top-5 检索上下文中含冲突的记录 | **94/100** |
+| top-5 平均冲突对数 | 1.83 |
+
+结论：RGB 的 positive_wrong 是"逐字改写、只替换一个数字或实体"，规则层可以 100% 抓住这类冲突，且误报很低。真正的问题是 top-5 检索上下文里有 94% 包含冲突证据，这直接解释了端到端 0.56 与金标上下文 0.96 的差距。规则层对改写型/隐含矛盾仍会漏，后续需要 NLI；当前先不接 gate，避免把 100% 记录都判冲突。
+
+#### RGB NLI 验证（2026-11-29）
+
+模型：`IDEA-CCNL/Erlangshen-Roberta-330M-NLI`（330M 中文三分类），本地 `services/model-svc-nli`，`127.0.0.1:8773`，fp16 显存约 620MB。同一套 418 对金标上对比：
+
+| 方案 | 冲突召回 | precision | P–P 误报 | P–N 误报 | 记录级标记 |
+|---|---|---|---|---|---|
+| 规则层（近重复 + 差异分类） | **1.000** | 0.948 | 0.022 | 0.001 | 100/100 |
+| NLI 单独（contradiction ≥ 0.5） | 0.866 | 0.326 | 0.181 | 0.347 | 98/100 |
+| 规则 **or** (NLI 且相似度 ≥ 0.5) | 1.000 | 0.946 | 0.022 | 0.002 | 100/100 |
+| 规则 **or** (NLI 且相似度 ≥ 0.7) | 1.000 | 0.948 | 0.022 | 0.001 | 100/100 |
+
+关键发现：
+
+1. **NLI 单独漏检 13.4%（56/418）**，且漏检集中在"长句里替换一个实体"：`ENTITY_CONFLICT` 类 333 对里 35 对判成 entailment/neutral（例如长句中 `武汉→成都` 仍判蕴含），`NUMERIC` 类 85 对里 16 对漏（`1361万→161万`、`10.94‰→5.94‰` 被判蕴含）。这类细粒度差异正是字符级 diff 的强项。
+2. **NLI 单独误报极高**：不相关文本对（P–N）有 34.7% 被判 contradiction，P–P 也有 18.1%。中文 NLI 模型在"两段无关文本"上倾向输出矛盾，不能无条件用于检索上下文。
+3. **混合方案没有增量收益**：规则层已覆盖全部对齐对，NLI 只在 overlap ∈ [0.5, 0.7) 区间多标了 2 对 P–N 误报；overlap 提到 0.7 后混合结果与规则层完全一致。top-k 层面两者都是 94/100，没有额外覆盖。
+
+结论：在 RGB 这类"单点替换"冲突上，规则层严格优于 NLI，**NLI 不作为主检测器**；保留为可选项，只用于规则层不确定的"中等相似度改写对"（0.5 ≤ sim < 0.8）做二次确认，并且必须带词面重叠门控。RGB 没有"语义改写型矛盾"样本，NLI 真正的用武之地（改写/蕴含冲突）无法用该基准证明，需要另建语料；更值得优先验证的是把 NLI 用在**答案忠实性校验**（premise=证据，hypothesis=答案句，看是否 entailment），其误报特性与文本对冲突检测不同。
+
+### M3 闸门/预算控制器与语料增长
+
+交付：
+
+- `gate_threshold` / `context_budget` 控制器；
+- 语料增长触发器与探针集；
+- 冷变更升级建议（chunk/embedding/parser campaign）；
+- `rag_rgb` 蓝绿重建流程；
+- 复核 CLI/最小可视化；
+- 服务器部署与定时任务。
+
+退出标准：
+
+- 做一次"语料 ×3"演练：系统检测退化，自动调热参数或明确升级；
+- 闸门控制器开启后泄漏率与回答率均达标；
+- 自动回滚演练成功；
+- 部署后 24/7 可访问，p95 达标。
+
+---
+
+## 15. 风险与开放问题
+
+### 15.1 风险
+
+| 风险 | 影响 | 缓解 |
+|---|---|---|
+| 低流量统计功效不足 | 自动调参把噪声当信号 | 死区、最小样本、永久对照、连续回滚降级人审 |
+| 反馈有偏 | 只优化差评场景 | 随机对照 40% + 内部抽样 |
+| 服务器 CPU 弱 | 入库慢、本地精排超时 | 离线在开发机；在线走云 API |
+| 云 API 成本/出域 | 费用与合规 | 成本护栏、缓存、provider 可切 |
+| OCR 天花板 | 扫描件答不准 | 置信度标记、显式降级、不假装能答 |
+| HNSW 过滤衰减 | 召回静默下降 | `iterative_scan`、探针集、精确扫描对照 |
+| 参数交互/振荡 | 越调越差 | 单参数变更、变更预算、冷却、回滚 |
+| 冷变更耦合 | 重建后质量不确定 | `rag_rgb` 蓝绿、人审、A/B |
+| 语料污染/重复 | 检索重复、答案拼接错 | 内容 hash 去重、near-dup 检测 |
+| 密钥泄露 | 费用与安全 | 环境变量、`.gitignore`、日志脱敏 |
+| 4 服务单机部署 | 资源竞争、单点故障 | 容器 `mem_limit`、健康检查、Ingest/Eval 错峰 |
+| PG 队列锁竞争 | worker 饥饿或重复执行 | `SKIP LOCKED`、`job_runs` 状态机、消费幂等 |
+| 过早引入 MQ | 运维复杂度上升 | v1 延后；`JobQueue` 端口隔离，满足触发条件再换 |
+
+### 15.2 开放问题
+
+1. `DASHSCOPE_API_KEY` / `DEEPSEEK_API_KEY` 是否可用？若不可用，M1 只能先跑本地 model-svc。
+2. 在线精排默认用 bge 还是 Qwen3-Reranker？需要下载 Qwen3 权重并做 A/B。
+3. LLM judge 的日预算上限是多少（元/天）？决定抽样量。
+4. v1 是否需要最小 Web 页面，还是 CLI + API 即可？
+5. 文档保留与删除策略：原件保留多久？是否支持用户删除？
+6. 是否需要在 M3 之后做 embedding/reranker 微调？先用评测证明域差距再决定。
+7. 语料增长到 10 万 chunk 时，是否接受"服务器只做服务、重建在开发机"的运维方式？
+8. 什么时候引入 MQ？触发条件建议：任务量 > 500/天、需要多消费者并行、或需要跨机分发；届时只替换 `JobQueue` 实现，不改业务代码。
+
+---
+
+## 16. 附录
+
+### A. 旧系统基线
+
+| 指标 | 值 |
+|---|---|
+| 文档 / 页 / chunk | 33 / 331 / 1001 |
+| 父 chunk | 160 |
+| 解析失败 | 0 |
+| 首次端到端耗时 | 2574.7 s |
+| chunk token p50 / p95 | 475 / 607 |
+| hit@1 / hit@5 / hit@10（无重排） | 0.533 / 0.850 / 0.917 |
+| hit@1 / hit@5 / hit@10（重排后） | 0.767 / 0.953 / 0.983 |
+| MRR（无重排 / 重排） | 0.678 / 0.851 |
+| 真人 top-1 余弦 | 0.561 |
+| 机器 top-1 余弦 | 0.693 |
+| 单次重排（20 候选） | p50 0.20 s |
+| 单次查询成本 | 约 ¥0.012 |
+
+### B. 资产路径
+
+```text
+<legacy-ragagent>\bench\samples\real\zh       中文样本
+<legacy-ragagent>\bench\samples\real\en       英文样本
+<legacy-ragagent>\_archive\2026-11-25-clean-reset\bench\baseline\REPORT.md
+<legacy-ragagent>\_archive\2026-11-25-clean-reset\bench\baseline\queries.jsonl
+<legacy-ragagent>\_archive\2026-11-25-clean-reset\bench\baseline\human_queries.jsonl
+<legacy-ragagent>\_archive\2026-11-25-clean-reset\bench\baseline\human_queries_hard.jsonl
+<legacy-ragagent>\_archive\2026-11-25-clean-reset\bench\eval\l2_baseline.json
+<legacy-ragagent>\_archive\2026-11-25-clean-reset\bench\eval\l3_baseline.json
+```
+
+### C. 术语
+
+| 术语 | 含义 |
+|---|---|
+| 热参数 | 不需要重建索引、可在线生效的参数 |
+| 温参数 | 需灰度但无需重建（prompt、RRF 权重） |
+| 冷参数 | 需重解析/重切分/重嵌入/重建索引 |
+| 反事实阶梯 | 通过逐层消融定位失败阶段的诊断流程 |
+| 可答性闸门 | 独立判断证据是否足以回答问题的组件 |
+| 对照流量 | 固定使用冻结配置的流量，用于测量真实提升 |
+| 死区 | 指标未越过该范围时不触发调整 |
+| 蓝绿切换 | 在 `rag_rgb` 建新索引，验证后切换 `active_index` |
+
+### D. 参考资料
+
+- Qwen3 Embedding: <https://arxiv.org/pdf/2506.05176>
+- Qwen3 Embedding 官方博客: <https://qwen.ai/blog?id=qwen3-embedding>
+- ConTEB / contextual embeddings: <https://huggingface.co/blog/manu/conteb>
+- Late Chunking 评估: <https://arxiv.org/html/2504.19754>
+- ParadeDB 混合检索: <https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual>
+- TigerData pg_textsearch: <https://www.tigerdata.com/docs/deploy/tiger-cloud/tiger-cloud-azure/tiger-cloud-extensions/pg-textsearch>
+- MonkeyOCR: <https://arxiv.org/pdf/2506.05218v1>
+- RAG 错误分类: <https://arxiv.org/pdf/2510.13975v2>
+- RAG 失败模式分类: <https://aclanthology.org/anthology-files/pdf/trustnlp/2026.trustnlp-main.27.pdf>
+- AutoRAG: <https://arxiv.org/html/2410.20878>
+- LinkedIn 自演化客服系统: <https://arxiv.org/html/2608.10224>
+- ROZA Graphs: <https://arxiv.org/pdf/2604.07595v3>
+- Ada-ef 自适应 HNSW: <https://arxiv.org/html/2512.06636>
+- SIM-RAG: <https://arxiv.org/pdf/2505.02811>
