@@ -7,6 +7,7 @@
 > 文档范围：v1 的架构、数据模型、接口、评测与自迭代闭环
 
 > 变更记录：
+> - v1.4（2026-11-30）：补 qrels locator、trace 元数据、云端 rerank 校准适配器与本地优先 ADR；补 Query API 测试。
 > - v1.3（2026-11-29）：补充 RGB NLI 验证结论；记录 NLI 服务（`127.0.0.1:8773`）与 `rag.analysis` 模块；脱敏服务器地址、SSH 凭据与本地路径。
 > - v1.2（2026-11-25）：补充 M1 实测结果；记录本地 Qwen3 与云端 v4 的检索差距，以及百炼账户额度受限导致的模型供给阻塞。
 > - v1.1（2026-11-25）：确定 4 服务拆分（Go Gateway + Query + Ingest + Eval）；v1 不引入消息队列，保留 `JobQueue` 端口，后续可换 RabbitMQ。
@@ -1065,6 +1066,29 @@ CPU 本地精排不满足预算时，在线切云 API 或开发机 GPU。
 
 LLM 只做"证据覆盖"和"claim 支持"判断，阶段定位交给消融实验。人工复核 10%，报告 Cohen's kappa，目标 ≥ 0.6。
 
+#### 归因链实现（2026-11-30）
+
+归因拆成两层，避免让 LLM 猜阶段：
+
+1. **确定性层** `eval/attribution.py`：根据 trace 的 `candidates / context / citations` 和外部 gold 判断
+   `gold 是否召回`、`是否进入上下文`、`是否被引用`，直接落到 retrieval / ranking / gate / generation / citation。
+   没有 gold 时退化为 v0 的 trace 信号归因，但不再把“有引用”误判成“答对”，默认是 `answer/unverified`。
+2. **反事实层** `eval/attribution_deep.py`：只做 §10.3 的低成本消融——gold 证据能否答对、关闭 rerank 能否答对、
+   gold 证据下闸门是否仍拒答。LLM 只输出“答对/答错”和 gate 判定，阶段仍由消融结果决定。
+
+用法：
+
+```powershell
+rag attribute --request-id <id> --gold <chunk_id,chunk_id> --gold-answer "标准答案" --deep
+```
+
+`failure_cases.evidence` 会保存 `gold_in_candidates / gold_in_context / gold_cited / gold_candidate_rank /
+answer_correct / oracle_answer_correct / rerank_off_answer_correct / gate_with_gold / counterfactual`，
+便于后续人工复核和归因一致率统计。
+
+仍未做：`k=200` 全库重跑（需要重建索引，单条 trace 不承担）、claim 级 NLI 支持校验、按日批量归因报告；
+这些属于 M2 后半段。
+
 ### 10.4 参数注册表
 
 | 参数 | 层级 | 初始值 | 范围 | 触发信号 | 变更成本 |
@@ -1499,13 +1523,13 @@ services:
 - 上下文组装（父块去重、token 预算、引用编号）；
 - 引用编号校验（未知编号 / 未使用编号）；
 - Query API 返回 `answer / gate / citations / citation_check`，并写 trace；
-- 失败归因 v0（trace 信号定位 stage/subtype），写入 `failure_cases`；
+- 失败归因 v1（gold 定位 stage/subtype + oracle/rerank-off/gate 反事实），写入 `failure_cases`；
 - 日报告与抽样（随机 + 负反馈）；
 - RGB 答案 LLM 判分、金标上下文答案测试、反事实 fake-answer 测试。
 
 未完成：
 
-- 反事实阶梯（k=200、关闭 rerank、金标证据回灌）；
+- `k=200` 全库反事实与按日批量归因报告（单条 trace 的 oracle/rerank-off/gate 反事实已完成）；
 - shadow 模拟、canary 分流、热参数控制器、护栏自动回滚；
 - Eval Worker 的 APScheduler 定时任务与实验报告。
 
@@ -1574,7 +1598,113 @@ services:
 2. **NLI 单独误报极高**：不相关文本对（P–N）有 34.7% 被判 contradiction，P–P 也有 18.1%。中文 NLI 模型在"两段无关文本"上倾向输出矛盾，不能无条件用于检索上下文。
 3. **混合方案没有增量收益**：规则层已覆盖全部对齐对，NLI 只在 overlap ∈ [0.5, 0.7) 区间多标了 2 对 P–N 误报；overlap 提到 0.7 后混合结果与规则层完全一致。top-k 层面两者都是 94/100，没有额外覆盖。
 
-结论：在 RGB 这类"单点替换"冲突上，规则层严格优于 NLI，**NLI 不作为主检测器**；保留为可选项，只用于规则层不确定的"中等相似度改写对"（0.5 ≤ sim < 0.8）做二次确认，并且必须带词面重叠门控。RGB 没有"语义改写型矛盾"样本，NLI 真正的用武之地（改写/蕴含冲突）无法用该基准证明，需要另建语料；更值得优先验证的是把 NLI 用在**答案忠实性校验**（premise=证据，hypothesis=答案句，看是否 entailment），其误报特性与文本对冲突检测不同。
+结论：在 RGB 这类"单点替换"冲突上，规则层严格优于 NLI，**NLI 不作为主检测器**；保留为可选项，只用于规则层不确定的"中等相似度改写对"（0.5 ≤ sim < 0.8）做二次确认，并且必须带词面重叠门控。RGB 没有"语义改写型矛盾"样本，NLI 真正的用武之地（改写/蕴含冲突）无法用该基准证明，需要另建语料。下一步试了**答案忠实性校验**，见下节。
+
+#### NLI 答案支持实验（2026-11-30，结论：不能当判分器）
+
+把 NLI 接到生成答案后：按句切 claim，premise 用该句引用到的证据正文，hypothesis 用去掉 `[n]` 的句子，entailment ≥ 0.5 记为支持。基于 `rgb_e2e_judged_100.json` 已有的 99 条带引用答案回放，不重新生成：
+
+| 指标 | 正确 (n=56) | 错误 (n=43) | AUC |
+|---|---:|---:|---:|
+| 平均 support_rate | 0.629 | 0.451 | 0.702 |
+| 只统计带引用 claim 的支持率 | 0.678 | **0.803** | **0.343（反向）** |
+| 引用覆盖率 coverage | 0.927 | 0.573 | **0.947** |
+| 平均 contradiction claim 数 | 0.25 | 0.16 | — |
+
+关键结论：
+
+1. **NLI 的 aggregate 支持率有一点区分度（AUC 0.702），但只统计“有引用的句子”后方向反转（0.343）**。错误答案往往语气确定、引用看起来“支持”自己的错误结论；正确答案反而包含更多限定、跨段和“资料没有找到”的句子。
+2. **真正强的是引用覆盖率（AUC 0.947）**：错误答案有大量无引用 claim，正确率与“是否逐句给引用”高度相关。这是 citation discipline 信号，不是 NLI 的功劳。
+3. 因此 NLI **不能作为 gate / 判分器 / 自动拒答信号**；只能作为可选的逐 claim 解释和人工复核辅助。在线配置默认 `nli.online: false`，要用需显式开启；离线 `eval-rgb --nli-support` 会记录逐句 support。报告：[rgb_nli_support_100.json](../bench/reports/rgb_nli_support_100.json)。
+
+#### 语法 scope + NLI 原型（2026-11-30）
+
+针对“正极材料能量密度 vs 电池能量密度”这类**范围/粒度不匹配**，新增 [analysis/scope.py](../src/rag/analysis/scope.py)：
+
+- 规则版 frame：抽限定语 / 中心语 / 谓语 / 否定 / 数字；
+- 小领域本体：正极材料 → 电芯 → 电池 → 电池包，三元/铁锂 → 正极材料；
+- 关系：exact / query_narrower / query_broader / sibling / contradiction / unrelated / unknown；
+- **只有 same-scope 且 query 是陈述句时才让 NLI 复核**；不同 scope 直接由语法/本体判，避免 NLI 把粒度差异误判成矛盾。
+
+30 条手工新能源 query/evidence 的初步结果（[scope_pairs.jsonl](../bench/datasets/scope_pairs.jsonl)）：
+
+| 方案 | Accuracy |
+|---|---:|
+| 规则 scope | 30/30 |
+| 规则 scope + NLI | 30/30 |
+| NLI-only（原句对） | 5/30（0.167） |
+
+NLI-only 在 exact、narrower、sibling、unrelated 上大量误报 contradiction（30 条里 15 条非矛盾被判矛盾），这正是“先句法后 NLI”的理由。报告：[scope_syntax_nli_30.json](../bench/reports/scope_syntax_nli_30.json)。
+
+注意：这 30 条是按规则手工构造的，30/30 不代表泛化；下一步应换 HanLP/LTP 正式句法，并扩到 100+ 条真实 query/evidence。`answer/support.py` 已接入 scope 前置检查：claim 与证据 scope 明确不匹配时标 `scope_mismatch` 并跳过 NLI；RGB 回放中触发 0 次，因为答案句缺少“由…决定”这类显式 frame，说明还需要更通用的句法抽取。
+
+#### 上下文冲突过滤实验（2026-11-30，结论：不可行）
+
+目标：在 gate/组装前用规则层检测 top-k 内的冲突证据，按"同断言多数票"丢弃少数派，看端到端 0.56 能否提升、反事实 `followed_fake` 能否下降。
+
+实现：`src/rag/answer/conflict.py`（差异片段掩码 → 断言键 → 变体投票），`rag filter-rgb` 离线命令读取已有 `rgb_m2_100.json` 的 `top_ids`，用同一批片段跑"未过滤 vs 过滤"两路生成，同一 judge 判分。
+
+三个独立测量：
+
+| 测量 | 结果 |
+|---|---|
+| top-5 内冲突来源 | 96/100 条含冲突；冲突对 171/201 是"金标↔造假"，金标↔金标仅 6 对 |
+| top-5 内金标/造假票数 | 金标多数 24 条、造假多数 30 条、平票 42 条 |
+| 按精确文本聚类的过滤触发（全量） | **0/100 触发**：175 个冲突组全部为 1v1 或 1v1v1v1 平票 |
+
+原因：RGB 的 `positive_wrong` 是"某一条 positive 的逐条改写"，语料里每条真值旁边就有一条等量、等排名的假值（1:1 构造）。不同文章的金标措辞不同，规则层只能把"同一篇文章的金标↔假值"聚成一组，因此永远是 1v1；即便改成按取值投票，理论结果也是"只留金标 24 / 只留假值 30 / 两者都在 42"——**丢少数派净收益为负**，平票与假值多数这两类（72%）没有任何上下文内信号可判。
+
+同时验证了评测噪声：同一条目上下文完全相同时，两次生成+judge 在小样本上出现 0.5 vs 0.6 的差异，说明 judge 波动在 ±1 条量级，后续对比必须用同一批次重跑而非跨报告比较。
+
+结论：**上下文冲突过滤在 RGB 上没有提升空间**，不是实现问题，而是基准里真值与假值在上下文内不可区分。反事实 `followed_fake` 也不会因过滤下降——反事实上下文只有单条造假证据，没有冲突对可过滤。
+
+`conflict.py` 保留为"精度优先、只在有 ≥2 票唯一多数时才动手"的安全组件（RGB 上恰好不触发），`filter-rgb` 保留为复跑工具；真正能解决这类问题的信号必须在上下文之外：
+
+1. **来源可信度**：权威来源白名单 / 域名信誉，生产环境最直接；
+2. **全语料取证**：同一取值在多少篇独立文档中出现（真实语料里真值被重复引用远多于假值；RGB 是 1:1 构造，无法体现）；
+3. **反馈驱动的取值可信度**：冲突 + 用户反馈入库，按取值累计可信分——与自迭代闭环一致，是后续方向；
+4. **答案级自一致性**：对证据子集多次生成再投票，成本约 3–5 倍，但不需要真值。
+
+#### 质量基建补丁（2026-11-30）
+
+这一轮不改变默认模型，只补“让指标可复现、让 trace 可回放”的基础设施：
+
+1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
+2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
+3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
+4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `71 passed / 4 skipped`。
+
+#### 云端/本地 rerank A/B（2026-11-30）
+
+为了回答“0.670 是链路退化还是 reranker 退化”，用同一批 841 个子块、同一套本地 Qwen3-Embedding 候选（top50），只替换 reranker，跑了 300 条机器 query：
+
+| 配置 | hit@1 | hit@5 | hit@10 | MRR |
+|---|---|---|---|---|
+| dense（无 rerank） | 0.550 | 0.853 | 0.910 | 0.691 |
+| 本地 bge-reranker-v2-m3 | 0.667 | 0.907 | 0.937 | 0.773 |
+| 云端 qwen3-rerank | **0.763** | **0.960** | **0.980** | **0.851** |
+
+分组看，差距集中在英文和改写：英文 hit@1 0.554 → 0.744（+19.0pp），paraphrase 0.560 → 0.673（+11.3pp）；中文几乎持平（0.839 → 0.847）。扫描件本地反而更好（0.571 vs 0.286），但只有 14 条，不足以做路由决策。300 条中云端更好 71 条、本地更好 30 条、194 条排名相同。
+
+结论：**0.670 → 0.763 的差距确实来自 reranker，而不是 embedding 或候选集**；云端结果也基本复现旧项目 0.767。云端只用于校准，长期仍要选本地 reranker（见 ADR-0010）。报告：[rerank_ab_local_vs_cloud.json](../bench/reports/rerank_ab_local_vs_cloud.json)。
+
+#### 闸门标定（2026-11-30）
+
+条件：旧项目 100 条 golden，本地 Qwen3-Embedding 取 top50，分别用云端 qwen3-rerank / 本地 bge-reranker 取 top8，DeepSeek 做 gate judge，阈值 0.55。
+
+| 检索/rerank | 子集 | n | 三态 AUC | 正例接受率 | 负例漏过率 |
+|---|---|---|---|---|---|
+| 云端 qwen3-rerank | all | 100 | **0.894** | 0.840 | 0.100 |
+| 云端 qwen3-rerank | formal | 30 | **0.815** | 0.778 | 0.190 |
+| 云端 qwen3-rerank | domain_out | 30 | 0.983 | 1.000 | 0.0345 |
+| 本地 bge-reranker | all | 100 | 0.848 | 0.800 | 0.180 |
+| 本地 bge-reranker | formal | 30 | 0.667 | 0.667 | 0.333 |
+
+本地 rerank 不只会拉低检索 hit@1，也会让闸门更难：formal 正例接受率从 0.778 降到 0.667，负例漏过率从 0.190 升到 0.333。**闸门不能替代 reranker 的质量**。
+
+注意：这里的 AUC 用三态决策 ordinal（full=1 / partial=0.5 / none=0）计算。直接把 `confidence` 当可答性概率会得到 **0.281** 的反向 AUC——`confidence` 表示“对该判定的置信度”，不是“证据足够回答的概率”，不能直接当闸门分数。
+
+云端检索下，gate 对 45/50 条不可答判 none，但 formal 仍有 4/21 条负例漏过、2/9 条正例被拒；需要调整 prompt/阈值或引入证据覆盖度特征。报告：[l2_gate_calibration_2026-11-30.json](../bench/reports/l2_gate_calibration_2026-11-30.json) 与 [local 版](../bench/reports/l2_gate_calibration_local_2026-11-30.json)。
 
 ### M3 闸门/预算控制器与语料增长
 

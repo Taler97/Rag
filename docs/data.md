@@ -58,7 +58,19 @@ JSONL，每行一条。**必须带 `chunk_id` 金标**，否则无法计算命�
 
 注意：`bench/datasets/l1_sample.jsonl` 只有 `id/query/level` 等字段，**没有 `chunk_id`**，只能当格式参考。
 
-### 3.2 RGB 基准（`ingest-rgb` / `eval-rgb`）
+### 3.2 qrels locator（`eval-l1 --qrels`，可选）
+
+不绑 `chunk_id` 的相关性标注，格式为 JSONL：
+
+```json
+{"query_id":"g0001","doc_content_hash":"<documents.content_hash>","page":3,"char_start":120,"char_end":180,"grade":1}
+```
+
+`page/char_start/char_end` 的口径：该页按阅读顺序、用换行连接、**丢弃页眉页脚**后的文本区间，左闭右开。入库时切分器会把每个子块的页内字符区间写入 `chunks.meta.char_spans`；`eval-l1` 用区间交集把 qrels 映射到当前 chunk。
+
+注意：历史数据如果没有 `char_spans`，需要重新入库；映射不到的 qrels 会计入报告的 `unresolved_queries`，不会静默算 0 命中。
+
+### 3.3 RGB 基准（`ingest-rgb` / `eval-rgb`）
 
 JSONL，每行一条记录：
 
@@ -82,7 +94,7 @@ JSONL，每行一条记录：
 | `positive_wrong` | 反事实干扰证据 |
 | `negative` | 不相关证据 |
 
-### 3.3 旧项目批量入库（`ingest-legacy`）
+### 3.4 旧项目批量入库（`ingest-legacy`）
 
 需要两个参数：
 
