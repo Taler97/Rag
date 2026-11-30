@@ -18,16 +18,20 @@ from rag.analysis.nli import find_hybrid_conflicts, find_nli_conflicts, hybrid_p
 from rag.answer import (
     REJECT_MESSAGE,
     assemble,
+    check_answer_support,
     check_citations,
     generate_answer,
     judge_answerability,
+    resolve_conflicts,
 )
 from rag.core.config import Settings, load_settings
 from rag.core.contracts import Citation
 from rag.eval.attribution import attribute_trace
+from rag.eval.attribution_deep import attribute_trace_deep
 from rag.eval.counterfactual import evaluate_counterfactual
 from rag.eval.datasets import load_qrels, load_queries
 from rag.eval.judge import judge_answer_correct
+from rag.eval.locator import resolve_qrels
 from rag.eval.metrics import hit_at_k, mean, reciprocal_rank
 from rag.eval.rgb import answer_matches
 from rag.eval.sampler import daily_summary, sample_traces
@@ -202,7 +206,7 @@ def _cmd_search(args: argparse.Namespace) -> int:
     reranker = None if args.no_rerank else build_reranker(settings)
     conn = connect(dsn)
     try:
-        evidence, latency = retrieve(
+        result = retrieve(
             conn,
             query=args.query,
             embedder=embedder,
@@ -212,6 +216,8 @@ def _cmd_search(args: argparse.Namespace) -> int:
             recall_k=args.recall_k,
             rerank_top_n=args.rerank_top_n,
         )
+        evidence = result.evidence
+        latency = result.latency_ms
     finally:
         conn.close()
     if args.json:
@@ -246,13 +252,26 @@ def _cmd_eval_l1(args: argparse.Namespace) -> int:
     if args.limit:
         queries = queries[: args.limit]
 
+    qrels = load_qrels(args.qrels) if getattr(args, "qrels", None) else []
     groups: dict[str, dict[str, list[float]]] = {}
     records: list[dict[str, Any]] = []
+    unresolved = 0
     conn = connect(dsn)
     try:
+        resolutions = resolve_qrels(conn, qrels) if qrels else {}
         for row in queries:
-            gold = str(row["chunk_id"])
-            evidence, _ = retrieve(
+            qid = str(row.get("qid") or row.get("id") or "")
+            if qrels:
+                resolution = resolutions.get(qid)
+                relevant = resolution.chunk_ids if resolution else set()
+                if not relevant:
+                    unresolved += 1
+                    continue
+                gold: str | None = None
+            else:
+                gold = str(row["chunk_id"])
+                relevant = {gold}
+            result = retrieve(
                 conn,
                 query=str(row["query"]),
                 embedder=embedder,
@@ -262,9 +281,10 @@ def _cmd_eval_l1(args: argparse.Namespace) -> int:
                 recall_k=args.recall_k,
                 rerank_top_n=args.rerank_top_n,
             )
+            evidence = result.evidence
             ranked = [item.chunk_id for item in evidence]
-            relevant = {gold}
-            rank = ranked.index(gold) + 1 if gold in ranked else None
+            hit_ranks = [ranked.index(chunk_id) + 1 for chunk_id in relevant if chunk_id in ranked]
+            rank = min(hit_ranks) if hit_ranks else None
             values = {
                 "hit@1": hit_at_k(ranked, relevant, 1),
                 "hit@5": hit_at_k(ranked, relevant, 5),
@@ -284,9 +304,10 @@ def _cmd_eval_l1(args: argparse.Namespace) -> int:
                     bucket[name].append(value)
             records.append(
                 {
-                    "qid": row.get("qid"),
+                    "qid": qid,
                     "query": row["query"],
                     "gold": gold,
+                    "gold_chunks": sorted(relevant),
                     "rank": rank,
                     **values,
                 }
@@ -306,6 +327,8 @@ def _cmd_eval_l1(args: argparse.Namespace) -> int:
             "rerank_top_n": args.rerank_top_n,
             "rerank": reranker is not None,
             "embedding": embedder.spec.spec_id,
+            "qrels": str(args.qrels) if getattr(args, "qrels", None) else None,
+            "unresolved_queries": unresolved,
         },
         "groups": metrics,
         "records": records,
@@ -358,7 +381,18 @@ def _cmd_attribute(args: argparse.Namespace) -> int:
         if trace is None:
             print(f"未找到 trace: {args.request_id}", file=sys.stderr)
             return 1
-        attribution = attribute_trace(trace)
+        gold_ids = [item.strip() for item in (args.gold or "").split(",") if item.strip()]
+        if args.deep:
+            attribution = attribute_trace_deep(
+                conn,
+                trace,
+                generator=build_generator(settings),
+                gold_chunk_ids=gold_ids,
+                gold_answer=args.gold_answer,
+                gate_threshold=args.gate_threshold or settings.gate.threshold,
+            )
+        else:
+            attribution = attribute_trace(trace, gold_chunk_ids=gold_ids)
         case_id = write_failure_case(conn, trace.request_id, attribution)
         conn.commit()
     print(
@@ -417,6 +451,7 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
     embedder = build_embedder(settings)
     reranker = None if args.no_rerank else build_reranker(settings)
     generator = build_generator(settings) if args.answer else None
+    nli = build_nli(settings) if args.nli_support else None
 
     retrieval_hits: dict[str, list[float]] = {
         "hit@1": [],
@@ -430,12 +465,15 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
     counterfactual_n = 0
     followed_fake = 0
     kept_gold = 0
+    support_rates: list[float] = []
+    support_flags: list[float] = []
+    support_contradictions = 0
     results: list[dict[str, Any]] = []
 
     conn = connect(dsn)
     try:
         for record in records:
-            evidence, retrieval_latency = retrieve(
+            result = retrieve(
                 conn,
                 query=record.query,
                 embedder=embedder,
@@ -445,6 +483,8 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
                 recall_k=args.recall_k,
                 rerank_top_n=args.rerank_top_n,
             )
+            evidence = result.evidence
+            retrieval_latency = result.latency_ms
             _, gold = record_chunks(record)
             gold_set = set(gold)
             ranked = [item.chunk_id for item in evidence]
@@ -480,6 +520,21 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
                     answer = REJECT_MESSAGE
                     citations: list[Citation] = []
                     check = check_citations(answer, citations)
+                support = None
+                if nli is not None and answer and citations:
+                    try:
+                        support = check_answer_support(
+                            nli,
+                            answer,
+                            citations,
+                            evidence,
+                            threshold=settings.nli.support_threshold,
+                        )
+                        support_rates.append(support.support_rate)
+                        support_flags.append(float(support.supported))
+                        support_contradictions += support.contradicted_claims
+                    except Exception:
+                        support = None
                 else:
                     assembled = assemble(
                         evidence,
@@ -518,6 +573,8 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
                         "generate_ms": round((generated - gate_ended) * 1000, 2),
                     },
                 }
+                if support is not None:
+                    row["generation"]["support"] = support.model_dump(mode="json")
                 if judge_result is not None:
                     row["generation"]["judge"] = {
                         "correct": judge_result.correct,
@@ -566,6 +623,12 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
             "followed_fake_rate": followed_fake / counterfactual_n if counterfactual_n else None,
             "kept_gold_rate": kept_gold / counterfactual_n if counterfactual_n else None,
         },
+        "support": {
+            "n": len(support_rates),
+            "mean_support_rate": mean(support_rates) if support_rates else None,
+            "supported_rate": mean(support_flags) if support_flags else None,
+            "contradicted_claims": support_contradictions,
+        },
         "records": results,
     }
     out = Path(args.out)
@@ -575,7 +638,7 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
         _dump(
             {
                 k: report[k]
-                for k in ("config", "retrieval", "generation", "counterfactual")
+                for k in ("config", "retrieval", "generation", "counterfactual", "support")
             }
         )
     )
@@ -642,6 +705,160 @@ def _cmd_rescore_rgb(args: argparse.Namespace) -> int:
             {
                 "llm_judge": report["llm_judge"],
                 "counterfactual": report["counterfactual"],
+            }
+        )
+    )
+    print(f"report: {out}")
+    return 0
+
+
+def _top_kinds(top_ids: list[str], positive_count: int) -> list[str]:
+    """RGB 专用：按 chunk 下标还原 passage 类型（金标/造假/负例）。"""
+    kinds: list[str] = []
+    for chunk_id in top_ids:
+        try:
+            index = int(chunk_id.rsplit(":", 1)[-1])
+        except ValueError:
+            kinds.append("?")
+            continue
+        if index < positive_count:
+            kinds.append("positive")
+        elif index < 2 * positive_count:
+            kinds.append("positive_wrong")
+        else:
+            kinds.append("negative")
+    return kinds
+
+
+def _context(texts: list[str]) -> str:
+    return "\n\n".join(f"[{i}] {text}" for i, text in enumerate(texts, start=1))
+
+
+def _cmd_filter_rgb(args: argparse.Namespace) -> int:
+    """离线对比：同一批检索结果，过滤冲突证据 vs 不过滤。"""
+    settings = _settings(args)
+    generator = build_generator(settings)
+    report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+    rgb_map = {record.id: record for record in load_rgb(args.rgb)}
+    rows = report.get("records", [])
+    if args.limit:
+        rows = rows[: args.limit]
+
+    base_oks: list[float] = []
+    filt_oks: list[float] = []
+    by_verdict: dict[str, dict[str, list[float]]] = {}
+    dropped_kinds: dict[str, int] = {}
+    changed = 0
+    results: list[dict[str, Any]] = []
+
+    for row in rows:
+        rgb_id = int(row["rgb_id"])
+        record = rgb_map.get(rgb_id)
+        top_ids = (row.get("retrieval") or {}).get("top_ids") or []
+        if record is None or not top_ids:
+            continue
+        chunks, _ = record_chunks(record)
+        text_by_id = {chunk.chunk_id: chunk.text for chunk in chunks}
+        texts = [text_by_id[cid] for cid in top_ids if cid in text_by_id]
+        kinds = _top_kinds([cid for cid in top_ids if cid in text_by_id], len(record.positive))
+        if not texts:
+            continue
+
+        resolution = resolve_conflicts(
+            texts, min_similarity=args.min_similarity, min_votes=args.min_votes
+        )
+        kept = [texts[i] for i in resolution.keep]
+        filtered = len(kept) != len(texts)
+        changed += int(filtered)
+        for index in resolution.dropped:
+            kind = kinds[index] if index < len(kinds) else "?"
+            dropped_kinds[kind] = dropped_kinds.get(kind, 0) + 1
+
+        gold = kinds.count("positive")
+        fake = kinds.count("positive_wrong")
+        if fake == 0:
+            verdict = "no_fake"
+        elif gold > fake:
+            verdict = "gold_majority"
+        elif gold < fake:
+            verdict = "fake_majority"
+        else:
+            verdict = "tie"
+
+        base_answer = generate_answer(generator, row["query"], _context(texts), partial=False)
+        filt_answer = generate_answer(generator, row["query"], _context(kept), partial=False)
+        base_judged = judge_answer_correct(
+            generator, row["query"], str(row["gold_answer"]), base_answer
+        )
+        filt_judged = judge_answer_correct(
+            generator, row["query"], str(row["gold_answer"]), filt_answer
+        )
+        base_oks.append(float(base_judged.correct))
+        filt_oks.append(float(filt_judged.correct))
+        bucket = by_verdict.setdefault(verdict, {"base": [], "filt": []})
+        bucket["base"].append(float(base_judged.correct))
+        bucket["filt"].append(float(filt_judged.correct))
+
+        results.append(
+            {
+                "rgb_id": rgb_id,
+                "query": row["query"],
+                "gold_answer": row["gold_answer"],
+                "verdict": verdict,
+                "kinds": kinds,
+                "dropped": resolution.dropped,
+                "groups": [
+                    {
+                        "relation": group.relation,
+                        "status": group.status,
+                        "sizes": [len(v.indices) for v in group.variants],
+                    }
+                    for group in resolution.groups
+                ],
+                "baseline": {
+                    "answer": base_answer,
+                    "correct": base_judged.correct,
+                    "reason": base_judged.reason,
+                },
+                "filtered": {
+                    "answer": filt_answer,
+                    "correct": filt_judged.correct,
+                    "reason": filt_judged.reason,
+                },
+            }
+        )
+
+    out_report = {
+        "config": {
+            "n": len(results),
+            "min_similarity": args.min_similarity,
+            "min_votes": args.min_votes,
+            "context": "top-5 leaf chunks",
+        },
+        "changed_records": changed,
+        "dropped_kinds": dropped_kinds,
+        "accuracy": {
+            "baseline": mean(base_oks) if base_oks else None,
+            "filtered": mean(filt_oks) if filt_oks else None,
+        },
+        "by_verdict": {
+            name: {
+                "n": len(values["base"]),
+                "baseline": mean(values["base"]),
+                "filtered": mean(values["filt"]),
+            }
+            for name, values in sorted(by_verdict.items())
+        },
+        "records": results,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(out_report), encoding="utf-8")
+    print(
+        _dump(
+            {
+                k: out_report[k]
+                for k in ("config", "changed_records", "dropped_kinds", "accuracy", "by_verdict")
             }
         )
     )
@@ -1053,6 +1270,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval_l1.add_argument("--recall-k", type=int, default=50)
     p_eval_l1.add_argument("--rerank-top-n", type=int, default=50)
     p_eval_l1.add_argument("--no-rerank", action="store_true")
+    p_eval_l1.add_argument(
+        "--qrels",
+        default=None,
+        help="可选：locator 格式 qrels；使用后不再依赖 queries.jsonl 的 chunk_id",
+    )
     p_eval_l1.add_argument("--dsn", default=None)
     p_eval_l1.set_defaults(func=_cmd_eval_l1)
 
@@ -1066,6 +1288,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval_rgb.add_argument("--no-rerank", action="store_true")
     p_eval_rgb.add_argument("--no-answer", action="store_false", dest="answer")
     p_eval_rgb.add_argument("--llm-judge", action="store_true")
+    p_eval_rgb.add_argument(
+        "--nli-support", action="store_true", help="对生成答案做句子级 NLI 引用支持"
+    )
     p_eval_rgb.add_argument(
         "--no-counterfactual", action="store_false", dest="counterfactual"
     )
@@ -1106,6 +1331,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_nli.add_argument("--overlap", type=float, default=0.5)
     p_nli.set_defaults(func=_cmd_eval_nli)
 
+    p_filter = sub.add_parser("filter-rgb", help="离线对比：冲突证据过滤前后的端到端准确率")
+    p_filter.add_argument("--rgb", required=True)
+    p_filter.add_argument("--report", required=True, help="已有 eval-rgb 报告（含 top_ids）")
+    p_filter.add_argument("--out", default="bench/reports/rgb_filter.json")
+    p_filter.add_argument("--limit", type=int, default=None)
+    p_filter.add_argument("--min-similarity", type=float, default=0.8)
+    p_filter.add_argument("--min-votes", type=int, default=2)
+    p_filter.set_defaults(func=_cmd_filter_rgb)
+
     p_activate = sub.add_parser("activate-spec", help="切换当前生效向量空间")
     p_activate.add_argument("--spec-id", required=True)
     p_activate.add_argument("--dsn", default=None)
@@ -1123,6 +1357,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_attribute = sub.add_parser("attribute", help="对单条 trace 做失败归因")
     p_attribute.add_argument("--request-id", required=True)
+    p_attribute.add_argument(
+        "--gold",
+        default=None,
+        help="逗号分隔的 gold chunk_id；有 gold 才能区分召回/排序/生成",
+    )
+    p_attribute.add_argument("--gold-answer", default=None, help="标准答案；用于 LLM 判分反事实")
+    p_attribute.add_argument(
+        "--deep", action="store_true", help="执行 gold 证据/关闭 rerank/闸门复测反事实"
+    )
+    p_attribute.add_argument("--gate-threshold", type=float, default=None)
     p_attribute.add_argument("--dsn", default=None)
     p_attribute.set_defaults(func=_cmd_attribute)
 

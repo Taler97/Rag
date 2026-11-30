@@ -11,9 +11,10 @@
 | [0004](0004-hot-cold-parameter-split.md) | 热参数自动、冷参数人审 | 已采纳 |
 | [0005](0005-qrels-locator-anchor.md) | qrels 锚定 locator，不绑 chunk_id | 已采纳 |
 | [0006](0006-no-multi-tenancy.md) | v1 不做多租户 | 已采纳 |
-| [0007](0007-hybrid-model-supply.md) | 离线本地 GPU、在线云 API | 已采纳 |
+| [0007](0007-hybrid-model-supply.md) | 离线本地 GPU、在线云 API | 部分被 0010 取代 |
 | [0008](0008-four-services.md) | 4 服务：Go Gateway + Query / Ingest / Eval | 已采纳 |
 | [0009](0009-defer-message-queue.md) | 延后消息队列，保留 JobQueue 端口 | 已采纳 |
+| [0010](0010-local-first-serving.md) | 本地优先的模型部署；云端仅用于基线校准 | 已采纳 |
 
 模板：
 

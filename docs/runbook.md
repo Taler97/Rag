@@ -127,13 +127,46 @@ $env:RAG_MODELS__RERANK__MODEL = "Qwen3-Reranker-0.6B"
 
 健康检查：`curl.exe http://127.0.0.1:8771/health`、`/health` on 8772 / 8773。
 
+### NLI 在线 claim 支持（可选）
+
+NLI 默认只用于离线实验，`nli.online: false`。需要在线逐句支持时显式开启：
+
+```powershell
+$env:RAG_NLI__ONLINE = "true"
+$env:RAG_NLI__SUPPORT_THRESHOLD = "0.5"
+```
+
+开启后 Query 会在生成后多一次本地 NLI 调用，并把 `support` 写入响应和 trace；NLI 服务不可用时 fail-open，不阻断回答。离线批量评测用 `rag eval-rgb --nli-support`。
+
+### 路径 C：本地 LLM（可选）
+
+生成层支持任何 OpenAI 兼容的本地端点（vLLM / Ollama / llama.cpp server）：
+
+```powershell
+$env:RAG_MODELS__LLM__PROVIDER = "local"
+$env:RAG_MODELS__LLM__BASE_URL = "http://127.0.0.1:8001/v1"
+$env:RAG_MODELS__LLM__MODEL = "<本地模型名>"
+```
+
+本地 LLM 不需要 API key；质量与 p95 必须在目标硬件上实测，不能默认认为与云端等价。
+
+### 云端 rerank 校准（仅基线，不是默认部署）
+
+```powershell
+$env:DASHSCOPE_API_KEY = "<key>"
+$env:RAG_MODELS__RERANK__PROVIDER = "bailian"
+$env:RAG_MODELS__RERANK__MODEL = "qwen3-rerank"
+```
+
+这组配置只用于复现旧项目 0.767 基线；长期部署目标见 ADR-0010，默认仍是本地 `bge-reranker-v2-m3`。
+
 ## 5. 冒烟与测试
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-- 没有 `RAG_TEST_DSN`：**36 passed / 4 skipped**，跳过的是需要数据库的集成测试。
+- 没有 `RAG_TEST_DSN`：**71 passed / 4 skipped**，跳过的是需要数据库的集成测试。
 - 有 `RAG_TEST_DSN`：集成测试会自己跑迁移，使用 `HashEmbedder`，**不需要模型服务**。
 
 静态检查：

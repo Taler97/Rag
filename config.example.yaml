@@ -19,16 +19,22 @@ models:
     query_prefix: "Instruct: 给定检索查询，找出能回答该问题的段落\nQuery: "
     doc_prefix: ""
   rerank:
+    # 默认本地部署；只做云端基线校准时临时改为 bailian + qwen3-rerank。
     provider: local
     base_url: http://127.0.0.1:8770
+    api_base_url: https://dashscope.aliyuncs.com
     model: bge-reranker-v2-m3
     top_n: 30
   llm:
+    # 本地部署示例：provider: local / base_url: http://127.0.0.1:8001/v1 / model: <本地模型名>
     provider: deepseek
     model: deepseek-chat
     base_url: https://api.deepseek.com/v1
     temperature: 0.1
     max_tokens: 1200
+    # 仅用于 trace.cost_cny 估算；按实际供应商价格填写，0 表示未配置。
+    input_price_per_1k: 0.0
+    output_price_per_1k: 0.0
 
 retrieval:
   recall_k: 50
@@ -49,6 +55,10 @@ nli:
   base_url: http://127.0.0.1:8773
   model: Erlangshen-Roberta-330M-NLI
   contradiction_threshold: 0.5
+  # 默认关闭：NLI 只作为离线诊断/实验；开启后 Query 会多一次本地 NLI 调用。
+  online: false
+  timeout_s: 10.0
+  support_threshold: 0.5
 
 autopilot:
   enabled: true

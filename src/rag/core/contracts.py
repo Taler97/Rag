@@ -86,6 +86,30 @@ class Evidence(BaseModel):
     rerank_score: float | None = None
 
 
+class ClaimSupport(BaseModel):
+    """一句答案 claim 的 NLI 支持结果。"""
+
+    claim: str
+    citation_indices: list[int] = Field(default_factory=list)
+    evidence_chunk_ids: list[str] = Field(default_factory=list)
+    label: str
+    entailment: float = Field(default=0.0, ge=0.0, le=1.0)
+    contradiction: float = Field(default=0.0, ge=0.0, le=1.0)
+    supported: bool = False
+
+
+class AnswerSupport(BaseModel):
+    """答案整体支持度。"""
+
+    supported: bool
+    support_rate: float = Field(ge=0.0, le=1.0)
+    coverage: float = Field(ge=0.0, le=1.0, description="带引用的 claim 占比")
+    claims: list[ClaimSupport] = Field(default_factory=list)
+    unsupported_claims: int = 0
+    contradicted_claims: int = 0
+    threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+
+
 class TraceRecord(BaseModel):
     """一次请求的完整快照；request_id 由 Gateway 生成并透传。"""
 
@@ -99,12 +123,15 @@ class TraceRecord(BaseModel):
     context: list[dict[str, Any]] = Field(default_factory=list)
     answer: str | None = None
     citations: list[Citation] = Field(default_factory=list)
+    support: AnswerSupport | None = None
     latency_ms: dict[str, float] = Field(default_factory=dict)
     cost_cny: float = Field(default=0.0, ge=0.0)
 
 
 __all__ = [
     "Citation",
+    "AnswerSupport",
+    "ClaimSupport",
     "EmbeddingSpec",
     "Evidence",
     "GateDecision",

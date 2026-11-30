@@ -50,6 +50,20 @@ def set_active_spec(conn: Connection[dict], spec_id: str) -> None:
     )
 
 
+def get_active_index_version(conn: Connection[dict], spec_id: str) -> str:
+    """返回当前 spec 下最近一次成功构建的索引版本；没有记录时退回 spec 标识。"""
+    row = conn.execute(
+        """
+        SELECT index_version FROM rag.index_versions
+        WHERE spec_id = %s AND status = 'active'
+        ORDER BY built_at DESC
+        LIMIT 1
+        """,
+        (spec_id,),
+    ).fetchone()
+    return str(row["index_version"]) if row else f"idx-{spec_id}"
+
+
 def replace_document(
     conn: Connection[dict],
     *,
@@ -141,7 +155,8 @@ def replace_document(
                     embedding_rows,
                 )
 
-        index_version = f"idx-{spec_id}"
+        # 同一 spec 下切分/解析变化也必须生成新的索引版本，否则 trace 无法归因。
+        index_version = f"idx-{spec_id}-{chunker_version}-{ir.provenance.parser_version}"
         conn.execute(
             """
             INSERT INTO rag.index_versions (
@@ -159,4 +174,10 @@ def replace_document(
     return len(chunks)
 
 
-__all__ = ["ensure_spec", "get_active_spec", "replace_document", "set_active_spec"]
+__all__ = [
+    "ensure_spec",
+    "get_active_index_version",
+    "get_active_spec",
+    "replace_document",
+    "set_active_spec",
+]

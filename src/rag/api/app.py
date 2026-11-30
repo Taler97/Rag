@@ -12,21 +12,33 @@ from pydantic import BaseModel, Field
 from rag.answer import (
     REJECT_MESSAGE,
     assemble,
+    check_answer_support,
     check_citations,
     generate_answer,
     judge_answerability,
 )
 from rag.core.config import Settings, get_settings
-from rag.core.contracts import Citation, Evidence, GateDecision, TraceRecord
+from rag.core.contracts import AnswerSupport, Citation, Evidence, GateDecision, TraceRecord
 from rag.providers.embedding import build_embedder
 from rag.providers.llm import build_generator
+from rag.providers.nli import build_nli
 from rag.providers.rerank import build_reranker
 from rag.retrieval import retrieve
 from rag.store.db import connect
-from rag.store.documents import get_active_spec
+from rag.store.documents import get_active_index_version, get_active_spec
 from rag.store.traces import get_trace, write_feedback, write_trace
 
-CONFIG_VERSION = "c-m2-000"
+
+def _cost_cny(settings: Settings, *usages: dict[str, int]) -> float:
+    prompt = sum(int(usage.get("prompt_tokens", usage.get("input_tokens", 0))) for usage in usages)
+    completion = sum(
+        int(usage.get("completion_tokens", usage.get("output_tokens", 0))) for usage in usages
+    )
+    cost = (
+        prompt / 1000 * settings.models.llm.input_price_per_1k
+        + completion / 1000 * settings.models.llm.output_price_per_1k
+    )
+    return round(cost, 6)
 
 
 class QueryRequest(BaseModel):
@@ -49,6 +61,7 @@ class QueryResponse(BaseModel):
     gate: GateDecision
     citations: list[Citation]
     citation_check: CitationCheckOut
+    support: AnswerSupport | None = None
     evidence: list[Evidence]
     latency_ms: dict[str, float]
 
@@ -68,6 +81,7 @@ async def lifespan(app: FastAPI):
     app.state.embedder = build_embedder(settings)
     app.state.reranker = build_reranker(settings)
     app.state.generator = build_generator(settings)
+    app.state.nli = build_nli(settings)
     yield
 
 
@@ -100,6 +114,7 @@ def query(
     embedder = app.state.embedder
     reranker = app.state.reranker
     generator = app.state.generator
+    nli = getattr(app.state, "nli", None)
 
     try:
         conn = connect(settings.database.dsn)
@@ -108,7 +123,7 @@ def query(
 
     try:
         started = perf_counter()
-        evidence, retrieval_latency = retrieve(
+        retrieval = retrieve(
             conn,
             query=body.query,
             embedder=embedder,
@@ -116,18 +131,22 @@ def query(
             settings=settings,
             top_k=body.top_k,
         )
+        evidence = retrieval.evidence
+        retrieval_latency = retrieval.latency_ms
         gate = judge_answerability(
             generator,
             body.query,
             evidence,
             threshold=settings.gate.threshold,
         )
+        gate_usage = dict(getattr(generator, "last_usage", {}) or {})
         gated = perf_counter()
 
         if gate.verdict.value == "none":
             answer = REJECT_MESSAGE
             citations: list[Citation] = []
             assembled_text = ""
+            answer_usage: dict[str, int] = {}
         else:
             assembled = assemble(
                 evidence,
@@ -142,30 +161,57 @@ def query(
                 assembled_text,
                 partial=gate.verdict.value == "partial",
             )
+            answer_usage = dict(getattr(generator, "last_usage", {}) or {})
         generated = perf_counter()
         check = check_citations(answer, citations)
+        support = None
+        support_started = perf_counter()
+        if nli is not None and settings.nli.online and answer and citations:
+            try:
+                support = check_answer_support(
+                    nli,
+                    answer,
+                    citations,
+                    evidence,
+                    threshold=settings.nli.support_threshold,
+                )
+            except Exception:
+                support = None
+        support_ended = perf_counter()
 
         spec_id = get_active_spec(conn) or embedder.spec.spec_id
+        index_version = get_active_index_version(conn, spec_id)
         latency = {
             **retrieval_latency,
             "gate_ms": round((gated - started - retrieval_latency["total_ms"] / 1000) * 1000, 2),
             "generate_ms": round((generated - gated) * 1000, 2),
-            "total_ms": round((generated - started) * 1000, 2),
+            "support_ms": round((support_ended - support_started) * 1000, 2),
+            "total_ms": round((support_ended - started) * 1000, 2),
         }
         trace = TraceRecord(
             request_id=request_id,
             session_id=body.session_id,
             query=body.query,
-            config_version=CONFIG_VERSION,
-            index_version=f"idx-{spec_id}",
+            config_version=settings.config_version,
+            index_version=index_version,
             candidates=[
                 {
                     "chunk_id": item.chunk_id,
                     "doc_id": item.doc_id,
+                    "idx": item.idx,
+                    "page_from": item.page_from,
+                    "page_to": item.page_to,
                     "vec_score": item.vec_score,
-                    "rerank_score": item.rerank_score,
+                    "rerank_score": next(
+                        (
+                            selected.rerank_score
+                            for selected in retrieval.evidence
+                            if selected.chunk_id == item.chunk_id
+                        ),
+                        None,
+                    ),
                 }
-                for item in evidence
+                for item in retrieval.candidates
             ],
             gate=gate,
             context=[
@@ -179,8 +225,9 @@ def query(
             ],
             answer=answer,
             citations=citations,
+            support=support,
             latency_ms=latency,
-            cost_cny=0.0,
+            cost_cny=_cost_cny(settings, gate_usage, answer_usage),
         )
         write_trace(conn, trace)
         conn.commit()
@@ -195,7 +242,7 @@ def query(
 
     return QueryResponse(
         request_id=request_id,
-        config_version=CONFIG_VERSION,
+        config_version=settings.config_version,
         answer=answer,
         gate=gate,
         citations=citations,
@@ -205,6 +252,7 @@ def query(
             unused=check.unused,
             ok=check.ok,
         ),
+        support=support,
         evidence=evidence,
         latency_ms=latency,
     )

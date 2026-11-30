@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from time import perf_counter
 
 from psycopg import Connection
@@ -12,6 +13,15 @@ from rag.providers.embedding import Embedder
 from rag.providers.rerank import Reranker
 from rag.store.documents import get_active_spec
 from rag.store.search import fetch_parents, row_to_evidence, search_dense
+
+
+@dataclass(frozen=True)
+class RetrievalResult:
+    """一次检索的完整快照：精排后的证据、召回全集、分阶段延迟。"""
+
+    evidence: list[Evidence]
+    candidates: list[Evidence]
+    latency_ms: dict[str, float]
 
 
 def retrieve(
@@ -25,7 +35,7 @@ def retrieve(
     recall_k: int | None = None,
     rerank_top_n: int | None = None,
     doc_ids: list[str] | None = None,
-) -> tuple[list[Evidence], dict[str, float]]:
+) -> RetrievalResult:
     spec_id = get_active_spec(conn)
     if not spec_id:
         raise RuntimeError("rag.active_spec 为空，请先执行入库")
@@ -47,6 +57,8 @@ def retrieve(
     )
     searched = perf_counter()
     evidences = [row_to_evidence(row) for row in rows]
+    # 召回全集用于 trace / shadow；精排只改变 selected，不改写候选快照。
+    candidates = list(evidences)
 
     reranked = searched
     if reranker is not None and evidences:
@@ -80,7 +92,7 @@ def retrieve(
         "rerank_ms": round((reranked - searched) * 1000, 2),
         "total_ms": round((finished - started) * 1000, 2),
     }
-    return selected, latency
+    return RetrievalResult(evidence=selected, candidates=candidates, latency_ms=latency)
 
 
-__all__ = ["retrieve"]
+__all__ = ["RetrievalResult", "retrieve"]

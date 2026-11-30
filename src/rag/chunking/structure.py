@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from rag.chunking.models import Chunk, ChunkType
@@ -69,6 +69,8 @@ class _Unit:
     page_to: int
     bboxes: list[dict[str, Any]]
     asset_ref: str | None = None
+    # 页内字符区间（相对“去掉页眉页脚后的页面文本”），用于 qrels locator 映射。
+    char_spans: list[dict[str, int]] = field(default_factory=list)
 
     @property
     def tokens(self) -> int:
@@ -99,6 +101,46 @@ def _bbox_of(block: Block) -> dict[str, Any] | None:
     if block.bbox is None:
         return None
     return block.bbox.model_dump()
+
+
+def _page_offsets(doc: DocumentIR) -> dict[tuple[int, str], tuple[int, int]]:
+    """为每个 block 计算它在所属页面文本中的字符区间。
+
+    页面文本的定义与 ``_group_sections`` 一致：按阅读顺序、用换行连接、
+    丢弃页眉页脚。qrels 的 page/char_start/char_end 必须按同一规则生成。
+    """
+    offsets: dict[tuple[int, str], tuple[int, int]] = {}
+    for page in sorted(doc.pages, key=lambda item: item.no):
+        cursor = 0
+        first = True
+        for block in sorted(page.blocks, key=lambda item: item.order):
+            if block.role in (Role.HEADER, Role.FOOTER):
+                continue
+            text = _block_text(block)
+            if not text.strip():
+                continue
+            if not first:
+                cursor += 1  # 页面文本用 "\n" 连接 block
+            start = cursor
+            end = start + len(text)
+            offsets[(page.no, block.id)] = (start, end)
+            cursor = end
+            first = False
+    return offsets
+
+
+def _spans_for_blocks(
+    blocks: list[tuple[Page, Block]],
+    offsets: dict[tuple[int, str], tuple[int, int]],
+) -> list[dict[str, int]]:
+    spans: dict[tuple[int, int, int], dict[str, int]] = {}
+    for page, block in blocks:
+        span = offsets.get((page.no, block.id))
+        if span is None:
+            continue
+        start, end = span
+        spans[(page.no, start, end)] = {"page": page.no, "start": start, "end": end}
+    return list(spans.values())
 
 
 def _group_sections(doc: DocumentIR) -> list[tuple[list[str], list[tuple[Page, Block]]]]:
@@ -135,6 +177,7 @@ def _flush_text(
     buf: list[tuple[Page, Block]],
     units: list[_Unit],
     cfg: ChunkerConfig,
+    offsets: dict[tuple[int, str], tuple[int, int]],
 ) -> None:
     if not buf:
         return
@@ -142,6 +185,7 @@ def _flush_text(
     pages = [p.no for p, _ in buf]
     block_ids = [b.id for _, b in buf]
     bboxes = [bb for bb in (_bbox_of(b) for _, b in buf) if bb]
+    char_spans = _spans_for_blocks(buf, offsets)
     buf.clear()
     if not text.strip():
         return
@@ -154,6 +198,7 @@ def _flush_text(
                 page_from=min(pages),
                 page_to=max(pages),
                 bboxes=bboxes,
+                char_spans=char_spans,
             )
         )
 
@@ -177,13 +222,17 @@ def _split_by_sentences(text: str, max_tokens: int) -> list[str]:
     return pieces
 
 
-def _build_units(blocks: list[tuple[Page, Block]], cfg: ChunkerConfig) -> list[_Unit]:
+def _build_units(
+    blocks: list[tuple[Page, Block]],
+    cfg: ChunkerConfig,
+    offsets: dict[tuple[int, str], tuple[int, int]],
+) -> list[_Unit]:
     units: list[_Unit] = []
     buf: list[tuple[Page, Block]] = []
 
     for page, block in blocks:
         if block.type is BlockType.TABLE:
-            _flush_text(buf, units, cfg)
+            _flush_text(buf, units, cfg, offsets)
             units.append(
                 _Unit(
                     type=ChunkType.TABLE,
@@ -192,12 +241,13 @@ def _build_units(blocks: list[tuple[Page, Block]], cfg: ChunkerConfig) -> list[_
                     page_from=page.no,
                     page_to=page.no,
                     bboxes=[bb for bb in [_bbox_of(block)] if bb],
+                    char_spans=_spans_for_blocks([(page, block)], offsets),
                 )
             )
             continue
 
         if block.type is BlockType.FIGURE:
-            _flush_text(buf, units, cfg)
+            _flush_text(buf, units, cfg, offsets)
             units.append(
                 _Unit(
                     type=ChunkType.FIGURE,
@@ -207,6 +257,7 @@ def _build_units(blocks: list[tuple[Page, Block]], cfg: ChunkerConfig) -> list[_
                     page_to=page.no,
                     bboxes=[bb for bb in [_bbox_of(block)] if bb],
                     asset_ref=block.asset_ref,
+                    char_spans=_spans_for_blocks([(page, block)], offsets),
                 )
             )
             continue
@@ -217,13 +268,16 @@ def _build_units(blocks: list[tuple[Page, Block]], cfg: ChunkerConfig) -> list[_
             caption = _block_text(block)
             last.text = f"{last.text}\n{caption}".strip()
             last.block_ids.append(block.id)
+            for span in _spans_for_blocks([(page, block)], offsets):
+                if span not in last.char_spans:
+                    last.char_spans.append(span)
             continue
 
         _append_text(buf, page, block)
         if estimate_tokens("\n".join(_block_text(b) for _, b in buf)) >= cfg.target_tokens:
-            _flush_text(buf, units, cfg)
+            _flush_text(buf, units, cfg, offsets)
 
-    _flush_text(buf, units, cfg)
+    _flush_text(buf, units, cfg, offsets)
     return [u for u in units if u.text.strip()]
 
 
@@ -250,6 +304,7 @@ def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Ch
     cfg = cfg or ChunkerConfig()
     chunks: list[Chunk] = []
     cursor = 0
+    offsets = _page_offsets(doc)
 
     def _next_id() -> str:
         nonlocal cursor
@@ -258,7 +313,7 @@ def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Ch
         return cid
 
     for path, blocks in _group_sections(doc):
-        units = _build_units(blocks, cfg)
+        units = _build_units(blocks, cfg, offsets)
         if not units:
             continue
 
@@ -281,7 +336,10 @@ def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Ch
                 block_ids=[bid for u in units for bid in u.block_ids],
                 token_count=estimate_tokens(parent_text),
                 is_parent=True,
-                meta={"kind": "section_parent"},
+                meta={
+                    "kind": "section_parent",
+                    "char_spans": [span for unit in units for span in unit.char_spans],
+                },
             )
             chunks.append(parent)
 
@@ -294,7 +352,7 @@ def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Ch
                 overlap = _tail_tokens(prev_text, cfg.overlap_tokens)
                 if overlap and not text.startswith(overlap):
                     text = f"{overlap}\n{text}"
-            meta: dict[str, Any] = {"bboxes": unit.bboxes}
+            meta: dict[str, Any] = {"bboxes": unit.bboxes, "char_spans": unit.char_spans}
             if unit.asset_ref:
                 meta["asset_ref"] = unit.asset_ref
             chunk = Chunk(
