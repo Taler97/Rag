@@ -8,7 +8,7 @@ from uuid import UUID
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 
-from rag.core.contracts import Citation, GateDecision, TraceRecord
+from rag.core.contracts import AnswerSupport, Citation, GateDecision, TraceRecord
 
 
 def _json(value: Any) -> Jsonb | None:
@@ -20,9 +20,9 @@ def write_trace(conn: Connection[dict], trace: TraceRecord) -> None:
         """
         INSERT INTO rag.request_traces (
             request_id, session_id, query, config_version, index_version,
-            candidates, gate, context, answer, citations, latency_ms, cost_cny
+            candidates, gate, context, answer, citations, support, latency_ms, cost_cny
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             trace.request_id,
@@ -35,6 +35,7 @@ def write_trace(conn: Connection[dict], trace: TraceRecord) -> None:
             _json(trace.context),
             trace.answer,
             _json([c.model_dump(mode="json") for c in trace.citations]),
+            _json(trace.support.model_dump(mode="json") if trace.support else None),
             _json(trace.latency_ms),
             trace.cost_cny,
         ),
@@ -61,6 +62,7 @@ def get_trace(conn: Connection[dict], request_id: str | UUID) -> TraceRecord | N
         context=row["context"] or [],
         answer=row["answer"],
         citations=[Citation.model_validate(c) for c in citations],
+        support=AnswerSupport.model_validate(row["support"]) if row.get("support") else None,
         latency_ms=row["latency_ms"] or {},
         cost_cny=float(row["cost_cny"] or 0.0),
     )

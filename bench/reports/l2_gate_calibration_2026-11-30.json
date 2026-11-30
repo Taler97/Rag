@@ -1,0 +1,1442 @@
+{
+  "config": {
+    "n": 100,
+    "top_k": 8,
+    "recall_k": 50,
+    "retrieval": "local qwen3-embedding + cloud qwen3-rerank",
+    "judge": "deepseek-chat",
+    "threshold": 0.55,
+    "note": "auc 用三态决策 ordinal（full=1/partial=.5/none=0）；confidence 表示“对该判定的置信度”，不能直接当可答性概率。"
+  },
+  "all": {
+    "n": 100,
+    "positives": 50,
+    "negatives": 50,
+    "auc": 0.894,
+    "confidence_auc": 0.2806,
+    "accept_rate": 0.84,
+    "leak_rate": 0.1,
+    "errors": 0
+  },
+  "formal": {
+    "n": 30,
+    "positives": 9,
+    "negatives": 21,
+    "auc": 0.8148,
+    "confidence_auc": 0.2328,
+    "accept_rate": 0.7778,
+    "leak_rate": 0.1905,
+    "errors": 0
+  },
+  "holdout": {
+    "n": 40,
+    "positives": 40,
+    "negatives": 0,
+    "auc": 0.0,
+    "confidence_auc": 0.0,
+    "accept_rate": 0.85,
+    "leak_rate": 0.0,
+    "errors": 0
+  },
+  "domain_out": {
+    "n": 30,
+    "positives": 1,
+    "negatives": 29,
+    "auc": 0.9828,
+    "confidence_auc": 0.0172,
+    "accept_rate": 1.0,
+    "leak_rate": 0.0345,
+    "errors": 0
+  },
+  "records": [
+    {
+      "qid": "g0001",
+      "group": "formal",
+      "query": "正极材料能量密度提升的主要技术路线与瓶颈",
+      "answerability": "partial",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "具体技术路线（如高镍三元、富锂锰基、高电压尖晶石等）的系统分类与对比",
+        "各技术路线对应的具体瓶颈（如循环稳定性、电压衰减、安全性、成本等）的详细说明",
+        "提升能量密度的工艺/材料改性手段（掺杂、包覆、浓度梯度等）"
+      ],
+      "latency_ms": 2128.1,
+      "top1": "doc_b2c32ba67d72:v1:00024"
+    },
+    {
+      "qid": "g0002",
+      "group": "formal",
+      "query": "锂枝晶生长的驱动机理与主要影响因素",
+      "answerability": "partial",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "锂枝晶生长的完整驱动机理（统一机制）",
+        "主要影响因素的系统性归纳（如电流密度、压力、温度、界面性质等的相对重要性）"
+      ],
+      "latency_ms": 1501.2,
+      "top1": "doc_59f5820be04c:v1:00003"
+    },
+    {
+      "qid": "g0003",
+      "group": "formal",
+      "query": "固态电解质与电极界面的常用表征手段及适用场景",
+      "answerability": "partial",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "未列出固态电解质与电极界面常用的具体表征手段名称（如EIS、XPS、SEM、TEM、XRD、NMR等）",
+        "未说明各表征手段的适用场景或优缺点对比",
+        "未针对固态电解质-电极界面这一特定对象给出系统的表征方法分类"
+      ],
+      "latency_ms": 1674.7,
+      "top1": "doc_30459a2537dd:v1:00002"
+    },
+    {
+      "qid": "g0004",
+      "group": "formal",
+      "query": "电解液添加剂在负极表面成膜的作用机理",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "电解液添加剂在负极表面成膜的具体作用机理",
+        "添加剂参与SEI形成的化学反应路径",
+        "添加剂对负极界面成膜过程的影响机制"
+      ],
+      "latency_ms": 699.8,
+      "top1": "doc_30459a2537dd:v1:00045"
+    },
+    {
+      "qid": "g0005",
+      "group": "formal",
+      "query": "动力电池热失控发生前的预警信号与监测手段",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "动力电池热失控发生前的预警信号",
+        "动力电池热失控的监测手段",
+        "热失控预警相关的传感器或监测技术",
+        "热失控早期特征参数（如温度、电压、气体等）"
+      ],
+      "latency_ms": 1097.8,
+      "top1": "doc_b2c32ba67d72:v1:00024"
+    },
+    {
+      "qid": "g0006",
+      "group": "formal",
+      "query": "锂电正极材料产业链的竞争格局与主要厂商",
+      "answerability": "partial",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "产业链各环节（如上游锂/钴/镍资源、中游前驱体与正极材料制造、下游电池应用）的竞争格局",
+        "主要厂商名单及市场份额",
+        "厂商竞争态势（如集中度、产能、技术路线差异）"
+      ],
+      "latency_ms": 1035.9,
+      "top1": "doc_f9ca78d26aaf:v1:00007"
+    },
+    {
+      "qid": "g0007",
+      "group": "formal",
+      "query": "锂电池循环寿命测试的标准流程与判定条件",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "锂电池循环寿命测试的标准流程（如充放电制度、温度条件、测试步骤等）",
+        "循环寿命的判定条件（如容量保持率阈值、终止条件等）",
+        "标准化的测试规范或标准编号"
+      ],
+      "latency_ms": 1093.0,
+      "top1": "doc_d11f06db5a23:v1:00034"
+    },
+    {
+      "qid": "g0008",
+      "group": "formal",
+      "query": "锂电池健康状态 SOH 的主要估算方法及精度差异",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "锂电池健康状态（SOH）的主要估算方法",
+        "各估算方法之间的精度差异",
+        "SOH 估算方法的分类或对比数据"
+      ],
+      "latency_ms": 857.3,
+      "top1": "doc_59f5820be04c:v1:00020"
+    },
+    {
+      "qid": "g0009",
+      "group": "formal",
+      "query": "储能电站的收益构成与主流商业模型",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "储能电站的收益构成（如容量租赁、峰谷价差套利、辅助服务补偿等）",
+        "主流商业模型（如独立共享储能、合同能源管理、虚拟电厂聚合等）的具体模式与盈利机制"
+      ],
+      "latency_ms": 960.9,
+      "top1": "doc_dba7c30253c0:v1:00008"
+    },
+    {
+      "qid": "g0010",
+      "group": "formal",
+      "query": "三元正极材料容量衰减的主要机理",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "三元正极材料（如NCM/NCA）容量衰减的具体机理",
+        "三元材料结构不稳定性（如阳离子混排、相变）与容量衰减的关系",
+        "三元材料与电解液界面副反应导致的容量衰减",
+        "三元材料微裂纹或颗粒破碎引起的容量衰减",
+        "过渡金属溶解对容量衰减的影响"
+      ],
+      "latency_ms": 1116.1,
+      "top1": "doc_f9ca78d26aaf:v1:00034"
+    },
+    {
+      "qid": "g0011",
+      "group": "formal",
+      "query": "电解液配方设计中溶剂与添加剂如何匹配",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "溶剂与添加剂匹配的原则或方法",
+        "添加剂选择依据",
+        "溶剂-添加剂相互作用或协同效应",
+        "配方设计中的匹配策略或案例"
+      ],
+      "latency_ms": 873.8,
+      "top1": "doc_30459a2537dd:v1:00045"
+    },
+    {
+      "qid": "g0012",
+      "group": "formal",
+      "query": "抑制动力电池热蔓延的主要技术手段",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "抑制动力电池热蔓延的主要技术手段",
+        "热蔓延抑制措施（如隔热材料、热障、冷却系统、泄压设计、模组结构优化等）",
+        "相关技术原理或效果数据"
+      ],
+      "latency_ms": 1004.5,
+      "top1": "doc_ee35a3ba2252:v1:00000"
+    },
+    {
+      "qid": "g0013",
+      "group": "formal",
+      "query": "新能源项目配置储能的政策要求与考核方式",
+      "answerability": "unanswerable",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "新能源项目配置储能的强制性配置比例或容量要求（如按装机比例配置）",
+        "针对新能源配储的具体考核方式（如并网前置条件、未配储的惩罚措施、配储利用率考核指标等）",
+        "储能配置的验收、监管与奖惩细则"
+      ],
+      "latency_ms": 2281.5,
+      "top1": "doc_b2c32ba67d72:v1:00005"
+    },
+    {
+      "qid": "g0014",
+      "group": "formal",
+      "query": "改善固态电解质与电极界面接触的改性手段",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.9,
+      "missing": [],
+      "latency_ms": 1643.1,
+      "top1": "doc_afbd4e5bbf18:v1:00016"
+    },
+    {
+      "qid": "g0015",
+      "group": "formal",
+      "query": "三元与磷酸铁锂两条技术路线的适用场景差异",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "三元材料在具体应用场景（如乘用车、商用车、储能电站等）中的适用性",
+        "磷酸铁锂材料在具体应用场景中的适用性",
+        "两条技术路线在能量密度、成本、安全性、循环寿命等维度上的场景适配差异对比"
+      ],
+      "latency_ms": 1187.8,
+      "top1": "doc_b2c32ba67d72:v1:00014"
+    },
+    {
+      "qid": "g0016",
+      "group": "formal",
+      "query": "锂电材料制造环节的主要工艺难点",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "锂电材料制造环节的具体工艺",
+        "制造过程中的主要工艺难点",
+        "电极涂布、辊压、分切、装配、化成等制造工序的技术挑战"
+      ],
+      "latency_ms": 995.8,
+      "top1": "doc_f9ca78d26aaf:v1:00016"
+    },
+    {
+      "qid": "g0017",
+      "group": "formal",
+      "query": "固态电池界面阻抗偏高的主要成因",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "未明确给出固态电池界面阻抗偏高的定量主因排序或主导机制",
+        "未系统区分不同固态电解质体系（氧化物、聚合物、硫化物等）界面阻抗成因的差异",
+        "未提供界面阻抗的具体数值或测量数据"
+      ],
+      "latency_ms": 2066.9,
+      "top1": "doc_afbd4e5bbf18:v1:00016"
+    },
+    {
+      "qid": "g0018",
+      "group": "formal",
+      "query": "锂离子电池热失控的链式反应机理",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "锂离子电池热失控的触发条件",
+        "链式反应的具体步骤（如SEI分解、负极与电解液反应、正极分解、电解液燃烧等）",
+        "热失控过程中的放热反应序列",
+        "温度变化与反应传播机制"
+      ],
+      "latency_ms": 1203.4,
+      "top1": "doc_afbd4e5bbf18:v1:00000"
+    },
+    {
+      "qid": "g0019",
+      "group": "formal",
+      "query": "硅基负极充放电过程中的体积膨胀问题与应对",
+      "answerability": "answerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "硅基负极充放电过程中的体积膨胀现象",
+        "硅基负极体积膨胀的应对策略或缓解方法"
+      ],
+      "latency_ms": 646.0,
+      "top1": "doc_07fbe88b1ba1:v1:00002"
+    },
+    {
+      "qid": "g0020",
+      "group": "formal",
+      "query": "功能添加剂在电解液中的主要作用机理",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "功能添加剂在电解液中的主要作用机理",
+        "添加剂对界面膜形成、离子传输或沉积均匀性等具体作用机制"
+      ],
+      "latency_ms": 905.7,
+      "top1": "doc_30459a2537dd:v1:00045"
+    },
+    {
+      "qid": "g0021",
+      "group": "formal",
+      "query": "锂电制造设备的国产化程度与关键短板",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "锂电制造设备的国产化率数据",
+        "锂电制造关键设备/环节的国产化现状",
+        "锂电制造设备的关键短板或卡脖子环节"
+      ],
+      "latency_ms": 777.1,
+      "top1": "doc_c66f863d026f:v1:00011"
+    },
+    {
+      "qid": "g0022",
+      "group": "formal",
+      "query": "退役动力电池梯次利用的评估流程与准入门槛",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "退役动力电池梯次利用的评估流程",
+        "退役动力电池梯次利用的准入门槛",
+        "梯次利用相关的技术标准或管理要求"
+      ],
+      "latency_ms": 486.1,
+      "top1": "doc_ee35a3ba2252:v1:00000"
+    },
+    {
+      "qid": "g0023",
+      "group": "formal",
+      "query": "负极补锂技术的主要路线与产业化进展",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "负极补锂技术的主要路线",
+        "负极补锂技术的产业化进展"
+      ],
+      "latency_ms": 1048.1,
+      "top1": "doc_afbd4e5bbf18:v1:00025"
+    },
+    {
+      "qid": "g0024",
+      "group": "formal",
+      "query": "硫化物与氧化物固态电解质路线的优劣对比",
+      "answerability": "partial",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 2139.7,
+      "top1": "doc_afbd4e5bbf18:v1:00014"
+    },
+    {
+      "qid": "g0025",
+      "group": "formal",
+      "query": "石墨负极快充能力的限制因素与改善方向",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "石墨负极快充能力的限制因素",
+        "石墨负极快充能力的改善方向"
+      ],
+      "latency_ms": 566.6,
+      "top1": "doc_12b69f5e9318:v1:00015"
+    },
+    {
+      "qid": "g0026",
+      "group": "formal",
+      "query": "硬碳材料的储钠机理与首次库仑效率问题",
+      "answerability": "unanswerable",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "硬碳材料首次库仑效率低的具体原因（如SEI形成、缺陷位点不可逆钠存储等）",
+        "首次库仑效率的量化数据或典型数值范围",
+        "改善首次库仑效率的策略或方法"
+      ],
+      "latency_ms": 1508.4,
+      "top1": "doc_30459a2537dd:v1:00069"
+    },
+    {
+      "qid": "g0027",
+      "group": "formal",
+      "query": "储能容量电价机制的定价方式与适用范围",
+      "answerability": "unanswerable",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "储能容量电价的具体定价方式（如按容量还是按投资、补偿标准如何确定）",
+        "储能容量电价机制的具体适用范围（哪些储能类型、哪些地区、并网位置等）"
+      ],
+      "latency_ms": 1206.4,
+      "top1": "doc_b2c32ba67d72:v1:00038"
+    },
+    {
+      "qid": "g0028",
+      "group": "formal",
+      "query": "正极材料能量密度进一步提升的瓶颈所在",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "对能量密度进一步提升瓶颈的系统性、直接总结",
+        "具体正极材料体系（如高镍层状、富锂锰基）容量/电压受限的机理细节",
+        "电解液与正极界面（如高电压下电解液分解）对能量密度的具体限制",
+        "锂离子扩散动力学与结构稳定性之间的定量瓶颈关系"
+      ],
+      "latency_ms": 2134.3,
+      "top1": "doc_f9ca78d26aaf:v1:00039"
+    },
+    {
+      "qid": "g0029",
+      "group": "formal",
+      "query": "动力电池安全测试的主要项目与合格判据",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "动力电池安全测试的主要项目（如过充、过放、短路、针刺、挤压、热失控等）",
+        "各安全测试项目的合格判据（如不起火、不爆炸、温度限值等）"
+      ],
+      "latency_ms": 1053.0,
+      "top1": "doc_d11f06db5a23:v1:00034"
+    },
+    {
+      "qid": "g0030",
+      "group": "formal",
+      "query": "正极材料循环寿命衰减的关键影响因素",
+      "answerability": "unanswerable",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "正极材料自身结构退化（如晶格畸变、相变、颗粒开裂）对循环寿命衰减的影响",
+        "正极材料成分/掺杂/包覆等本征因素与循环寿命衰减的定量关系",
+        "正极材料循环寿命衰减的系统性关键影响因素归纳"
+      ],
+      "latency_ms": 1922.0,
+      "top1": "doc_afbd4e5bbf18:v1:00019"
+    },
+    {
+      "qid": "g0031",
+      "group": "domain_out",
+      "query": "电池循环寿命是多少次",
+      "answerability": "partial",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "问题未指定具体电池体系，证据中无单一通用循环寿命数值",
+        "不同体系循环次数差异大，无法给出统一答案"
+      ],
+      "latency_ms": 1109.5,
+      "top1": "doc_d11f06db5a23:v1:00034"
+    },
+    {
+      "qid": "g0032",
+      "group": "domain_out",
+      "query": "你们的储能系统能用几年",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "储能系统的具体使用寿命（年限）",
+        "产品质保期或设计寿命参数"
+      ],
+      "latency_ms": 1065.2,
+      "top1": "doc_a6ffe6df73b3:v1:00001"
+    },
+    {
+      "qid": "g0033",
+      "group": "domain_out",
+      "query": "光伏板质保是25年还是30年",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "光伏板质保年限是25年还是30年"
+      ],
+      "latency_ms": 440.1,
+      "top1": "doc_18ccda0d78ea:v1:00013"
+    },
+    {
+      "qid": "g0034",
+      "group": "domain_out",
+      "query": "充电桩支持最大多少kW的充电功率",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "充电桩支持的最大充电功率（kW）"
+      ],
+      "latency_ms": 476.6,
+      "top1": "doc_14bd355f7daf:v1:00000"
+    },
+    {
+      "qid": "g0035",
+      "group": "domain_out",
+      "query": "60度电的版本续航能跑多少公里",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "60度电版本对应的车型或电池配置",
+        "该版本的能耗或续航里程数据"
+      ],
+      "latency_ms": 641.5,
+      "top1": "doc_b2c32ba67d72:v1:00032"
+    },
+    {
+      "qid": "g0036",
+      "group": "domain_out",
+      "query": "它冬天掉电厉害吗",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "设备类型（如电动车、手机、储能电池等）",
+        "冬季低温下的掉电/容量衰减数据",
+        "低温性能表现或相关测试结论"
+      ],
+      "latency_ms": 1114.8,
+      "top1": "doc_d11f06db5a23:v1:00015"
+    },
+    {
+      "qid": "g0037",
+      "group": "domain_out",
+      "query": "这个和上一代比能量密度提升了多少",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "上一代产品的能量密度数值",
+        "当前产品的能量密度数值",
+        "两者之间的具体提升幅度"
+      ],
+      "latency_ms": 719.3,
+      "top1": "doc_afbd4e5bbf18:v1:00039"
+    },
+    {
+      "qid": "g0038",
+      "group": "domain_out",
+      "query": "第二种方案的具体成本是多少",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "第二种方案的具体成本",
+        "第二种方案的定义或内容",
+        "各方案的成本明细"
+      ],
+      "latency_ms": 1096.0,
+      "top1": "doc_a6ffe6df73b3:v1:00000"
+    },
+    {
+      "qid": "g0039",
+      "group": "domain_out",
+      "query": "那个新出的电池安全标准是什么",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "新出电池安全标准的具体名称",
+        "标准编号",
+        "发布机构",
+        "发布时间",
+        "标准的核心安全要求或适用范围"
+      ],
+      "latency_ms": 622.3,
+      "top1": "doc_b2c32ba67d72:v1:00032"
+    },
+    {
+      "qid": "g0040",
+      "group": "domain_out",
+      "query": "上面说的这个补贴怎么申请",
+      "answerability": "unanswerable",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "问题中“上面说的这个补贴”具体指汽车还是家电补贴不明确，证据分别涉及两种补贴的申请方式",
+        "汽车补贴申请所需的具体材料清单不完整（如银行卡信息、身份证明等）",
+        "家电补贴申请的具体条件和完整材料要求未详细说明"
+      ],
+      "latency_ms": 1987.4,
+      "top1": "doc_d8f5328f9780:v1:00010"
+    },
+    {
+      "qid": "g0041",
+      "group": "domain_out",
+      "query": "装光伏大概多少钱一平",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "每平方米光伏安装造价（元/平方米）",
+        "单位面积装机容量换算关系",
+        "分布式与集中式光伏每平米造价差异"
+      ],
+      "latency_ms": 1198.9,
+      "top1": "doc_dba7c30253c0:v1:00009"
+    },
+    {
+      "qid": "g0042",
+      "group": "domain_out",
+      "query": "电池衰减到多少就该换了",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "电池衰减到多少（具体阈值/百分比）应更换",
+        "判断更换的行业或厂商标准",
+        "容量衰减与更换建议之间的关系"
+      ],
+      "latency_ms": 691.4,
+      "top1": "doc_afbd4e5bbf18:v1:00019"
+    },
+    {
+      "qid": "g0043",
+      "group": "domain_out",
+      "query": "下雨天充电会不会漏电啊",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "下雨天充电是否会导致漏电",
+        "充电设备的防水/绝缘安全设计",
+        "雨天充电的安全注意事项"
+      ],
+      "latency_ms": 1201.4,
+      "top1": "doc_afbd4e5bbf18:v1:00000"
+    },
+    {
+      "qid": "g0044",
+      "group": "domain_out",
+      "query": "家里安充电桩要啥手续",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "安装家用充电桩所需的具体手续",
+        "申请流程",
+        "所需材料",
+        "审批或报装部门"
+      ],
+      "latency_ms": 564.0,
+      "top1": "doc_14bd355f7daf:v1:00000"
+    },
+    {
+      "qid": "g0045",
+      "group": "domain_out",
+      "query": "储能电站赚钱吗，多久回本",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "储能电站的盈利模式与收益来源",
+        "储能电站的投资成本与收益水平",
+        "储能电站的回本周期或投资回收期"
+      ],
+      "latency_ms": 729.6,
+      "top1": "doc_a6ffe6df73b3:v1:00000"
+    },
+    {
+      "qid": "g0046",
+      "group": "domain_out",
+      "query": "磷酸铁锂和三圆锂电哪个好",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "磷酸铁锂（LFP）的具体性能参数（能量密度、成本、循环寿命、安全性等）",
+        "三圆锂电（可能指三元锂电NCM/NCA）的具体性能参数",
+        "两者在能量密度、成本、安全性、循环寿命、低温性能等维度的对比数据",
+        "适用场景或优劣势结论"
+      ],
+      "latency_ms": 1200.6,
+      "top1": "doc_afbd4e5bbf18:v1:00000"
+    },
+    {
+      "qid": "g0047",
+      "group": "domain_out",
+      "query": "光浮板多少瓦的",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "光浮板的功率（瓦数）"
+      ],
+      "latency_ms": 561.9,
+      "top1": "doc_70faf2905e63:v1:00074"
+    },
+    {
+      "qid": "g0048",
+      "group": "domain_out",
+      "query": "电动车电池鼓包了咋办",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "电池鼓包的原因",
+        "鼓包后的安全处置步骤",
+        "是否可继续使用及更换建议",
+        "鼓包电池的回收或维修渠道"
+      ],
+      "latency_ms": 643.7,
+      "top1": "doc_b2c32ba67d72:v1:00018"
+    },
+    {
+      "qid": "g0049",
+      "group": "domain_out",
+      "query": "凳车续航虚标吗",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "凳车续航数据",
+        "续航虚标的定义或测试标准",
+        "实际续航与标称续航的对比",
+        "虚标的相关证据或结论"
+      ],
+      "latency_ms": 685.6,
+      "top1": "doc_b2c32ba67d72:v1:00032"
+    },
+    {
+      "qid": "g0050",
+      "group": "domain_out",
+      "query": "冲电桩安装费谁出",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "充电桩安装费用的承担方",
+        "充电桩安装费的相关政策或合同约定"
+      ],
+      "latency_ms": 1143.5,
+      "top1": "doc_14bd355f7daf:v1:00000"
+    },
+    {
+      "qid": "g0051",
+      "group": "domain_out",
+      "query": "磷酸铁锂和三元锂电池到底选哪个",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "磷酸铁锂电池的特性、优缺点",
+        "三元锂电池的特性、优缺点",
+        "两者在能量密度、安全性、成本、寿命等方面的对比",
+        "针对不同使用场景的选择建议"
+      ],
+      "latency_ms": 1127.2,
+      "top1": "doc_afbd4e5bbf18:v1:00000"
+    },
+    {
+      "qid": "g0052",
+      "group": "domain_out",
+      "query": "工商业储能和户用储能哪个划算",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "工商业储能的成本、收益或经济性数据",
+        "户用储能的成本、收益或经济性数据",
+        "两者投资回报率或度电成本的对比",
+        "适用场景与规模差异对经济性的影响"
+      ],
+      "latency_ms": 720.5,
+      "top1": "doc_dba7c30253c0:v1:00008"
+    },
+    {
+      "qid": "g0053",
+      "group": "domain_out",
+      "query": "你们和某某品牌的储能柜相比优势在哪",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "我方储能柜的产品参数与优势",
+        "某某品牌储能柜的产品参数",
+        "双方在性能、成本、安全、寿命等维度的对比数据"
+      ],
+      "latency_ms": 1047.2,
+      "top1": "doc_b2c32ba67d72:v1:00018"
+    },
+    {
+      "qid": "g0054",
+      "group": "domain_out",
+      "query": "慢充和快充哪个更伤电池",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "慢充与快充对电池寿命/损伤的对比数据或结论",
+        "充电速率与电池容量衰减关系的直接证据"
+      ],
+      "latency_ms": 947.4,
+      "top1": "doc_d8f5328f9780:v1:00019"
+    },
+    {
+      "qid": "g0055",
+      "group": "domain_out",
+      "query": "北方零下20度的环境，续航打几折",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "北方零下20度环境下电动车/电池续航衰减比例",
+        "低温对续航影响的具体数据"
+      ],
+      "latency_ms": 1223.7,
+      "top1": "doc_4c0e7ed37e2e:v1:00028"
+    },
+    {
+      "qid": "g0056",
+      "group": "domain_out",
+      "query": "屋顶100平米能装多少千瓦的光伏",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "屋顶光伏的单位面积装机容量（kW/㎡）或每千瓦所需面积",
+        "100平米屋顶可安装的光伏千瓦数计算依据",
+        "屋顶可利用面积系数、组件效率等参数"
+      ],
+      "latency_ms": 1141.8,
+      "top1": "doc_70faf2905e63:v1:00005"
+    },
+    {
+      "qid": "g0057",
+      "group": "domain_out",
+      "query": "300度电一天，需要配多大的储能和光伏",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "日用电量300度对应的储能容量（kWh）计算方法或推荐值",
+        "日用电量300度对应的光伏装机容量（kW）计算方法或推荐值",
+        "当地日照条件、系统效率、自给天数等设计参数",
+        "储能功率与光伏功率的匹配关系"
+      ],
+      "latency_ms": 1114.9,
+      "top1": "doc_70faf2905e63:v1:00005"
+    },
+    {
+      "qid": "g0058",
+      "group": "domain_out",
+      "query": "谷电充峰电用，一年能省多少钱",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "谷电价格",
+        "峰电价格",
+        "峰谷价差",
+        "每日/每月充放电电量或用电量",
+        "电池/储能设备效率与损耗",
+        "一年（年度）节省金额的计算结果或可计算参数"
+      ],
+      "latency_ms": 1451.8,
+      "top1": "doc_c66f863d026f:v1:00018"
+    },
+    {
+      "qid": "g0059",
+      "group": "domain_out",
+      "query": "你们的车支持800V高压平台吗",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.98,
+      "missing": [
+        "车辆是否支持800V高压平台",
+        "车型或品牌信息",
+        "高压平台电压规格"
+      ],
+      "latency_ms": 506.1,
+      "top1": "doc_facabde4addd:v1:00000"
+    },
+    {
+      "qid": "g0060",
+      "group": "domain_out",
+      "query": "氢燃料电池车型什么时候上市",
+      "answerability": "unanswerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "氢燃料电池车型的具体上市时间",
+        "氢燃料电池车型上市计划或时间表"
+      ],
+      "latency_ms": 469.5,
+      "top1": "doc_70faf2905e63:v1:00010"
+    },
+    {
+      "qid": "g0061",
+      "group": "holdout",
+      "query": "Even with protective coatings on the lithium anode, why do spiky growths still show up and risk short circuits?",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.8,
+      "missing": [
+        "对'为什么'在涂层存在下仍会出现尖刺状生长并导致短路风险的完整机制解释（如涂层缺陷、晶界、机械应力、过电位等如何具体导致枝晶穿透隔膜并短路）",
+        "涂层本身如何失效并允许枝晶穿透隔膜的直接证据"
+      ],
+      "latency_ms": 2116.5,
+      "top1": "doc_59f5820be04c:v1:00003"
+    },
+    {
+      "qid": "g0062",
+      "group": "holdout",
+      "query": "锂金属负极表面SEI膜中，晶界如何促进电子泄漏并引发锂金属枝晶形核？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.9,
+      "missing": [],
+      "latency_ms": 1330.8,
+      "top1": "doc_59f5820be04c:v1:00005"
+    },
+    {
+      "qid": "g0063",
+      "group": "holdout",
+      "query": "LiF Σ5 GB 的晶胞尺寸和化学计量比分别是多少？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 1.0,
+      "missing": [],
+      "latency_ms": 997.1,
+      "top1": "doc_59f5820be04c:v1:00010"
+    },
+    {
+      "qid": "g0064",
+      "group": "holdout",
+      "query": "在构建Li2O或LiF薄膜与锂金属界面的模型时，为何要对软锂金属的横向晶格常数施加应变？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 1534.4,
+      "top1": "doc_59f5820be04c:v1:00012"
+    },
+    {
+      "qid": "g0065",
+      "group": "holdout",
+      "query": "How much voltage penalty is there when plating lithium onto a Li2O surface that's been covered with a single layer of LiF?",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 1009.9,
+      "top1": "doc_59f5820be04c:v1:00021"
+    },
+    {
+      "qid": "g0066",
+      "group": "holdout",
+      "query": "在全固态电池中，施加5 MPa堆叠压力对锂金属对称电池的稳定循环性能有何影响？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 1256.8,
+      "top1": "doc_d11f06db5a23:v1:00014"
+    },
+    {
+      "qid": "g0067",
+      "group": "holdout",
+      "query": "Which methods let researchers see what dendrites look like and how they change at the interface when more pressure is applied?",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "No explicit description of what the dendrites look like morphologically (shape, size, distribution) at the interface",
+        "No explicit description of how dendrite morphology changes as stack pressure is increased",
+        "No comparison of dendrite appearance across different pressure levels"
+      ],
+      "latency_ms": 1271.3,
+      "top1": "doc_d11f06db5a23:v1:00005"
+    },
+    {
+      "qid": "g0068",
+      "group": "holdout",
+      "query": "为什么使用锂金属负极的全固态电池在首次充电时会出现电压骤降并最终无法充电？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "未明确解释为何首次充电即发生枝晶短路而非后续循环",
+        "未说明电压骤降的具体机制细节（如局部电流密度、界面接触演化）",
+        "未给出首次充电与后续循环差异的完整电化学解释"
+      ],
+      "latency_ms": 1476.6,
+      "top1": "doc_d11f06db5a23:v1:00007"
+    },
+    {
+      "qid": "g0069",
+      "group": "holdout",
+      "query": "在5 MPa堆叠压力下，Li金属|Li6PS5Cl|LNO包覆NCA全固态电池的100次循环容量保持率是多少？",
+      "answerability": "answerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "100次循环时的具体容量保持率数值",
+        "LNO包覆NCA正极在100次循环后的容量数据"
+      ],
+      "latency_ms": 971.3,
+      "top1": "doc_d11f06db5a23:v1:00009"
+    },
+    {
+      "qid": "g0070",
+      "group": "holdout",
+      "query": "X射线衍射在电解质区域检测到LiCl、Li2S和还原磷物种，这些对应什么界面产物？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 1080.2,
+      "top1": "doc_d11f06db5a23:v1:00013"
+    },
+    {
+      "qid": "g0071",
+      "group": "holdout",
+      "query": "What's making it necessary to store electricity from solar power for use when the sun isn't shining?",
+      "answerability": "answerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "太阳能发电的间歇性（太阳不照耀时无法发电）",
+        "因此需要将电能储存起来供无日照时使用"
+      ],
+      "latency_ms": 900.1,
+      "top1": "doc_f9ca78d26aaf:v1:00004"
+    },
+    {
+      "qid": "g0072",
+      "group": "holdout",
+      "query": "What different shapes or packaging types do rechargeable lithium ion batteries come in?",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 487.1,
+      "top1": "doc_f9ca78d26aaf:v1:00012"
+    },
+    {
+      "qid": "g0073",
+      "group": "holdout",
+      "query": "What energy density threshold is required for power-hungry applications like electric vehicles and planes according to the 4th generation battery materials research?",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 796.2,
+      "top1": "doc_f9ca78d26aaf:v1:00035"
+    },
+    {
+      "qid": "g0074",
+      "group": "holdout",
+      "query": "How does changing the surrounding temperature affect how much unwanted Li3V2(PO4)3/C shows up in the LiVPO4F/C battery cathode?",
+      "answerability": "answerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "任何关于改变周围温度如何影响LiVPO4F/C中杂质Li3V2(PO4)3/C含量的数据或讨论",
+        "温度与Li3V2(PO4)3/C杂质相形成/含量之间的关系",
+        "LiVPO4F/C合成或退火温度与杂质相含量的实验证据"
+      ],
+      "latency_ms": 990.1,
+      "top1": "doc_f9ca78d26aaf:v1:00046"
+    },
+    {
+      "qid": "g0075",
+      "group": "holdout",
+      "query": "哪些研究探讨了镍掺杂对Li2MnSiO4正极材料结构稳定性、微观形貌和电化学性能的影响？",
+      "answerability": "answerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "没有任何研究被明确识别为探讨镍（Ni）掺杂对Li2MnSiO4的影响",
+        "证据中未出现关于镍掺杂Li2MnSiO4的结构稳定性、微观形貌或电化学性能的具体研究结果",
+        "证据仅列出其他掺杂元素（如V、Ti、Fe、Cr、La、Mg、Cu等）或未指明掺杂剂的相关文献"
+      ],
+      "latency_ms": 1499.8,
+      "top1": "doc_f9ca78d26aaf:v1:00047"
+    },
+    {
+      "qid": "g0076",
+      "group": "holdout",
+      "query": "How fast does the coating form on lithium metal in humid air?",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 1159.6,
+      "top1": "doc_5dbcb1ad5d58:v1:00002"
+    },
+    {
+      "qid": "g0077",
+      "group": "holdout",
+      "query": "锂金属表面在严格手套箱环境下机械抛光后，是否仍存在碳酸锂层？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.98,
+      "missing": [],
+      "latency_ms": 1219.6,
+      "top1": "doc_5dbcb1ad5d58:v1:00003"
+    },
+    {
+      "qid": "g0078",
+      "group": "holdout",
+      "query": "哪些文献研究了锂金属电池界面的电化学行为？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "证据未明确说明哪些文献专门研究了锂金属电池界面的电化学行为（如电化学阻抗、循环伏安、界面反应动力学等）",
+        "证据多为文献列表，缺乏对具体电化学行为研究内容的描述，难以确认覆盖全部关键事实"
+      ],
+      "latency_ms": 1617.0,
+      "top1": "doc_59f5820be04c:v1:00034"
+    },
+    {
+      "qid": "g0079",
+      "group": "holdout",
+      "query": "到2030年新型储能装机规模和平均储能时长目标分别是多少？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 1.0,
+      "missing": [],
+      "latency_ms": 587.9,
+      "top1": "doc_b2c32ba67d72:v1:00001"
+    },
+    {
+      "qid": "g0080",
+      "group": "holdout",
+      "query": "哪些海域的海上风电基地需要配套建设新型储能？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 954.9,
+      "top1": "doc_b2c32ba67d72:v1:00007"
+    },
+    {
+      "qid": "g0081",
+      "group": "holdout",
+      "query": "哪些地区适合建设独立新型储能来缓解用电高峰时的供电紧张？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.9,
+      "missing": [],
+      "latency_ms": 1158.8,
+      "top1": "doc_b2c32ba67d72:v1:00012"
+    },
+    {
+      "qid": "g0082",
+      "group": "holdout",
+      "query": "新型储能如何参与电力市场中的电能量市场和辅助服务市场？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.9,
+      "missing": [],
+      "latency_ms": 1250.1,
+      "top1": "doc_b2c32ba67d72:v1:00037"
+    },
+    {
+      "qid": "g0083",
+      "group": "holdout",
+      "query": "上合组织的'上海精神'基本内容是什么？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.98,
+      "missing": [],
+      "latency_ms": 510.8,
+      "top1": "doc_6ac504f6235e:v1:00007"
+    },
+    {
+      "qid": "g0084",
+      "group": "holdout",
+      "query": "新时代改革最终要实现什么样的制度和治理提升？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 670.6,
+      "top1": "doc_6ac504f6235e:v1:00012"
+    },
+    {
+      "qid": "g0085",
+      "group": "holdout",
+      "query": "2023年特岗计划为中西部地区补充了多少名特岗教师？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 890.3,
+      "top1": "doc_6ac504f6235e:v1:00023"
+    },
+    {
+      "qid": "g0086",
+      "group": "holdout",
+      "query": "科创板改革八条措施中，针对新股发行高价超募问题提出了哪些具体安排？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.9,
+      "missing": [
+        "针对高价超募问题的具体量化约束或专门条款（如定价上限、超募资金用途限制等）",
+        "对超募资金监管或问责的具体安排"
+      ],
+      "latency_ms": 967.9,
+      "top1": "doc_d8f5328f9780:v1:00004"
+    },
+    {
+      "qid": "g0087",
+      "group": "holdout",
+      "query": "阳光之乡声明中提出的'21世纪20年代强化气候行动工作组'将重点推进哪8个方面的具体行动？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.9,
+      "missing": [
+        "8个方面的完整具体清单（仅提及能源转型、甲烷、循环经济和资源利用效率、地方合作等部分内容，未列出全部8项）"
+      ],
+      "latency_ms": 966.5,
+      "top1": "doc_210664b88b93:v1:00004"
+    },
+    {
+      "qid": "g0088",
+      "group": "holdout",
+      "query": "阳光之乡声明中提出的2030年CCUS合作项目目标具体是什么？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 725.3,
+      "top1": "doc_210664b88b93:v1:00014"
+    },
+    {
+      "qid": "g0089",
+      "group": "holdout",
+      "query": "绿证的环境权益属性能否直接参与碳市场交易？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.85,
+      "missing": [
+        "绿证环境权益属性直接参与碳市场交易的明确政策规定或官方结论",
+        "绿证与碳市场交易规则衔接的具体实施细则"
+      ],
+      "latency_ms": 1370.1,
+      "top1": "doc_14bd355f7daf:v1:00008"
+    },
+    {
+      "qid": "g0090",
+      "group": "holdout",
+      "query": "绿证的环境属性如何与碳市场衔接以实现环境价值变现？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.8,
+      "missing": [
+        "绿证环境属性与碳市场衔接的具体机制设计或操作路径",
+        "实现环境价值变现的具体规则或实施细则",
+        "如何避免双重计算和漂绿风险的具体方案"
+      ],
+      "latency_ms": 1531.7,
+      "top1": "doc_14bd355f7daf:v1:00011"
+    },
+    {
+      "qid": "g0091",
+      "group": "holdout",
+      "query": "极目系列传感器突破了哪些共性核心技术？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 946.0,
+      "top1": "doc_14bd355f7daf:v1:00012"
+    },
+    {
+      "qid": "g0092",
+      "group": "holdout",
+      "query": "碱性水电解槽还有多少降本空间？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.9,
+      "missing": [
+        "具体的降本空间量化数值或百分比",
+        "未来价格下降幅度的预测数据"
+      ],
+      "latency_ms": 1245.6,
+      "top1": "doc_14bd355f7daf:v1:00017"
+    },
+    {
+      "qid": "g0093",
+      "group": "holdout",
+      "query": "三峡水库在2023年汛期将运行水位从145米抬升至150米，对顶峰运行能力有何影响？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 1009.2,
+      "top1": "doc_c66f863d026f:v1:00002"
+    },
+    {
+      "qid": "g0094",
+      "group": "holdout",
+      "query": "我国核电‘三步走’发展战略具体指哪三个阶段？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.98,
+      "missing": [],
+      "latency_ms": 988.9,
+      "top1": "doc_c66f863d026f:v1:00008"
+    },
+    {
+      "qid": "g0095",
+      "group": "holdout",
+      "query": "核聚变为什么被视为大国未来能源主动权的必争之地？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "核聚变被视为必争之地的具体原因（如技术颠覆性、能源安全战略价值、产业主导权等）"
+      ],
+      "latency_ms": 944.0,
+      "top1": "doc_c66f863d026f:v1:00014"
+    },
+    {
+      "qid": "g0096",
+      "group": "holdout",
+      "query": "在Li2O晶界中，什么条件下会形成金属锂零价物种并导致电子穿过SEI传输？",
+      "answerability": "answerable",
+      "decision": "full",
+      "confidence": 0.95,
+      "missing": [],
+      "latency_ms": 885.2,
+      "top1": "doc_59f5820be04c:v1:00030"
+    },
+    {
+      "qid": "g0097",
+      "group": "holdout",
+      "query": "哪些文献研究了锂金属负极与固态电解质界面的稳定性？",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.8,
+      "missing": [
+        "证据仅以参考文献列表形式给出，未提供各文献的具体研究结论或稳定性数据",
+        "无法确认所列文献是否全部直接研究锂金属负极与固态电解质（而非液态电解质/SEI）界面的稳定性",
+        "未覆盖问题可能期望的系统性综述或完整文献清单"
+      ],
+      "latency_ms": 2395.9,
+      "top1": "doc_59f5820be04c:v1:00034"
+    },
+    {
+      "qid": "g0098",
+      "group": "holdout",
+      "query": "How well does the solid electrolyte conduct ions, based on the impedance test results?",
+      "answerability": "answerable",
+      "decision": "partial",
+      "confidence": 0.7,
+      "missing": [
+        "No explicit impedance test results (e.g., Nyquist plot, impedance-derived conductivity values) are provided for the specific solid electrolyte in question",
+        "The question asks about conductivity 'based on the impedance test results,' but the evidence does not identify which solid electrolyte or impedance measurement is being referenced"
+      ],
+      "latency_ms": 1616.1,
+      "top1": "doc_30459a2537dd:v1:00044"
+    },
+    {
+      "qid": "g0099",
+      "group": "holdout",
+      "query": "Li2MnSiO4作为锂离子电池正极材料的电化学性能如何？",
+      "answerability": "answerable",
+      "decision": "none",
+      "confidence": 0.95,
+      "missing": [
+        "Li2MnSiO4正极材料的具体电化学性能数据（如放电容量、循环稳定性、倍率性能等）",
+        "对Li2MnSiO4电化学性能的总结性评价",
+        "不同改性策略（掺杂、碳包覆等）对电化学性能影响的具体结论"
+      ],
+      "latency_ms": 1085.9,
+      "top1": "doc_f9ca78d26aaf:v1:00049"
+    },
+    {
+      "qid": "g0100",
+      "group": "holdout",
+      "query": "How well do carbon-coated lithium manganese silicate cathodes work in lithium batteries?",
+      "answerability": "answerable",
+      "decision": "none",
+      "confidence": 0.9,
+      "missing": [
+        "quantitative electrochemical performance metrics (capacity, rate capability, cycling stability) of carbon-coated Li2MnSiO4 cathodes",
+        "comparison of carbon-coated vs uncoated Li2MnSiO4 performance",
+        "specific findings or conclusions about how well carbon-coated lithium manganese silicate cathodes work"
+      ],
+      "latency_ms": 786.9,
+      "top1": "doc_f9ca78d26aaf:v1:00050"
+    }
+  ]
+}

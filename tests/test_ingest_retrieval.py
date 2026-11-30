@@ -66,7 +66,7 @@ def test_ingest_and_retrieve() -> None:
         assert result.doc_id == "doc_testm1"
         assert result.child_count >= 1
 
-        evidence, latency = retrieve(
+        result = retrieve(
             conn,
             query="新型储能的规模是多少？",
             embedder=embedder,
@@ -74,9 +74,10 @@ def test_ingest_and_retrieve() -> None:
             settings=settings,
             top_k=3,
         )
-        assert evidence
-        assert evidence[0].doc_id == "doc_testm1"
-        assert "total_ms" in latency
+        assert result.evidence
+        assert result.evidence[0].doc_id == "doc_testm1"
+        assert result.candidates
+        assert "total_ms" in result.latency_ms
     finally:
         conn.execute("DELETE FROM rag.documents WHERE doc_id = %s", ("doc_testm1",))
         conn.execute("DELETE FROM rag.active_spec")

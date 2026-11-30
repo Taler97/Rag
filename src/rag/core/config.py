@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -40,6 +42,8 @@ class EmbeddingConfig(BaseModel):
 class RerankConfig(BaseModel):
     provider: str = "local"
     base_url: str = "http://127.0.0.1:8770"
+    # 云端只用于基线校准；默认不参与本地部署。
+    api_base_url: str = "https://dashscope.aliyuncs.com"
     model: str = "bge-reranker-v2-m3"
     top_n: int = 30
 
@@ -50,6 +54,9 @@ class LLMConfig(BaseModel):
     base_url: str = "https://api.deepseek.com/v1"
     temperature: float = 0.1
     max_tokens: int = 1200
+    # 仅用于 trace 成本估算；不同供应商/时期价格不同，默认 0 表示“未配置”。
+    input_price_per_1k: float = Field(default=0.0, ge=0.0)
+    output_price_per_1k: float = Field(default=0.0, ge=0.0)
 
 
 class ModelsConfig(BaseModel):
@@ -79,6 +86,10 @@ class NliConfig(BaseModel):
     base_url: str = "http://127.0.0.1:8773"
     model: str = "Erlangshen-Roberta-330M-NLI"
     contradiction_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    # 在线 claim 支持默认关闭：NLI 是可选本地服务，缺失时不能拖慢主链路。
+    online: bool = False
+    timeout_s: float = Field(default=10.0, gt=0.0)
+    support_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
 
 
 class GuardrailConfig(BaseModel):
@@ -131,12 +142,27 @@ class Settings(BaseSettings):
         sources.append(file_secret_settings)
         return tuple(sources)
 
+    @property
+    def config_version(self) -> str:
+        """由当前生效配置派生的稳定版本号，用作 trace 的可回放锚点。"""
+        payload = json.dumps(self.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
+        return "c-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:10]
+
 
 def load_settings(path: str | Path | None = None) -> Settings:
     """读取配置；path 为空时依次看 RAG_CONFIG / config.yaml / 默认值。"""
-    if path is not None:
-        os.environ["RAG_CONFIG"] = str(path)
-    return Settings()
+    if path is None:
+        return Settings()
+    previous = os.environ.get("RAG_CONFIG")
+    os.environ["RAG_CONFIG"] = str(path)
+    try:
+        return Settings()
+    finally:
+        # 不把一次显式加载永久写进进程环境，否则后续 Settings() 会被污染。
+        if previous is None:
+            os.environ.pop("RAG_CONFIG", None)
+        else:
+            os.environ["RAG_CONFIG"] = previous
 
 
 @lru_cache(maxsize=1)

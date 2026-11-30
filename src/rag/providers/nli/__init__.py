@@ -12,7 +12,7 @@ def build_nli(settings: Settings) -> NliClient | None:
     if cfg.provider in {"none", "off"}:
         return None
     if cfg.provider == "local":
-        return LocalHttpNli(cfg.base_url)
+        return LocalHttpNli(cfg.base_url, timeout=cfg.timeout_s)
     raise ValueError(f"暂不支持的 NLI provider: {cfg.provider}")
 
 

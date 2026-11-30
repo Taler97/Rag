@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag.core.config import load_settings
+from rag.core.config import Settings, load_settings
 
 
 def test_defaults_when_yaml_missing(monkeypatch, tmp_path: Path) -> None:
@@ -26,3 +26,11 @@ def test_env_overrides_yaml(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("RAG_RETRIEVAL__RECALL_K", "88")
     settings = load_settings(config)
     assert settings.retrieval.recall_k == 88
+
+
+def test_config_version_changes_with_effective_config() -> None:
+    first = Settings()
+    second = Settings(retrieval={"recall_k": 77})
+    assert first.config_version.startswith("c-")
+    assert first.config_version == Settings().config_version
+    assert first.config_version != second.config_version

@@ -61,6 +61,22 @@ def fetch_parents(conn: Connection[dict], parent_ids: list[str]) -> dict[str, st
     return {str(row["chunk_id"]): str(row["text"]) for row in rows}
 
 
+def fetch_chunks(conn: Connection[dict], chunk_ids: list[str]) -> dict[str, Evidence]:
+    """按 id 取证据正文；用于归因反事实重放，不改写检索层契约。"""
+    ids = [chunk_id for chunk_id in chunk_ids if chunk_id]
+    if not ids:
+        return {}
+    rows = conn.execute(
+        """
+        SELECT chunk_id, doc_id, idx, text, section_path, page_from, page_to, parent_id
+        FROM rag.chunks
+        WHERE chunk_id = ANY(%s)
+        """,
+        (ids,),
+    ).fetchall()
+    return {str(row["chunk_id"]): row_to_evidence(dict(row)) for row in rows}
+
+
 def row_to_evidence(row: dict[str, Any]) -> Evidence:
     return Evidence(
         chunk_id=str(row["chunk_id"]),
@@ -75,4 +91,4 @@ def row_to_evidence(row: dict[str, Any]) -> Evidence:
     )
 
 
-__all__ = ["fetch_parents", "row_to_evidence", "search_dense"]
+__all__ = ["fetch_chunks", "fetch_parents", "row_to_evidence", "search_dense"]
