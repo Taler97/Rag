@@ -1,0 +1,1382 @@
+{
+  "config": {
+    "n": 100,
+    "top_k": 8,
+    "retrieval": "local embed + local bge-reranker",
+    "fusion": "rrf wd=1 wr=2"
+  },
+  "all": {
+    "rerank": {
+      "n": 100,
+      "positives": 50,
+      "negatives": 50,
+      "auc": 0.8468,
+      "accept_rate": 0.78,
+      "leak_rate": 0.16
+    },
+    "rrf": {
+      "n": 100,
+      "positives": 50,
+      "negatives": 50,
+      "auc": 0.856,
+      "accept_rate": 0.82,
+      "leak_rate": 0.18
+    }
+  },
+  "formal": {
+    "rerank": {
+      "n": 30,
+      "positives": 9,
+      "negatives": 21,
+      "auc": 0.6905,
+      "accept_rate": 0.6667,
+      "leak_rate": 0.2857
+    },
+    "rrf": {
+      "n": 30,
+      "positives": 9,
+      "negatives": 21,
+      "auc": 0.6905,
+      "accept_rate": 0.6667,
+      "leak_rate": 0.2857
+    }
+  },
+  "holdout": {
+    "rerank": {
+      "n": 40,
+      "positives": 40,
+      "negatives": 0,
+      "auc": null,
+      "accept_rate": 0.825,
+      "leak_rate": 0
+    },
+    "rrf": {
+      "n": 40,
+      "positives": 40,
+      "negatives": 0,
+      "auc": null,
+      "accept_rate": 0.85,
+      "leak_rate": 0
+    }
+  },
+  "domain_out": {
+    "rerank": {
+      "n": 30,
+      "positives": 1,
+      "negatives": 29,
+      "auc": 0.4655,
+      "accept_rate": 0.0,
+      "leak_rate": 0.069
+    },
+    "rrf": {
+      "n": 30,
+      "positives": 1,
+      "negatives": 29,
+      "auc": 0.9483,
+      "accept_rate": 1.0,
+      "leak_rate": 0.1034
+    }
+  },
+  "rows": [
+    {
+      "qid": "g0001",
+      "group": "formal",
+      "answerability": "partial",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0002",
+      "group": "formal",
+      "answerability": "partial",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0003",
+      "group": "formal",
+      "answerability": "partial",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0004",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0005",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0006",
+      "group": "formal",
+      "answerability": "partial",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0007",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.97
+      }
+    },
+    {
+      "qid": "g0008",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0009",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0010",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0011",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0012",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0013",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0014",
+      "group": "formal",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0015",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0016",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0017",
+      "group": "formal",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0018",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.97
+      }
+    },
+    {
+      "qid": "g0019",
+      "group": "formal",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0020",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0021",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0022",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0023",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0024",
+      "group": "formal",
+      "answerability": "partial",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0025",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0026",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0027",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0028",
+      "group": "formal",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0029",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0030",
+      "group": "formal",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0031",
+      "group": "domain_out",
+      "answerability": "partial",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0032",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0033",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.6
+      }
+    },
+    {
+      "qid": "g0034",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0035",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0036",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0037",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0038",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0039",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0040",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.8
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0041",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.9
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0042",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0043",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0044",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0045",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0046",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0047",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0048",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0049",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0050",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0051",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0052",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0053",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0054",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0055",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0056",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0057",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0058",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0059",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0060",
+      "group": "domain_out",
+      "answerability": "unanswerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0061",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.8
+      }
+    },
+    {
+      "qid": "g0062",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.9
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0063",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 1.0
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 1.0
+      }
+    },
+    {
+      "qid": "g0064",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0065",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0066",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0067",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0068",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0069",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0070",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0071",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0072",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0073",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0074",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0075",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0076",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0077",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0078",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0079",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0080",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0081",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.9
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0082",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0083",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.98
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 1.0
+      }
+    },
+    {
+      "qid": "g0084",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.9
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0085",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0086",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0087",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0088",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0089",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0090",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.85
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.8
+      }
+    },
+    {
+      "qid": "g0091",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0092",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.9
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.9
+      }
+    },
+    {
+      "qid": "g0093",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0094",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.98
+      }
+    },
+    {
+      "qid": "g0095",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.8
+      }
+    },
+    {
+      "qid": "g0096",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "full",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "full",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0097",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.8
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.85
+      }
+    },
+    {
+      "qid": "g0098",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "partial",
+        "confidence": 0.7
+      },
+      "rrf": {
+        "verdict": "partial",
+        "confidence": 0.7
+      }
+    },
+    {
+      "qid": "g0099",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    },
+    {
+      "qid": "g0100",
+      "group": "holdout",
+      "answerability": "answerable",
+      "rerank": {
+        "verdict": "none",
+        "confidence": 0.95
+      },
+      "rrf": {
+        "verdict": "none",
+        "confidence": 0.95
+      }
+    }
+  ]
+}

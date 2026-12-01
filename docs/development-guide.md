@@ -1638,7 +1638,21 @@ services:
 | dense+rerank RRF | **0.6867** | **0.9167** | **0.9533** | **0.7865** |
 | score blend 0.05 | 0.6767 | 0.9100 | 0.9533 | 0.7821 |
 
-RRF 把 hit@1 提高 2.0pp、hit@5 提高 1.0pp、hit@10 提高 1.7pp；仍未达到云端 qwen3-rerank 的 0.763，但方向是正的。配置新增 `retrieval.rerank_fusion: rerank|rrf`，默认仍是 `rerank`；要切默认值前先在 L2 gate 上验证，避免只改排序却让 gate 接受率/漏过率变差。报告：[rerank_hybrid_300.json](../bench/reports/rerank_hybrid_300.json)。
+RRF 把 hit@1 提高 2.0pp、hit@5 提高 1.0pp、hit@10 提高 1.7pp；仍未达到云端 qwen3-rerank 的 0.763，但方向是正的。配置新增 `retrieval.rerank_fusion: rerank|rrf`，默认仍是 `rerank`。
+
+同一批 L2 100 条上继续验证 gate（本地 reranker，top8 进入 gate）：
+
+| 子集 | 指标 | 纯 rerank | RRF |
+|---|---|---:|---:|
+| all | AUC | 0.847 | **0.856** |
+| all | 正例接受率 | 0.780 | **0.820** |
+| all | 负例漏过率 | **0.160** | 0.180 |
+| formal | AUC | 0.6905 | 0.6905 |
+| formal | 正例接受率 | 0.667 | 0.667 |
+| formal | 负例漏过率 | 0.286 | 0.286 |
+| domain_out | AUC | 0.466 | **0.948** |
+
+formal 没变差，all 略升，domain_out 明显修复；但 all 的负例漏过率 +2pp，样本只有 100，先保持默认 `rerank`，等更大样本或开启 shadow 再决定。报告：[l2_rrf_gate_ab_100.json](../bench/reports/l2_rrf_gate_ab_100.json)。
 
 #### 上下文冲突过滤实验（2026-11-30，结论：不可行）
 
