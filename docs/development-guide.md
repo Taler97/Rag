@@ -1617,26 +1617,16 @@ services:
 2. **真正强的是引用覆盖率（AUC 0.947）**：错误答案有大量无引用 claim，正确率与“是否逐句给引用”高度相关。这是 citation discipline 信号，不是 NLI 的功劳。
 3. 因此 NLI **不能作为 gate / 判分器 / 自动拒答信号**；只能作为可选的逐 claim 解释和人工复核辅助。在线配置默认 `nli.online: false`，要用需显式开启；离线 `eval-rgb --nli-support` 会记录逐句 support。报告：[rgb_nli_support_100.json](../bench/reports/rgb_nli_support_100.json)。
 
-#### 语法 scope + NLI 原型（2026-11-30）
+#### scope 方案验证（2026-12-01，结论：不采用）
 
-针对“正极材料能量密度 vs 电池能量密度”这类**范围/粒度不匹配**，新增 [analysis/scope.py](../src/rag/analysis/scope.py)：
+曾尝试用“句法 frame + 领域 part-of 本体 + NLI”解决“正极材料能量密度 vs 电池能量密度”这类范围/粒度不匹配：
 
-- 规则版 frame：抽限定语 / 中心语 / 谓语 / 否定 / 数字；
-- 小领域本体：正极材料 → 电芯 → 电池 → 电池包，三元/铁锂 → 正极材料；
-- 关系：exact / query_narrower / query_broader / sibling / contradiction / unrelated / unknown；
-- **只有 same-scope 且 query 是陈述句时才让 NLI 复核**；不同 scope 直接由语法/本体判，避免 NLI 把粒度差异误判成矛盾。
+- 规则版 frame 在 30 条手工句式上 30/30；
+- 但旧项目 300 条真实 query 上 query frame 覆盖率为 **0%**；
+- spaCy `zh_core_web_sm` 也只到 **9.3%**，query/evidence 两边可解析 **0/300**；
+- NLI-only 在手工集上大量误报 contradiction。
 
-30 条手工新能源 query/evidence 的初步结果（[scope_pairs.jsonl](../bench/datasets/scope_pairs.jsonl)）：
-
-| 方案 | Accuracy |
-|---|---:|
-| 规则 scope | 30/30 |
-| 规则 scope + NLI | 30/30 |
-| NLI-only（原句对） | 5/30（0.167） |
-
-NLI-only 在 exact、narrower、sibling、unrelated 上大量误报 contradiction（30 条里 15 条非矛盾被判矛盾），这正是“先句法后 NLI”的理由。报告：[scope_syntax_nli_30.json](../bench/reports/scope_syntax_nli_30.json)。
-
-注意：这 30 条是按规则手工构造的，30/30 不代表泛化；下一步应换 HanLP/LTP 正式句法，并扩到 100+ 条真实 query/evidence。`answer/support.py` 已接入 scope 前置检查：claim 与证据 scope 明确不匹配时标 `scope_mismatch` 并跳过 NLI；RGB 回放中触发 0 次，因为答案句缺少“由…决定”这类显式 frame，说明还需要更通用的句法抽取。
+结论：**当前 frame 抽取方案无法覆盖真实 query，不能接可答性闸门**。代码、数据集与 scope 相关报告已回退；此记录保留为负结果。若继续，需要先解决 LTP/HanLP 或 LLM 结构化抽取，再重做数据与评测。
 
 #### 上下文冲突过滤实验（2026-11-30，结论：不可行）
 
@@ -1672,7 +1662,7 @@ NLI-only 在 exact、narrower、sibling、unrelated 上大量误报 contradictio
 1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
 2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
 3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
-4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `71 passed / 4 skipped`。
+4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `64 passed / 4 skipped`。
 
 #### 云端/本地 rerank A/B（2026-11-30）
 
