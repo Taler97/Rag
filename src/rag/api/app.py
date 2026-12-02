@@ -19,6 +19,8 @@ from rag.answer import (
 )
 from rag.core.config import Settings, get_settings
 from rag.core.contracts import AnswerSupport, Citation, Evidence, GateDecision, TraceRecord
+from rag.core.control import assign_arm
+from rag.eval.experiments import get_experiment
 from rag.providers.embedding import build_embedder
 from rag.providers.llm import build_generator
 from rag.providers.nli import build_nli
@@ -56,6 +58,8 @@ class CitationCheckOut(BaseModel):
 
 class QueryResponse(BaseModel):
     request_id: UUID
+    arm: str = "control"
+    experiment_id: str | None = None
     config_version: str
     answer: str
     gate: GateDecision
@@ -122,6 +126,18 @@ def query(
         raise HTTPException(status_code=503, detail=f"database unavailable: {exc}") from exc
 
     try:
+        arm = "control"
+        experiment_id = None
+        if settings.canary.enabled and settings.canary.experiment_id:
+            experiment = get_experiment(conn, settings.canary.experiment_id)
+            if experiment is not None and experiment.get("decision") == "running":
+                experiment_id = settings.canary.experiment_id
+                arm = assign_arm(str(request_id), experiment_id, settings.canary.ratio)
+                if arm == "treatment":
+                    settings = settings.model_copy(deep=True)
+                    settings.retrieval.rerank_fusion = (
+                        settings.canary.treatment_rerank_fusion
+                    )
         started = perf_counter()
         retrieval = retrieve(
             conn,
@@ -191,6 +207,8 @@ def query(
         trace = TraceRecord(
             request_id=request_id,
             session_id=body.session_id,
+            arm=arm,
+            experiment_id=experiment_id,
             query=body.query,
             config_version=settings.config_version,
             index_version=index_version,
@@ -242,6 +260,8 @@ def query(
 
     return QueryResponse(
         request_id=request_id,
+        arm=arm,
+        experiment_id=experiment_id,
         config_version=settings.config_version,
         answer=answer,
         gate=gate,

@@ -114,6 +114,13 @@ class AutopilotConfig(BaseModel):
     guardrails: GuardrailConfig = Field(default_factory=GuardrailConfig)
 
 
+class CanaryConfig(BaseModel):
+    enabled: bool = False
+    experiment_id: str = ""
+    ratio: float = Field(default=0.05, ge=0.0, le=1.0)
+    treatment_rerank_fusion: str = "rrf"
+
+
 class Settings(BaseSettings):
     app: AppConfig = Field(default_factory=AppConfig)
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
@@ -122,6 +129,7 @@ class Settings(BaseSettings):
     gate: GateConfig = Field(default_factory=GateConfig)
     nli: NliConfig = Field(default_factory=NliConfig)
     autopilot: AutopilotConfig = Field(default_factory=AutopilotConfig)
+    canary: CanaryConfig = Field(default_factory=CanaryConfig)
 
     model_config = SettingsConfigDict(
         env_prefix="RAG_",
@@ -142,7 +150,11 @@ class Settings(BaseSettings):
         sources = [init_settings, env_settings]
         yaml_file = Path(os.environ.get("RAG_CONFIG", "config.yaml"))
         if yaml_file.is_file():
-            sources.append(YamlConfigSettingsSource(settings_cls, yaml_file=yaml_file))
+            sources.append(
+                YamlConfigSettingsSource(
+                    settings_cls, yaml_file=yaml_file, yaml_file_encoding="utf-8"
+                )
+            )
         sources.append(file_secret_settings)
         return tuple(sources)
 
@@ -178,6 +190,7 @@ def get_settings() -> Settings:
 __all__ = [
     "AppConfig",
     "AutopilotConfig",
+    "CanaryConfig",
     "DatabaseConfig",
     "EmbeddingConfig",
     "GateConfig",

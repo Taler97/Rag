@@ -77,3 +77,9 @@ autopilot:
     cost_per_query_max_cny: 0.03
     answer_rate_min: 0.60
     error_rate_max: 0.02
+
+canary:
+  enabled: false
+  experiment_id: ""
+  ratio: 0.05
+  treatment_rerank_fusion: rrf

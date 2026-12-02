@@ -30,12 +30,14 @@ from rag.eval.attribution import attribute_trace
 from rag.eval.attribution_deep import attribute_trace_deep
 from rag.eval.counterfactual import evaluate_counterfactual
 from rag.eval.datasets import load_qrels, load_queries
+from rag.eval.experiments import create_experiment
 from rag.eval.judge import judge_answer_correct
 from rag.eval.locator import resolve_qrels
 from rag.eval.metrics import hit_at_k, mean, reciprocal_rank
 from rag.eval.rgb import answer_matches
 from rag.eval.sampler import daily_summary, sample_traces
 from rag.eval.shadow import compare_trace, summarize
+from rag.eval.worker import tick as run_canary_tick
 from rag.ingestion.batch import ingest_legacy
 from rag.ingestion.pipeline import ingest_ir
 from rag.ingestion.rgb import ingest_rgb, load_rgb, record_chunks
@@ -1210,6 +1212,28 @@ def _cmd_shadow(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_canary(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    if args.action == "start":
+        conn = connect(args.dsn or settings.database.dsn)
+        try:
+            experiment_id = create_experiment(
+                conn,
+                param=args.param,
+                from_value=args.from_value,
+                to_value=args.to_value,
+                config_version=settings.config_version,
+                hypothesis=args.hypothesis,
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        print(_dump({"experiment_id": experiment_id, "decision": "running"}))
+        return 0
+    print(_dump(run_canary_tick(settings)))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
@@ -1359,6 +1383,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_shadow.add_argument("--top-k", type=int, default=8)
     p_shadow.add_argument("--out", default="bench/reports/shadow.json")
     p_shadow.set_defaults(func=_cmd_shadow)
+
+    p_canary = sub.add_parser("canary", help="创建实验或手动跑一次 canary 护栏 tick")
+    p_canary.add_argument("action", choices=("start", "tick"))
+    p_canary.add_argument("--dsn", default=None)
+    p_canary.add_argument("--param", default="retrieval.rerank_fusion")
+    p_canary.add_argument("--from-value", type=float, default=0.0)
+    p_canary.add_argument("--to-value", type=float, default=1.0)
+    p_canary.add_argument("--hypothesis", default="")
+    p_canary.set_defaults(func=_cmd_canary)
 
     p_filter = sub.add_parser("filter-rgb", help="离线对比：冲突证据过滤前后的端到端准确率")
     p_filter.add_argument("--rgb", required=True)

@@ -19,14 +19,16 @@ def write_trace(conn: Connection[dict], trace: TraceRecord) -> None:
     conn.execute(
         """
         INSERT INTO rag.request_traces (
-            request_id, session_id, query, config_version, index_version,
+            request_id, session_id, arm, experiment_id, query, config_version, index_version,
             candidates, gate, context, answer, citations, support, latency_ms, cost_cny
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             trace.request_id,
             trace.session_id,
+            trace.arm,
+            trace.experiment_id,
             trace.query,
             trace.config_version,
             trace.index_version,
@@ -48,6 +50,8 @@ def _trace_from_row(row: dict[str, Any]) -> TraceRecord:
     return TraceRecord(
         request_id=row["request_id"],
         session_id=row["session_id"],
+        arm=row.get("arm") or "control",
+        experiment_id=row.get("experiment_id"),
         query=row["query"],
         config_version=row["config_version"],
         index_version=row["index_version"],
@@ -78,6 +82,21 @@ def list_traces(conn: Connection[dict], *, limit: int = 100) -> list[TraceRecord
     return [_trace_from_row(row) for row in rows]
 
 
+def list_traces_by_experiment(
+    conn: Connection[dict], experiment_id: str, *, limit: int = 1000
+) -> list[TraceRecord]:
+    rows = conn.execute(
+        """
+        SELECT * FROM rag.request_traces
+        WHERE experiment_id = %s
+        ORDER BY created_at DESC
+        LIMIT %s
+        """,
+        (experiment_id, limit),
+    ).fetchall()
+    return [_trace_from_row(row) for row in rows]
+
+
 def write_feedback(
     conn: Connection[dict],
     request_id: str | UUID,
@@ -101,4 +120,10 @@ def write_feedback(
     return int(row["id"])
 
 
-__all__ = ["get_trace", "list_traces", "write_feedback", "write_trace"]
+__all__ = [
+    "get_trace",
+    "list_traces",
+    "list_traces_by_experiment",
+    "write_feedback",
+    "write_trace",
+]

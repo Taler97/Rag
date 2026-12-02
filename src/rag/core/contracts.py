@@ -115,6 +115,8 @@ class TraceRecord(BaseModel):
 
     request_id: UUID
     session_id: str | None = None
+    arm: str = "control"
+    experiment_id: str | None = None
     query: str
     config_version: str
     index_version: str
