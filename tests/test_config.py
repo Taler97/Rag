@@ -20,6 +20,14 @@ def test_yaml_override(monkeypatch, tmp_path: Path) -> None:
     assert settings.retrieval.recall_k == 77
 
 
+def test_yaml_with_chinese_comment_uses_utf8(monkeypatch, tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text("# 中文注释\nretrieval:\n  recall_k: 66\n", encoding="utf-8")
+    monkeypatch.delenv("RAG_RETRIEVAL__RECALL_K", raising=False)
+    settings = load_settings(config)
+    assert settings.retrieval.recall_k == 66
+
+
 def test_env_overrides_yaml(monkeypatch, tmp_path: Path) -> None:
     config = tmp_path / "config.yaml"
     config.write_text("retrieval:\n  recall_k: 77\n", encoding="utf-8")
