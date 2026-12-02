@@ -45,6 +45,7 @@ from rag.eval.registry import (
 from rag.eval.rgb import answer_matches
 from rag.eval.sampler import daily_summary, sample_traces
 from rag.eval.shadow import compare_trace, summarize
+from rag.eval.worker import controller_tick
 from rag.eval.worker import tick as run_canary_tick
 from rag.ingestion.batch import ingest_legacy
 from rag.ingestion.pipeline import ingest_ir
@@ -1305,6 +1306,15 @@ def _cmd_config_dispatch(args: argparse.Namespace) -> int:
     return _cmd_config_version(args)
 
 
+def _cmd_autopilot(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    if args.autopilot_command == "propose":
+        print(_dump(controller_tick(settings)))
+    else:
+        print(_dump(run_canary_tick(settings)))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
@@ -1470,6 +1480,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_params.add_argument("action", choices=("seed", "list"))
     p_params.add_argument("--dsn", default=None)
     p_params.set_defaults(func=_cmd_params)
+
+    p_autopilot = sub.add_parser("autopilot", help="控制器建议 / canary 手动 tick")
+    p_autopilot.add_argument("autopilot_command", choices=("propose", "tick"))
+    p_autopilot.set_defaults(func=_cmd_autopilot)
 
     p_filter = sub.add_parser("filter-rgb", help="离线对比：冲突证据过滤前后的端到端准确率")
     p_filter.add_argument("--rgb", required=True)

@@ -70,6 +70,37 @@ def propose_controllers(
                     "ANN 召回失败，提高 ef_search",
                 )
             )
+    gate_none = sum(
+        1
+        for trace in traces
+        if trace.gate is not None and trace.gate.verdict.value == "none"
+    )
+    false_rejects = sum(
+        1
+        for item in failures
+        if item.get("stage") == "gate" and item.get("subtype") == "false_reject"
+    )
+    gate_none_rate = gate_none / n
+    if (false_rejects / n >= 0.02 or gate_none_rate >= 0.20) and settings.gate.threshold > 0.45:
+        proposals.append(
+            Proposal(
+                "gate.threshold",
+                float(settings.gate.threshold),
+                float(max(0.45, round(settings.gate.threshold - 0.02, 2))),
+                f"gate none={gate_none_rate:.3f} false_reject={false_rejects / n:.3f}，降闸门阈值",
+            )
+        )
+    avg_cost = sum(trace.cost_cny for trace in traces) / n
+    cost_max = settings.autopilot.guardrails.cost_per_query_max_cny
+    if avg_cost > cost_max and settings.retrieval.context_budget > 4000:
+        proposals.append(
+            Proposal(
+                "retrieval.context_budget",
+                float(settings.retrieval.context_budget),
+                float(max(4000, settings.retrieval.context_budget - 500)),
+                f"平均成本 {avg_cost:.4f} 超过 {cost_max}，降上下文预算",
+            )
+        )
     return proposals
 
 
