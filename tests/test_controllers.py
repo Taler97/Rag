@@ -3,7 +3,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from rag.core.config import Settings
-from rag.core.contracts import TraceRecord
+from rag.core.contracts import GateDecision, GateVerdict, TraceRecord
 from rag.eval.controllers import propose_controllers
 
 
@@ -31,3 +31,17 @@ def test_retrieval_failures_propose_recall_and_ef() -> None:
         "retrieval.recall_k",
         "retrieval.ef_search",
     }
+
+
+def test_gate_none_proposes_threshold() -> None:
+    trace = _trace(100.0).model_copy(
+        update={"gate": GateDecision(verdict=GateVerdict.NONE)}
+    )
+    proposals = propose_controllers([trace], [], Settings())
+    assert any(proposal.param == "gate.threshold" for proposal in proposals)
+
+
+def test_high_cost_proposes_context_budget() -> None:
+    trace = _trace(100.0).model_copy(update={"cost_cny": 0.1})
+    proposals = propose_controllers([trace], [], Settings())
+    assert any(proposal.param == "retrieval.context_budget" for proposal in proposals)
