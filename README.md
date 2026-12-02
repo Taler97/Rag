@@ -10,7 +10,7 @@
 
 | 里程碑 | 状态 | 证据 |
 |---|---|---|
-| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 77 passed / 4 skipped |
+| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 79 passed / 4 skipped |
 | M1 检索与反馈 | 功能完成，质量门槛未达 | 33 文档 / 1001 chunk；hit@1 0.670、hit@5 0.900；验收线 hit@1 ≥ 0.75 |
 | M2 闸门、生成、归因、日报告 | 部分完成 | 答案链路已通；shadow / canary / 控制器未做 |
 | M3 控制器与语料增长 | 未开始 | — |
@@ -58,7 +58,7 @@ docker compose up -d rag-postgres
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-没有数据库和模型服务时，`pytest` 仍应 **77 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
+没有数据库和模型服务时，`pytest` 仍应 **79 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
 
 也可以直接用统一入口：
 
@@ -86,6 +86,8 @@ docker compose up -d rag-postgres
 | `rag eval-nli --rgb <rgb.jsonl>` | NLI / 规则 + NLI 冲突验证 |
 | `rag shadow --limit 300` | 用 trace 候选集回放 RRF，不服务真实流量 |
 | `rag canary start` / `rag canary tick` | 创建 canary 实验 / 手动跑一次护栏检查 |
+| `rag params seed` / `rag params list` | 参数注册表初始化 / 查看 |
+| `rag config show` / `create` / `activate` / `list` | 配置版本查看与激活 |
 | `rag trace get <request_id>` | 查看单次请求链路 |
 | `rag report daily` | 日报告与抽样 |
 | `rag attribute --request-id <id> --gold <ids> --deep` | 单条 trace 失败归因（含反事实） |
