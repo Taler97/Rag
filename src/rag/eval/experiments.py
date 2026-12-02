@@ -7,6 +7,8 @@ from typing import Any
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 
+from rag.eval.cooldown import StartDecision, evaluate_start
+
 
 def create_experiment(
     conn: Connection[dict],
@@ -60,4 +62,36 @@ def update_decision(
     )
 
 
-__all__ = ["create_experiment", "get_experiment", "update_decision"]
+def canary_start_decision(
+    conn: Connection[dict],
+    param: str,
+    *,
+    cooldown_days: int = 7,
+    max_changes_per_week: int = 5,
+) -> StartDecision:
+    rollback_rows = conn.execute(
+        """
+        SELECT COALESCE(ended_at, started_at) AS at
+        FROM rag.experiments
+        WHERE param = %s AND decision = 'rolled_back'
+        """,
+        (param,),
+    ).fetchall()
+    experiment_rows = conn.execute(
+        "SELECT started_at AS at FROM rag.experiments WHERE param = %s",
+        (param,),
+    ).fetchall()
+    return evaluate_start(
+        rollback_times=[row["at"] for row in rollback_rows if row["at"] is not None],
+        experiment_times=[row["at"] for row in experiment_rows if row["at"] is not None],
+        cooldown_days=cooldown_days,
+        max_changes_per_week=max_changes_per_week,
+    )
+
+
+__all__ = [
+    "canary_start_decision",
+    "create_experiment",
+    "get_experiment",
+    "update_decision",
+]
