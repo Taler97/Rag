@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-02",
+  "purpose": "保留未采用方案的负结果，避免重复试验；代码分支随后删除。",
+  "experiments": [
+    {
+      "name": "syntax_scope_frame",
+      "decision": "rejected",
+      "reason": "真实 query frame 覆盖率不足",
+      "data": {
+        "queries": 300,
+        "rule_query_frame": 0,
+        "spacy_query_frame": 28,
+        "spacy_query_frame_rate": 0.0933,
+        "both_frame": 0
+      }
+    },
+    {
+      "name": "llm_scope_aware_gate",
+      "decision": "rejected",
+      "reason": "formal 子集变差，narrower 正例被过度拒绝",
+      "data": {
+        "all": {
+          "auc": [
+            0.894,
+            0.9092
+          ],
+          "accept": [
+            0.84,
+            0.88
+          ],
+          "leak": [
+            0.1,
+            0.1
+          ]
+        },
+        "formal": {
+          "auc": [
+            0.8148,
+            0.7593
+          ],
+          "accept": [
+            0.7778,
+            0.6667
+          ],
+          "leak": [
+            0.1905,
+            0.1905
+          ]
+        }
+      }
+    },
+    {
+      "name": "llm_facet_aware_gate",
+      "decision": "rejected",
+      "reason": "all-covered 桶仍漏过负例，formal negative leak 变差",
+      "data": {
+        "all": {
+          "auc": [
+            0.894,
+            0.908
+          ],
+          "accept": [
+            0.84,
+            0.92
+          ],
+          "leak": [
+            0.1,
+            0.16
+          ]
+        },
+        "formal": {
+          "auc": [
+            0.8148,
+            0.7593
+          ],
+          "accept": [
+            0.7778,
+            0.7778
+          ],
+          "leak": [
+            0.1905,
+            0.2857
+          ]
+        },
+        "facet_buckets": {
+          "all_covered_n": 31,
+          "all_covered_leak": 1,
+          "partial_leak": 0.4286
+        }
+      }
+    },
+    {
+      "name": "query_rewrite_rrf",
+      "decision": "rejected",
+      "reason": "没有新增 gold 进入 top8，只改变排序",
+      "data": {
+        "n": 100,
+        "baseline": {
+          "hit1": 0.72,
+          "hit5": 0.93,
+          "hit10": 0.95,
+          "mrr": 0.8082
+        },
+        "rewrite": {
+          "hit1": 0.72,
+          "hit5": 0.92,
+          "hit10": 0.95,
+          "mrr": 0.8062
+        },
+        "gold_in_top8": [
+          95,
+          95
+        ]
+      }
+    },
+    {
+      "name": "dense_rerank_rrf",
+      "decision": "candidate_default_off",
+      "reason": "retrieval 稳定提升，gate 层 bootstrap 不显著",
+      "data": {
+        "retrieval_n": 300,
+        "hit1": [
+          0.6667,
+          0.6867
+        ],
+        "hit5": [
+          0.9067,
+          0.9167
+        ],
+        "gate_n": 100,
+        "gate_all_auc": [
+          0.8468,
+          0.856
+        ],
+        "gate_formal_auc": [
+          0.6905,
+          0.6905
+        ],
+        "gate_auc_ci": [
+          -0.018,
+          0.043
+        ]
+      }
+    }
+  ]
+}

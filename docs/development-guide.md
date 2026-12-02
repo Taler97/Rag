@@ -1656,6 +1656,20 @@ formal 没变差，all 略升，domain_out 明显修复；但 all 的负例漏�
 
 对 100 条做 5000 次 paired bootstrap：AUC 差 +0.009，95% CI [-0.018, 0.043] 跨 0；正例接受率 +0.040，CI [0.000, 0.102]；负例漏过率 +0.020，CI [0.000, 0.068]。结论：**RRF 的排序收益在 300 条 retrieval 上稳定，但 gate 层差异在 100 条上不显著**，默认保持 `rerank`。报告：[l2_rrf_gate_bootstrap.json](../bench/reports/l2_rrf_gate_bootstrap.json)。
 
+#### 未采用方案汇总（2026-12-02）
+
+为保留负结果、避免重复试验，把 2026-11-30 到 12-02 的尝试汇总到 [negative_experiments_2026-12-02.json](../bench/reports/negative_experiments_2026-12-02.json)：
+
+| 方案 | 结论 | 关键数据 |
+|---|---|---|
+| 句法 scope frame | 不采用 | 真实 300 query：规则 0%，spaCy 9.3%，both 0% |
+| LLM scope-aware gate | 不采用 | all AUC 0.894→0.909，formal 0.815→0.759 |
+| LLM facet-aware gate | 不采用 | formal AUC 0.815→0.759，negative leak 0.190→0.286 |
+| query rewrite | 不采用 | hit@1 0.720→0.720，gold top8 95/100→95/100 |
+| dense+rerank RRF | 候选，默认关闭 | hit@1 0.667→0.687；gate AUC CI 跨 0 |
+
+对应代码分支已删除；以后要继续 scope/gate 方向，先看这张表和报告，不要从“再调 prompt”开始。
+
 #### 上下文冲突过滤实验（2026-11-30，结论：不可行）
 
 目标：在 gate/组装前用规则层检测 top-k 内的冲突证据，按"同断言多数票"丢弃少数派，看端到端 0.56 能否提升、反事实 `followed_fake` 能否下降。
