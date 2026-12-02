@@ -1656,6 +1656,19 @@ formal 没变差，all 略升，domain_out 明显修复；但 all 的负例漏�
 
 对 100 条做 5000 次 paired bootstrap：AUC 差 +0.009，95% CI [-0.018, 0.043] 跨 0；正例接受率 +0.040，CI [0.000, 0.102]；负例漏过率 +0.020，CI [0.000, 0.068]。结论：**RRF 的排序收益在 300 条 retrieval 上稳定，但 gate 层差异在 100 条上不显著**，默认保持 `rerank`。报告：[l2_rrf_gate_bootstrap.json](../bench/reports/l2_rrf_gate_bootstrap.json)。
 
+#### Shadow 300 条（2026-12-02）
+
+用 A 的 `rag_shadow` 独立库跑真实 API 路径：复制 33 文档 / 1001 chunk / 841 embedding，启动本地模型与 Query API，把 300 条机器 query 逐条打到 `/v1/query`，生成 300 条 trace。
+
+| 配置 | hit@1 | hit@5 |
+|---|---:|---:|
+| 当前 rerank | 0.6700 | 0.9000 |
+| dense+rerank RRF | **0.6833** | 0.9000 |
+
+300 条里 299 条 top8 顺序发生变化；hit@1 +1.33pp，hit@5 不变。和离线 300 条 retrieval 的 +2.0pp 方向一致，但略小。报告：[shadow_rrf_300.json](../bench/reports/shadow_rrf_300.json)；生成记录：[shadow_generated_300.json](../bench/reports/shadow_generated_300.json)。
+
+注意：这是 **benchmark trace**，不是生产流量；只能验证链路和排序，不能代表真实用户分布。
+
 #### 未采用方案汇总（2026-12-02）
 
 为保留负结果、避免重复试验，把 2026-11-30 到 12-02 的尝试汇总到 [negative_experiments_2026-12-02.json](../bench/reports/negative_experiments_2026-12-02.json)：

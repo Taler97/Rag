@@ -142,7 +142,7 @@ docs/               # 设计与运行文档
 5. **CODEOWNERS 目前只有一位维护者**，第二位加入后按模块拆分；`main` 分支保护需在仓库设置里手动开启。
 6. **模型服务依赖未锁定**：`services/` 下没有 requirements，需要现成的 torch + transformers 环境。
 7. **长期部署是本地模型，云端仅作基线校准**：见 ADR-0010；默认配置仍是本地 `:8770`，不要把它误认为生产可用。
-8. **本地 rerank 仍是主要质量缺口**：纯 rerank hit@1 0.667，dense+rerank RRF 提到 0.687，云端 qwen3-rerank 0.763；gate 层 RRF 差异 bootstrap CI 跨 0，默认仍 `rerank_fusion: rerank`。报告见 `bench/reports/rerank_hybrid_300.json`。
+8. **本地 rerank 仍是主要质量缺口**：纯 rerank hit@1 0.667，dense+rerank RRF 提到 0.687（shadow 300 条 0.683），云端 qwen3-rerank 0.763；gate 层 RRF 差异 bootstrap CI 跨 0，默认仍 `rerank_fusion: rerank`。报告见 `bench/reports/rerank_hybrid_300.json`、`bench/reports/shadow_rrf_300.json`。
 9. **NLI 已接入 claim 支持，但不能当判分器**：aggregate support AUC 0.702，条件支持 AUC 0.343（反向）；默认 `nli.online: false`，只作解释/复核辅助。见 `bench/reports/rgb_nli_support_100.json`。
 10. **scope 方案已回退**：规则 frame 在 300 条真实 query 上覆盖率 0%，spaCy `zh_core_web_sm` 也只有 9.3%，两边可解析 0/300；代码、数据集与相关报告已移除，保留负结果记录。
 11. **gate / query rewrite 实验均未采用**：scope-aware、facet-aware 的 formal 均变差，query rewrite 的 hit@1 不变；汇总见 `bench/reports/negative_experiments_2026-12-02.json`。
