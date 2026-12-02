@@ -1772,6 +1772,8 @@ rag dashboard --out bench/reports/dashboard.html
 
 数据来自 `request_traces / experiments / failure_cases / config_versions / param_registry` 和 `bench/reports`，只读，不改库。
 
+动态版：`uvicorn rag.eval.api:app --port 8083`，`GET /v1/dashboard` 每次请求重新读库，按 `dashboard.refresh_seconds` 自动刷新；`GET /v1/dashboard/data` 返回 JSON。
+
 `ood_leak_rate`、`faithfulness`、`error_rate` 目前 trace 没有足够标签/字段，guardrails 明确列在 `skipped`，不伪造指标。
 
 #### 未采用方案汇总（2026-12-02）
@@ -1822,7 +1824,7 @@ rag dashboard --out bench/reports/dashboard.html
 1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
 2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
 3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
-4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `88 passed / 4 skipped`。
+4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `89 passed / 4 skipped`。
 
 #### 云端/本地 rerank A/B（2026-11-30）
 

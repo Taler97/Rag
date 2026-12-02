@@ -84,3 +84,6 @@ canary:
   experiment_id: ""
   ratio: 0.05
   treatment_rerank_fusion: rrf
+
+dashboard:
+  refresh_seconds: 10

@@ -122,6 +122,10 @@ class CanaryConfig(BaseModel):
     treatment_rerank_fusion: str = "rrf"
 
 
+class DashboardConfig(BaseModel):
+    refresh_seconds: int = Field(default=10, ge=0)
+
+
 class Settings(BaseSettings):
     app: AppConfig = Field(default_factory=AppConfig)
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
@@ -131,6 +135,7 @@ class Settings(BaseSettings):
     nli: NliConfig = Field(default_factory=NliConfig)
     autopilot: AutopilotConfig = Field(default_factory=AutopilotConfig)
     canary: CanaryConfig = Field(default_factory=CanaryConfig)
+    dashboard: DashboardConfig = Field(default_factory=DashboardConfig)
 
     model_config = SettingsConfigDict(
         env_prefix="RAG_",
@@ -192,6 +197,7 @@ __all__ = [
     "AppConfig",
     "AutopilotConfig",
     "CanaryConfig",
+    "DashboardConfig",
     "DatabaseConfig",
     "EmbeddingConfig",
     "GateConfig",

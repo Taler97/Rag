@@ -10,7 +10,7 @@
 
 | 里程碑 | 状态 | 证据 |
 |---|---|---|
-| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 88 passed / 4 skipped |
+| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 89 passed / 4 skipped |
 | M1 检索与反馈 | 功能完成，质量门槛未达 | 33 文档 / 1001 chunk；hit@1 0.670、hit@5 0.900；验收线 hit@1 ≥ 0.75 |
 | M2 闸门、生成、归因、日报告 | 代码闭环完成 | shadow / canary / 护栏 / 自动回滚 / APScheduler / 冷却 / 配置版本已接；运营退出标准待真实流量 |
 | M3 控制器与语料增长 | 进行中 | gate/context 控制器；30 条探针 + 合成 ×3；入库后探针阻断已接 |
@@ -207,6 +207,8 @@ rag ingest-legacy --runs runs.jsonl --storage D:\legacy\storage --activate --pro
 
 #### M3 当前边界
 
+动态面板：`uvicorn rag.eval.api:app --port 8083`，打开 `/v1/dashboard`，按 `dashboard.refresh_seconds` 自动刷新；`/v1/dashboard/data` 返回 JSON。
+
 已完成：gate/context 控制器建议、30 条探针、合成 ×3、入库后探针阻断、单文件 HTML 面板。
 
 未完成：
@@ -256,7 +258,7 @@ docker compose up -d rag-postgres
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-没有数据库和模型服务时，`pytest` 仍应 **88 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
+没有数据库和模型服务时，`pytest` 仍应 **89 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
 
 也可以直接用统一入口：
 
@@ -289,6 +291,7 @@ docker compose up -d rag-postgres
 | `rag autopilot propose` | 查看热参数控制器建议 |
 | `rag probe --queries bench/datasets/probes_30.jsonl` | 语料增长探针 |
 | `rag dashboard --out bench/reports/dashboard.html` | 生成 M2/M3 单文件 HTML 面板 |
+| `uvicorn rag.eval.api:app --port 8083` | 动态面板：`/v1/dashboard`，默认 10 秒刷新 |
 | `rag ingest-legacy ... --probe-queries ... --block-on-degraded` | 入库后探针，退化则删新增 doc |
 | `rag trace get <request_id>` | 查看单次请求链路 |
 | `rag report daily` | 日报告与抽样 |

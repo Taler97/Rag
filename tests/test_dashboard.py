@@ -27,3 +27,7 @@ def test_render_dashboard_escapes_and_contains_sections() -> None:
     assert "gate" in page.lower() or "Gate" in page
     assert "&lt;script&gt;" in page
     assert "probe_baseline_30" in page
+    assert 'http-equiv="refresh"' not in page
+
+    refreshed = render_dashboard(data, refresh_seconds=7)
+    assert 'http-equiv="refresh" content="7"' in refreshed
