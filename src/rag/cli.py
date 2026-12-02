@@ -35,6 +35,7 @@ from rag.eval.locator import resolve_qrels
 from rag.eval.metrics import hit_at_k, mean, reciprocal_rank
 from rag.eval.rgb import answer_matches
 from rag.eval.sampler import daily_summary, sample_traces
+from rag.eval.shadow import compare_trace, summarize
 from rag.ingestion.batch import ingest_legacy
 from rag.ingestion.pipeline import ingest_ir
 from rag.ingestion.rgb import ingest_rgb, load_rgb, record_chunks
@@ -49,7 +50,7 @@ from rag.store.documents import set_active_spec
 from rag.store.failures import write_failure_case
 from rag.store.jobs import PgJobQueue
 from rag.store.migrate import migrate
-from rag.store.traces import get_trace
+from rag.store.traces import get_trace, list_traces
 
 
 def _dump(value: Any) -> str:
@@ -1188,6 +1189,27 @@ def _cmd_eval_nli(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_shadow(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    conn = connect(args.dsn or settings.database.dsn)
+    try:
+        traces = list_traces(conn, limit=args.limit)
+    finally:
+        conn.close()
+    results = [compare_trace(trace, top_k=args.top_k) for trace in traces]
+    summary = summarize(results)
+    report = {
+        "config": {"limit": args.limit, "top_k": args.top_k},
+        "summary": asdict(summary),
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(_dump(report["summary"]))
+    print(f"report: {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
@@ -1330,6 +1352,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_nli.add_argument("--threshold", type=float, default=0.5)
     p_nli.add_argument("--overlap", type=float, default=0.5)
     p_nli.set_defaults(func=_cmd_eval_nli)
+
+    p_shadow = sub.add_parser("shadow", help="用 trace 候选集回放 RRF，不改线上流量")
+    p_shadow.add_argument("--dsn", default=None)
+    p_shadow.add_argument("--limit", type=int, default=100)
+    p_shadow.add_argument("--top-k", type=int, default=8)
+    p_shadow.add_argument("--out", default="bench/reports/shadow.json")
+    p_shadow.set_defaults(func=_cmd_shadow)
 
     p_filter = sub.add_parser("filter-rgb", help="离线对比：冲突证据过滤前后的端到端准确率")
     p_filter.add_argument("--rgb", required=True)
