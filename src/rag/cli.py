@@ -30,7 +30,7 @@ from rag.eval.attribution import attribute_trace
 from rag.eval.attribution_deep import attribute_trace_deep
 from rag.eval.counterfactual import evaluate_counterfactual
 from rag.eval.datasets import load_qrels, load_queries
-from rag.eval.experiments import create_experiment
+from rag.eval.experiments import canary_start_decision, create_experiment
 from rag.eval.judge import judge_answer_correct
 from rag.eval.locator import resolve_qrels
 from rag.eval.metrics import hit_at_k, mean, reciprocal_rank
@@ -1217,6 +1217,15 @@ def _cmd_canary(args: argparse.Namespace) -> int:
     if args.action == "start":
         conn = connect(args.dsn or settings.database.dsn)
         try:
+            start = canary_start_decision(
+                conn,
+                args.param,
+                cooldown_days=settings.autopilot.cooldown_days,
+                max_changes_per_week=settings.autopilot.max_changes_per_week,
+            )
+            if not start.allowed:
+                print(_dump({"error": start.reason}))
+                return 1
             experiment_id = create_experiment(
                 conn,
                 param=args.param,

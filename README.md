@@ -10,7 +10,7 @@
 
 | 里程碑 | 状态 | 证据 |
 |---|---|---|
-| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 73 passed / 4 skipped |
+| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 77 passed / 4 skipped |
 | M1 检索与反馈 | 功能完成，质量门槛未达 | 33 文档 / 1001 chunk；hit@1 0.670、hit@5 0.900；验收线 hit@1 ≥ 0.75 |
 | M2 闸门、生成、归因、日报告 | 部分完成 | 答案链路已通；shadow / canary / 控制器未做 |
 | M3 控制器与语料增长 | 未开始 | — |
@@ -58,7 +58,7 @@ docker compose up -d rag-postgres
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-没有数据库和模型服务时，`pytest` 仍应 **73 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
+没有数据库和模型服务时，`pytest` 仍应 **77 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
 
 也可以直接用统一入口：
 
