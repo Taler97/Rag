@@ -42,6 +42,10 @@ retrieval:
   rerank_top_n: 30
   top_k: 8
   rrf_k: 60
+  # rerank | rrf；rrf 用 dense 名次 + rerank 名次融合，默认直接按 rerank。
+  rerank_fusion: rerank
+  rrf_dense_weight: 1.0
+  rrf_rerank_weight: 2.0
   hybrid: false
   context_budget: 6000
   max_items: 8

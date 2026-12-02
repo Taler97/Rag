@@ -1628,6 +1628,34 @@ services:
 
 结论：**当前 frame 抽取方案无法覆盖真实 query，不能接可答性闸门**。代码、数据集与 scope 相关报告已回退；此记录保留为负结果。若继续，需要先解决 LTP/HanLP 或 LLM 结构化抽取，再重做数据与评测。
 
+#### dense + rerank RRF 融合（2026-12-01，候选）
+
+本地 reranker 的主要问题是把 dense 第 1 但 rerank 第 8 的 gold 压下去。用 dense 名次和 rerank 名次做加权 RRF（`1/(60+rank_dense) + 2/(60+rank_rerank)`），在同一批 300 条 query、同一批 841 个 chunk、recall 50 上对比：
+
+| 配置 | hit@1 | hit@5 | hit@10 | MRR |
+|---|---:|---:|---:|---:|
+| 纯 rerank | 0.6667 | 0.9067 | 0.9367 | 0.7732 |
+| dense+rerank RRF | **0.6867** | **0.9167** | **0.9533** | **0.7865** |
+| score blend 0.05 | 0.6767 | 0.9100 | 0.9533 | 0.7821 |
+
+RRF 把 hit@1 提高 2.0pp、hit@5 提高 1.0pp、hit@10 提高 1.7pp；仍未达到云端 qwen3-rerank 的 0.763，但方向是正的。配置新增 `retrieval.rerank_fusion: rerank|rrf`，默认仍是 `rerank`。
+
+同一批 L2 100 条上继续验证 gate（本地 reranker，top8 进入 gate）：
+
+| 子集 | 指标 | 纯 rerank | RRF |
+|---|---|---:|---:|
+| all | AUC | 0.847 | **0.856** |
+| all | 正例接受率 | 0.780 | **0.820** |
+| all | 负例漏过率 | **0.160** | 0.180 |
+| formal | AUC | 0.6905 | 0.6905 |
+| formal | 正例接受率 | 0.667 | 0.667 |
+| formal | 负例漏过率 | 0.286 | 0.286 |
+| domain_out | AUC | 0.466 | **0.948** |
+
+formal 没变差，all 略升，domain_out 明显修复；但 all 的负例漏过率 +2pp，样本只有 100，先保持默认 `rerank`，等更大样本或开启 shadow 再决定。报告：[l2_rrf_gate_ab_100.json](../bench/reports/l2_rrf_gate_ab_100.json)。
+
+对 100 条做 5000 次 paired bootstrap：AUC 差 +0.009，95% CI [-0.018, 0.043] 跨 0；正例接受率 +0.040，CI [0.000, 0.102]；负例漏过率 +0.020，CI [0.000, 0.068]。结论：**RRF 的排序收益在 300 条 retrieval 上稳定，但 gate 层差异在 100 条上不显著**，默认保持 `rerank`。报告：[l2_rrf_gate_bootstrap.json](../bench/reports/l2_rrf_gate_bootstrap.json)。
+
 #### 上下文冲突过滤实验（2026-11-30，结论：不可行）
 
 目标：在 gate/组装前用规则层检测 top-k 内的冲突证据，按"同断言多数票"丢弃少数派，看端到端 0.56 能否提升、反事实 `followed_fake` 能否下降。
@@ -1662,7 +1690,7 @@ services:
 1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
 2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
 3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
-4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `64 passed / 4 skipped`。
+4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `66 passed / 4 skipped`。
 
 #### 云端/本地 rerank A/B（2026-11-30）
 

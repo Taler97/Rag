@@ -71,6 +71,10 @@ class RetrievalConfig(BaseModel):
     rerank_top_n: int = Field(default=30, ge=1)
     top_k: int = Field(default=8, ge=1)
     rrf_k: int = Field(default=60, ge=1)
+    # rerank 默认直接按精排分；rrf 表示 dense 名次 + rerank 名次融合。
+    rerank_fusion: str = "rerank"
+    rrf_dense_weight: float = Field(default=1.0, ge=0.0)
+    rrf_rerank_weight: float = Field(default=2.0, ge=0.0)
     hybrid: bool = False
     context_budget: int = Field(default=6000, ge=1)
     max_items: int = Field(default=8, ge=1)

@@ -11,6 +11,7 @@ from rag.core.config import Settings
 from rag.core.contracts import Evidence
 from rag.providers.embedding import Embedder
 from rag.providers.rerank import Reranker
+from rag.retrieval.fusion import rrf_fuse
 from rag.store.documents import get_active_spec
 from rag.store.search import fetch_parents, row_to_evidence, search_dense
 
@@ -71,6 +72,18 @@ def retrieve(
             evidences[index].model_copy(update={"rerank_score": score})
             for index, score in ranked
         ]
+        if settings.retrieval.rerank_fusion == "rrf":
+            evidences = rrf_fuse(
+                candidates,
+                evidences,
+                dense_weight=settings.retrieval.rrf_dense_weight,
+                rerank_weight=settings.retrieval.rrf_rerank_weight,
+                k=settings.retrieval.rrf_k,
+            )
+        elif settings.retrieval.rerank_fusion != "rerank":
+            raise ValueError(
+                f"未知 rerank_fusion: {settings.retrieval.rerank_fusion}"
+            )
         reranked = perf_counter()
     else:
         evidences.sort(key=lambda item: item.vec_score or 0.0, reverse=True)
