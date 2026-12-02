@@ -34,6 +34,14 @@ from rag.eval.experiments import canary_start_decision, create_experiment
 from rag.eval.judge import judge_answer_correct
 from rag.eval.locator import resolve_qrels
 from rag.eval.metrics import hit_at_k, mean, reciprocal_rank
+from rag.eval.registry import (
+    activate_config,
+    create_config_version,
+    get_param,
+    list_config_versions,
+    seed_params,
+    validate_param_change,
+)
 from rag.eval.rgb import answer_matches
 from rag.eval.sampler import daily_summary, sample_traces
 from rag.eval.shadow import compare_trace, summarize
@@ -71,7 +79,7 @@ def _dsn(args: argparse.Namespace, settings: Settings) -> str:
     return getattr(args, "dsn", None) or settings.database.dsn
 
 
-def _cmd_config(args: argparse.Namespace) -> int:
+def _cmd_config_show(args: argparse.Namespace) -> int:
     settings = _settings(args)
     data = settings.model_dump(mode="json")
     data["database"]["dsn"] = _mask_dsn(data["database"]["dsn"])
@@ -1226,12 +1234,18 @@ def _cmd_canary(args: argparse.Namespace) -> int:
             if not start.allowed:
                 print(_dump({"error": start.reason}))
                 return 1
+            param = get_param(conn, args.param)
+            invalid = validate_param_change(param, args.to_value)
+            if invalid:
+                print(_dump({"error": invalid}))
+                return 1
+            version = create_config_version(conn, settings, status="canary")
             experiment_id = create_experiment(
                 conn,
                 param=args.param,
                 from_value=args.from_value,
                 to_value=args.to_value,
-                config_version=settings.config_version,
+                config_version=version,
                 hypothesis=args.hypothesis,
             )
             conn.commit()
@@ -1243,15 +1257,65 @@ def _cmd_canary(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_params(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    conn = connect(args.dsn or settings.database.dsn)
+    try:
+        if args.action == "seed":
+            count = seed_params(conn)
+            conn.commit()
+            print(_dump({"inserted": count}))
+        else:
+            rows = conn.execute(
+                "SELECT param, tier, current_value, min_value, max_value, step "
+                "FROM rag.param_registry ORDER BY param"
+            ).fetchall()
+            print(_dump(rows))
+    finally:
+        conn.close()
+    return 0
+
+
+def _cmd_config_version(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    conn = connect(args.dsn or settings.database.dsn)
+    command = getattr(args, "config_command", getattr(args, "action", ""))
+    try:
+        if command == "create":
+            version = create_config_version(conn, settings)
+            conn.commit()
+            print(_dump({"version": version, "status": "draft"}))
+        elif command == "activate":
+            if not args.version:
+                print(_dump({"error": "需要 --version"}))
+                return 1
+            ok = activate_config(conn, args.version)
+            conn.commit()
+            print(_dump({"activated": ok, "version": args.version}))
+        else:
+            print(_dump(list_config_versions(conn)))
+    finally:
+        conn.close()
+    return 0
+
+
+def _cmd_config_dispatch(args: argparse.Namespace) -> int:
+    if args.config_command == "show":
+        return _cmd_config_show(args)
+    return _cmd_config_version(args)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_config = sub.add_parser("config", help="查看配置")
-    p_config.add_argument("config_command", choices=["show"])
-    p_config.set_defaults(func=_cmd_config)
+    p_config = sub.add_parser("config", help="查看配置 / 配置版本")
+    p_config.add_argument("config_command", choices=["show", "create", "activate", "list"])
+    p_config.add_argument("--version", default="")
+    p_config.add_argument("--dsn", default=None)
+    p_config.set_defaults(func=_cmd_config_dispatch)
 
     p_migrate = sub.add_parser("migrate", help="执行 SQL 迁移")
     p_migrate.add_argument("--dsn", default=None)
@@ -1401,6 +1465,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_canary.add_argument("--to-value", type=float, default=1.0)
     p_canary.add_argument("--hypothesis", default="")
     p_canary.set_defaults(func=_cmd_canary)
+
+    p_params = sub.add_parser("params", help="参数注册表")
+    p_params.add_argument("action", choices=("seed", "list"))
+    p_params.add_argument("--dsn", default=None)
+    p_params.set_defaults(func=_cmd_params)
 
     p_filter = sub.add_parser("filter-rgb", help="离线对比：冲突证据过滤前后的端到端准确率")
     p_filter.add_argument("--rgb", required=True)
