@@ -12,8 +12,8 @@
 |---|---|---|
 | M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 87 passed / 4 skipped |
 | M1 检索与反馈 | 功能完成，质量门槛未达 | 33 文档 / 1001 chunk；hit@1 0.670、hit@5 0.900；验收线 hit@1 ≥ 0.75 |
-| M2 闸门、生成、归因、日报告 | 部分完成 | 答案链路已通；shadow / canary / 控制器未做 |
-| M3 控制器与语料增长 | 未开始 | — |
+| M2 闸门、生成、归因、日报告 | 代码闭环完成 | shadow / canary / 护栏 / 自动回滚 / APScheduler / 冷却 / 配置版本已接；运营退出标准待真实流量 |
+| M3 控制器与语料增长 | 进行中 | gate/context 控制器；30 条探针 + 合成 ×3；入库后探针阻断已接 |
 
 完整设计与实测记录见 [docs/development-guide.md](docs/development-guide.md)。
 
@@ -145,7 +145,7 @@ docs/               # 设计与运行文档
 1. **默认配置指向的 `:8770` 模型服务不在本仓库**，它来自旧项目；仓库自带的是 `:8771` BGE-M3、`:8772` Qwen3-Reranker、`:8773` NLI。切换方式见 runbook。
 2. **评测原始数据不在仓库**：33 份语料、300 条机器 query、RGB 100 条在外部目录（可向维护者获取），`bench/datasets/` 只有 3 条格式样例；评测报告已入库。
 3. **Ingest HTTP 上传未实现**：`POST /v1/documents` 仍返回 501，入库走 CLI。
-4. **M2 未闭环**：shadow 模拟、canary 分流、热参数控制器、护栏自动回滚尚未完成。
+4. **M2 代码闭环完成，运营退出标准未达**：两周内 ≥3 次自动变更需要真实流量；当前默认 `canary.enabled=false`。
 5. **CODEOWNERS 目前只有一位维护者**，第二位加入后按模块拆分；`main` 分支保护需在仓库设置里手动开启。
 6. **模型服务依赖未锁定**：`services/` 下没有 requirements，需要现成的 torch + transformers 环境。
 7. **长期部署是本地模型，云端仅作基线校准**：见 ADR-0010；默认配置仍是本地 `:8770`，不要把它误认为生产可用。
@@ -153,3 +153,4 @@ docs/               # 设计与运行文档
 9. **NLI 已接入 claim 支持，但不能当判分器**：aggregate support AUC 0.702，条件支持 AUC 0.343（反向）；默认 `nli.online: false`，只作解释/复核辅助。见 `bench/reports/rgb_nli_support_100.json`。
 10. **scope 方案已回退**：规则 frame 在 300 条真实 query 上覆盖率 0%，spaCy `zh_core_web_sm` 也只有 9.3%，两边可解析 0/300；代码、数据集与相关报告已移除，保留负结果记录。
 11. **gate / query rewrite 实验均未采用**：scope-aware、facet-aware 的 formal 均变差，query rewrite 的 hit@1 不变；汇总见 `bench/reports/negative_experiments_2026-12-02.json`。
+12. **M3 未完成**：`rag_rgb` 蓝绿重建、冷变更升级建议、最小可视化、服务器 24/7 部署尚未做。
