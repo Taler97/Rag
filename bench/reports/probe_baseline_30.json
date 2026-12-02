@@ -1,0 +1,402 @@
+{
+  "n": 30,
+  "hit@1": 0.6333,
+  "hit@5": 0.9,
+  "p95_ms": 1362.93,
+  "corpus": {
+    "documents": 33,
+    "chunks": 1001
+  },
+  "cases": [
+    {
+      "query": "Al2C单层吸附不同层数锂时，电子局域函数（ELF）如何变化？",
+      "gold": [
+        "doc_07fbe88b1ba1:v1:00010"
+      ],
+      "top": [
+        "doc_07fbe88b1ba1:v1:00010",
+        "doc_07fbe88b1ba1:v1:00007",
+        "doc_07fbe88b1ba1:v1:00011",
+        "doc_07fbe88b1ba1:v1:00008",
+        "doc_07fbe88b1ba1:v1:00005"
+      ]
+    },
+    {
+      "query": "随着锂层变多，Al2C材料表面的电子分布有什么特点？",
+      "gold": [
+        "doc_07fbe88b1ba1:v1:00010"
+      ],
+      "top": [
+        "doc_07fbe88b1ba1:v1:00011",
+        "doc_07fbe88b1ba1:v1:00007",
+        "doc_07fbe88b1ba1:v1:00005",
+        "doc_07fbe88b1ba1:v1:00010",
+        "doc_07fbe88b1ba1:v1:00003"
+      ]
+    },
+    {
+      "query": "使用什么软件和泛函方法进行密度泛函理论计算？",
+      "gold": [
+        "doc_07fbe88b1ba1:v1:00012"
+      ],
+      "top": [
+        "doc_07fbe88b1ba1:v1:00012",
+        "doc_47b3f6f454d6:v1:00005",
+        "doc_47b3f6f454d6:v1:00019",
+        "doc_12b69f5e9318:v1:00004",
+        "doc_12b69f5e9318:v1:00016"
+      ]
+    },
+    {
+      "query": "做电子结构模拟时，用的是哪个计算程序和哪种处理电子交换关联的方法？",
+      "gold": [
+        "doc_07fbe88b1ba1:v1:00012"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00014",
+        "doc_07fbe88b1ba1:v1:00012",
+        "doc_12b69f5e9318:v1:00017",
+        "doc_47b3f6f454d6:v1:00020",
+        "doc_12b69f5e9318:v1:00004"
+      ]
+    },
+    {
+      "query": "Which lithium metal surface is least prone to pitting during discharge according to the study?",
+      "gold": [
+        "doc_12b69f5e9318:v1:00002"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00002",
+        "doc_12b69f5e9318:v1:00007",
+        "doc_5dbcb1ad5d58:v1:00002",
+        "doc_5dbcb1ad5d58:v1:00003",
+        "doc_1932d672b4b6:v1:00002"
+      ]
+    },
+    {
+      "query": "Which face of lithium metal is most resistant to developing holes and dents when it's being used up in a battery?",
+      "gold": [
+        "doc_12b69f5e9318:v1:00002"
+      ],
+      "top": [
+        "doc_59f5820be04c:v1:00001",
+        "doc_59f5820be04c:v1:00003",
+        "doc_5dbcb1ad5d58:v1:00002",
+        "doc_12b69f5e9318:v1:00011",
+        "doc_12b69f5e9318:v1:00012"
+      ]
+    },
+    {
+      "query": "在(110)晶面中，为什么采用按邻居数量加权平均的方式来处理不同类型的原子间相互作用？",
+      "gold": [
+        "doc_12b69f5e9318:v1:00004"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00004",
+        "doc_12b69f5e9318:v1:00003",
+        "doc_12b69f5e9318:v1:00006",
+        "doc_12b69f5e9318:v1:00007",
+        "doc_47b3f6f454d6:v1:00005"
+      ]
+    },
+    {
+      "query": "对于锂的(110)表面，为啥要把各种两两作用混在一起算个平均值，而且还要按周围邻居多少来分配权重？",
+      "gold": [
+        "doc_12b69f5e9318:v1:00004"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00004",
+        "doc_12b69f5e9318:v1:00003",
+        "doc_12b69f5e9318:v1:00006",
+        "doc_12b69f5e9318:v1:00007",
+        "doc_47b3f6f454d6:v1:00005"
+      ]
+    },
+    {
+      "query": "哪些研究论文介绍了GPAW软件的电子结构计算方法？",
+      "gold": [
+        "doc_12b69f5e9318:v1:00014"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00017",
+        "doc_12b69f5e9318:v1:00014",
+        "doc_47b3f6f454d6:v1:00019",
+        "doc_47b3f6f454d6:v1:00005",
+        "doc_12b69f5e9318:v1:00016"
+      ]
+    },
+    {
+      "query": "哪篇文献讲了用GPAW做电子结构模拟的具体做法？",
+      "gold": [
+        "doc_12b69f5e9318:v1:00014"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00017",
+        "doc_47b3f6f454d6:v1:00019",
+        "doc_12b69f5e9318:v1:00014",
+        "doc_12b69f5e9318:v1:00004",
+        "doc_12b69f5e9318:v1:00016"
+      ]
+    },
+    {
+      "query": "How was the interaction parameter ϵVV − ϵLL estimated using DFT calculations with vacancies?",
+      "gold": [
+        "doc_12b69f5e9318:v1:00016"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00016",
+        "doc_12b69f5e9318:v1:00003",
+        "doc_12b69f5e9318:v1:00004",
+        "doc_12b69f5e9318:v1:00006",
+        "doc_59f5820be04c:v1:00008"
+      ]
+    },
+    {
+      "query": "What method was used to figure out the energy difference between two nearby vacancies and a perfect crystal?",
+      "gold": [
+        "doc_12b69f5e9318:v1:00016"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00006",
+        "doc_12b69f5e9318:v1:00016",
+        "doc_12b69f5e9318:v1:00003",
+        "doc_59f5820be04c:v1:00014",
+        "doc_12b69f5e9318:v1:00004"
+      ]
+    },
+    {
+      "query": "Perdew、Burke 和 Ernzerhof 在 1996 年提出的 GGA 简化方法发表在哪个期刊上？",
+      "gold": [
+        "doc_12b69f5e9318:v1:00017"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00017",
+        "doc_07fbe88b1ba1:v1:00017",
+        "doc_59f5820be04c:v1:00036",
+        "doc_07fbe88b1ba1:v1:00012",
+        "doc_59f5820be04c:v1:00008"
+      ]
+    },
+    {
+      "query": "那篇把广义梯度近似变简单的论文，是登在什么物理类杂志上的？",
+      "gold": [
+        "doc_12b69f5e9318:v1:00017"
+      ],
+      "top": [
+        "doc_12b69f5e9318:v1:00017",
+        "doc_07fbe88b1ba1:v1:00017",
+        "doc_59f5820be04c:v1:00036",
+        "doc_07fbe88b1ba1:v1:00012",
+        "doc_d11f06db5a23:v1:00038"
+      ]
+    },
+    {
+      "query": "上海合作组织如何体现‘上海精神’在解决地区和国际问题中的作用？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00002"
+      ],
+      "top": [
+        "doc_12ed1a000caa:v1:00002",
+        "doc_4c0e7ed37e2e:v1:00002",
+        "doc_12ed1a000caa:v1:00011",
+        "doc_4c0e7ed37e2e:v1:00010",
+        "doc_12ed1a000caa:v1:00012"
+      ]
+    },
+    {
+      "query": "上合组织用什么方式来处理区域和全球的矛盾与争端？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00002"
+      ],
+      "top": [
+        "doc_12ed1a000caa:v1:00033",
+        "doc_4c0e7ed37e2e:v1:00006",
+        "doc_12ed1a000caa:v1:00005",
+        "doc_4c0e7ed37e2e:v1:00002",
+        "doc_6ac504f6235e:v1:00006"
+      ]
+    },
+    {
+      "query": "习近平主席在上海合作组织阿斯塔纳峰会上提出的'五个共同家园'具体指哪些方面？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00009"
+      ],
+      "top": [
+        "doc_12ed1a000caa:v1:00009",
+        "doc_4c0e7ed37e2e:v1:00008",
+        "doc_12ed1a000caa:v1:00027",
+        "doc_4c0e7ed37e2e:v1:00026",
+        "doc_12ed1a000caa:v1:00028"
+      ]
+    },
+    {
+      "query": "中方在上合组织峰会上提到要共建哪五类合作目标？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00009"
+      ],
+      "top": [
+        "doc_4c0e7ed37e2e:v1:00008",
+        "doc_12ed1a000caa:v1:00009",
+        "doc_12ed1a000caa:v1:00033",
+        "doc_4c0e7ed37e2e:v1:00032",
+        "doc_4c0e7ed37e2e:v1:00026"
+      ]
+    },
+    {
+      "query": "中国在上海合作组织中扮演什么角色？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00011"
+      ],
+      "top": [
+        "doc_12ed1a000caa:v1:00011",
+        "doc_4c0e7ed37e2e:v1:00010",
+        "doc_4c0e7ed37e2e:v1:00000",
+        "doc_12ed1a000caa:v1:00000",
+        "doc_12ed1a000caa:v1:00002"
+      ]
+    },
+    {
+      "query": "中国在上合组织里起什么作用？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00011"
+      ],
+      "top": [
+        "doc_4c0e7ed37e2e:v1:00030",
+        "doc_12ed1a000caa:v1:00031",
+        "doc_4c0e7ed37e2e:v1:00000",
+        "doc_12ed1a000caa:v1:00000",
+        "doc_4c0e7ed37e2e:v1:00010"
+      ]
+    },
+    {
+      "query": "中国和塔吉克斯坦宣布建立什么类型的战略合作关系？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00021"
+      ],
+      "top": [
+        "doc_4c0e7ed37e2e:v1:00020",
+        "doc_12ed1a000caa:v1:00021",
+        "doc_4c0e7ed37e2e:v1:00021",
+        "doc_12ed1a000caa:v1:00022",
+        "doc_12ed1a000caa:v1:00023"
+      ]
+    },
+    {
+      "query": "中塔两国这次决定升级成哪一类长期合作模式？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00021"
+      ],
+      "top": [
+        "doc_12ed1a000caa:v1:00021",
+        "doc_4c0e7ed37e2e:v1:00020",
+        "doc_4c0e7ed37e2e:v1:00021",
+        "doc_12ed1a000caa:v1:00022",
+        "doc_12ed1a000caa:v1:00028"
+      ]
+    },
+    {
+      "query": "人类命运共同体理念是在哪次上合组织峰会上首次写入成果宣言的？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00033"
+      ],
+      "top": [
+        "doc_12ed1a000caa:v1:00033",
+        "doc_4c0e7ed37e2e:v1:00032",
+        "doc_4c0e7ed37e2e:v1:00002",
+        "doc_12ed1a000caa:v1:00002",
+        "doc_6ac504f6235e:v1:00001"
+      ]
+    },
+    {
+      "query": "上合组织哪一年在青岛开会时把共建人类命运共同体定为共同目标？",
+      "gold": [
+        "doc_12ed1a000caa:v1:00033"
+      ],
+      "top": [
+        "doc_12ed1a000caa:v1:00033",
+        "doc_4c0e7ed37e2e:v1:00032",
+        "doc_12ed1a000caa:v1:00032",
+        "doc_4c0e7ed37e2e:v1:00002",
+        "doc_12ed1a000caa:v1:00002"
+      ]
+    },
+    {
+      "query": "绿证的环境权益属性能否直接参与碳市场交易？",
+      "gold": [
+        "doc_14bd355f7daf:v1:00008"
+      ],
+      "top": [
+        "doc_14bd355f7daf:v1:00008",
+        "doc_14bd355f7daf:v1:00011",
+        "doc_14bd355f7daf:v1:00006",
+        "doc_14bd355f7daf:v1:00009",
+        "doc_14bd355f7daf:v1:00004"
+      ]
+    },
+    {
+      "query": "绿证算不算碳市场里能用的减排凭证？",
+      "gold": [
+        "doc_14bd355f7daf:v1:00008"
+      ],
+      "top": [
+        "doc_14bd355f7daf:v1:00008",
+        "doc_14bd355f7daf:v1:00006",
+        "doc_14bd355f7daf:v1:00011",
+        "doc_14bd355f7daf:v1:00004",
+        "doc_14bd355f7daf:v1:00009"
+      ]
+    },
+    {
+      "query": "绿证的环境属性如何与碳市场衔接以实现环境价值变现？",
+      "gold": [
+        "doc_14bd355f7daf:v1:00011"
+      ],
+      "top": [
+        "doc_14bd355f7daf:v1:00011",
+        "doc_14bd355f7daf:v1:00009",
+        "doc_14bd355f7daf:v1:00008",
+        "doc_14bd355f7daf:v1:00006",
+        "doc_14bd355f7daf:v1:00004"
+      ]
+    },
+    {
+      "query": "绿色电力证书的环保好处怎么才能在卖碳的地方也得到认可和使用？",
+      "gold": [
+        "doc_14bd355f7daf:v1:00011"
+      ],
+      "top": [
+        "doc_14bd355f7daf:v1:00006",
+        "doc_14bd355f7daf:v1:00009",
+        "doc_dba7c30253c0:v1:00004",
+        "doc_14bd355f7daf:v1:00011",
+        "doc_14bd355f7daf:v1:00008"
+      ]
+    },
+    {
+      "query": "极目系列传感器突破了哪些共性核心技术？",
+      "gold": [
+        "doc_14bd355f7daf:v1:00012"
+      ],
+      "top": [
+        "doc_14bd355f7daf:v1:00012",
+        "doc_14bd355f7daf:v1:00013",
+        "doc_14bd355f7daf:v1:00002",
+        "doc_19a19423d7f0:v1:00011",
+        "doc_14bd355f7daf:v1:00015"
+      ]
+    },
+    {
+      "query": "极目传感器在测量和供电通信方面有哪些关键技术创新？",
+      "gold": [
+        "doc_14bd355f7daf:v1:00012"
+      ],
+      "top": [
+        "doc_14bd355f7daf:v1:00012",
+        "doc_14bd355f7daf:v1:00013",
+        "doc_14bd355f7daf:v1:00002",
+        "doc_19a19423d7f0:v1:00008",
+        "doc_19a19423d7f0:v1:00011"
+      ]
+    }
+  ]
+}

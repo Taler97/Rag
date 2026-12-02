@@ -34,6 +34,7 @@ from rag.eval.experiments import canary_start_decision, create_experiment
 from rag.eval.judge import judge_answer_correct
 from rag.eval.locator import resolve_qrels
 from rag.eval.metrics import hit_at_k, mean, reciprocal_rank
+from rag.eval.probes import compare_probe, load_probes, run_probes
 from rag.eval.registry import (
     activate_config,
     create_config_version,
@@ -1315,6 +1316,30 @@ def _cmd_autopilot(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_probe(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    cases = load_probes(args.queries)
+    conn = connect(args.dsn or settings.database.dsn)
+    try:
+        report = run_probes(conn, cases, settings, top_k=args.top_k)
+    finally:
+        conn.close()
+    if args.baseline:
+        baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+        report["compare"] = compare_probe(baseline, report)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    summary = {
+        key: report[key]
+        for key in ("n", "hit@1", "hit@5", "p95_ms", "corpus", "compare")
+        if key in report
+    }
+    print(_dump(summary))
+    print(f"report: {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
@@ -1484,6 +1509,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_autopilot = sub.add_parser("autopilot", help="控制器建议 / canary 手动 tick")
     p_autopilot.add_argument("autopilot_command", choices=("propose", "tick"))
     p_autopilot.set_defaults(func=_cmd_autopilot)
+
+    p_probe = sub.add_parser("probe", help="语料增长探针")
+    p_probe.add_argument("--queries", required=True)
+    p_probe.add_argument("--dsn", default=None)
+    p_probe.add_argument("--out", default="bench/reports/probe.json")
+    p_probe.add_argument("--top-k", type=int, default=8)
+    p_probe.add_argument("--baseline", default=None)
+    p_probe.set_defaults(func=_cmd_probe)
 
     p_filter = sub.add_parser("filter-rgb", help="离线对比：冲突证据过滤前后的端到端准确率")
     p_filter.add_argument("--rgb", required=True)
