@@ -42,13 +42,7 @@ def write_trace(conn: Connection[dict], trace: TraceRecord) -> None:
     )
 
 
-def get_trace(conn: Connection[dict], request_id: str | UUID) -> TraceRecord | None:
-    row = conn.execute(
-        "SELECT * FROM rag.request_traces WHERE request_id = %s",
-        (UUID(str(request_id)),),
-    ).fetchone()
-    if row is None:
-        return None
+def _trace_from_row(row: dict[str, Any]) -> TraceRecord:
     gate = row["gate"]
     citations = row["citations"] or []
     return TraceRecord(
@@ -66,6 +60,22 @@ def get_trace(conn: Connection[dict], request_id: str | UUID) -> TraceRecord | N
         latency_ms=row["latency_ms"] or {},
         cost_cny=float(row["cost_cny"] or 0.0),
     )
+
+
+def get_trace(conn: Connection[dict], request_id: str | UUID) -> TraceRecord | None:
+    row = conn.execute(
+        "SELECT * FROM rag.request_traces WHERE request_id = %s",
+        (UUID(str(request_id)),),
+    ).fetchone()
+    return _trace_from_row(row) if row is not None else None
+
+
+def list_traces(conn: Connection[dict], *, limit: int = 100) -> list[TraceRecord]:
+    rows = conn.execute(
+        "SELECT * FROM rag.request_traces ORDER BY created_at DESC LIMIT %s",
+        (limit,),
+    ).fetchall()
+    return [_trace_from_row(row) for row in rows]
 
 
 def write_feedback(
@@ -91,4 +101,4 @@ def write_feedback(
     return int(row["id"])
 
 
-__all__ = ["get_trace", "write_feedback", "write_trace"]
+__all__ = ["get_trace", "list_traces", "write_feedback", "write_trace"]
