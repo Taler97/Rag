@@ -90,6 +90,7 @@ docker compose up -d rag-postgres
 | `rag config show` / `create` / `activate` / `list` | 配置版本查看与激活 |
 | `rag autopilot propose` | 查看热参数控制器建议 |
 | `rag probe --queries bench/datasets/probes_30.jsonl` | 语料增长探针 |
+| `rag ingest-legacy ... --probe-queries ... --block-on-degraded` | 入库后探针，退化则删新增 doc |
 | `rag trace get <request_id>` | 查看单次请求链路 |
 | `rag report daily` | 日报告与抽样 |
 | `rag attribute --request-id <id> --gold <ids> --deep` | 单条 trace 失败归因（含反事实） |

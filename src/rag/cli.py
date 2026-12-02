@@ -58,7 +58,7 @@ from rag.providers.nli import build_nli
 from rag.providers.rerank import build_reranker
 from rag.retrieval import retrieve
 from rag.store.db import connect
-from rag.store.documents import set_active_spec
+from rag.store.documents import get_active_spec, set_active_spec
 from rag.store.failures import write_failure_case
 from rag.store.jobs import PgJobQueue
 from rag.store.migrate import migrate
@@ -177,12 +177,46 @@ def _cmd_ingest_ir(args: argparse.Namespace) -> int:
     return 0
 
 
+def _probe_guard(
+    conn: Any,
+    settings: Settings,
+    args: argparse.Namespace,
+    new_doc_ids: list[str],
+    previous_spec: str | None,
+) -> tuple[dict[str, Any] | None, bool]:
+    if not getattr(args, "probe_queries", None):
+        return None, False
+    cases = load_probes(args.probe_queries)
+    report = run_probes(conn, cases, settings, top_k=args.probe_top_k)
+    blocked = False
+    if args.probe_baseline:
+        baseline = json.loads(Path(args.probe_baseline).read_text(encoding="utf-8"))
+        report["compare"] = compare_probe(baseline, report)
+        compare = report["compare"]
+        blocked = isinstance(compare, dict) and bool(compare.get("degraded"))
+    if blocked and args.block_on_degraded:
+        if new_doc_ids:
+            conn.execute(
+                "DELETE FROM rag.documents WHERE doc_id = ANY(%s)", (new_doc_ids,)
+            )
+        if previous_spec:
+            set_active_spec(conn, previous_spec)
+        conn.commit()
+        report["rolled_back"] = True
+    return report, blocked and args.block_on_degraded
+
+
 def _cmd_ingest_legacy(args: argparse.Namespace) -> int:
     settings = _settings(args)
     dsn = _dsn(args, settings)
     migrate(dsn)
     embedder = build_embedder(settings)
     conn = connect(dsn)
+    previous_spec = get_active_spec(conn)
+    before_docs = {
+        str(row["doc_id"])
+        for row in conn.execute("SELECT doc_id FROM rag.documents").fetchall()
+    }
     try:
         report, results = ingest_legacy(
             conn,
@@ -195,6 +229,10 @@ def _cmd_ingest_legacy(args: argparse.Namespace) -> int:
         if args.activate and report.ok:
             set_active_spec(conn, embedder.spec.spec_id)
             conn.commit()
+        new_ids = [item.doc_id for item in results if item.doc_id not in before_docs]
+        probe_report, blocked = _probe_guard(
+            conn, settings, args, new_ids, previous_spec
+        )
     finally:
         conn.close()
     print(
@@ -209,7 +247,9 @@ def _cmd_ingest_legacy(args: argparse.Namespace) -> int:
             }
         )
     )
-    return 0 if report.failed == 0 else 1
+    if probe_report is not None:
+        print(_dump({"probe": probe_report}))
+    return 0 if report.failed == 0 and not blocked else 1
 
 
 def _cmd_search(args: argparse.Namespace) -> int:
@@ -433,12 +473,21 @@ def _cmd_ingest_rgb(args: argparse.Namespace) -> int:
     if args.limit:
         records = records[: args.limit]
     conn = connect(dsn)
+    previous_spec = get_active_spec(conn)
+    before_docs = {
+        str(row["doc_id"])
+        for row in conn.execute("SELECT doc_id FROM rag.documents").fetchall()
+    }
     try:
         results = ingest_rgb(
             conn,
             records=records,
             embedder=embedder,
             activate=args.activate,
+        )
+        new_ids = [item.doc_id for item in results if item.doc_id not in before_docs]
+        probe_report, blocked = _probe_guard(
+            conn, settings, args, new_ids, previous_spec
         )
     finally:
         conn.close()
@@ -452,7 +501,9 @@ def _cmd_ingest_rgb(args: argparse.Namespace) -> int:
             }
         )
     )
-    return 0
+    if probe_report is not None:
+        print(_dump({"probe": probe_report}))
+    return 1 if blocked else 0
 
 
 def _cmd_eval_rgb(args: argparse.Namespace) -> int:
@@ -1396,6 +1447,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest_legacy.add_argument("--archive", default=None, help="原件归档目录（可选）")
     p_ingest_legacy.add_argument("--limit", type=int, default=None)
     p_ingest_legacy.add_argument("--activate", action="store_true", help="入库后切换到该向量空间")
+    p_ingest_legacy.add_argument("--probe-queries", default=None)
+    p_ingest_legacy.add_argument("--probe-baseline", default=None)
+    p_ingest_legacy.add_argument("--probe-top-k", type=int, default=8)
+    p_ingest_legacy.add_argument("--block-on-degraded", action="store_true")
     p_ingest_legacy.add_argument("--dsn", default=None)
     p_ingest_legacy.set_defaults(func=_cmd_ingest_legacy)
 
@@ -1403,6 +1458,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest_rgb.add_argument("--path", required=True)
     p_ingest_rgb.add_argument("--limit", type=int, default=None)
     p_ingest_rgb.add_argument("--activate", action="store_true")
+    p_ingest_rgb.add_argument("--probe-queries", default=None)
+    p_ingest_rgb.add_argument("--probe-baseline", default=None)
+    p_ingest_rgb.add_argument("--probe-top-k", type=int, default=8)
+    p_ingest_rgb.add_argument("--block-on-degraded", action="store_true")
     p_ingest_rgb.add_argument("--dsn", default=None)
     p_ingest_rgb.set_defaults(func=_cmd_ingest_rgb)
 

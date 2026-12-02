@@ -1742,6 +1742,20 @@ rag autopilot propose
 
 注意：这是**重复副本的合成 ×3**，不是新增真实文档；它验证的是“语料规模变化时探针能报警”，不能代表真实语料增长的语义退化。真实演练需要 3 倍不同文档。
 
+入库链路已接上同一个探针：
+
+```powershell
+rag ingest-legacy --runs ... --storage ... `
+  --probe-queries bench/datasets/probes_30.jsonl `
+  --probe-baseline bench/reports/probe_baseline_30.json `
+  --block-on-degraded
+```
+
+- 入库完成后先跑探针；
+- `degraded` 且 `--block-on-degraded` 时，删除本次新增的 doc，并恢复之前的 active spec；
+- 只回滚本次新增 doc：如果某 doc 是覆盖已有 doc，旧版本无法用这个机制恢复；
+- `ingest-rgb` 同样支持这组参数。
+
 `ood_leak_rate`、`faithfulness`、`error_rate` 目前 trace 没有足够标签/字段，guardrails 明确列在 `skipped`，不伪造指标。
 
 #### 未采用方案汇总（2026-12-02）
