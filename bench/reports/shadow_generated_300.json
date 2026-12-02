@@ -1,0 +1,4811 @@
+{
+  "config": {
+    "n": 300,
+    "ok": 300,
+    "errors": 0,
+    "elapsed_s": 1218.0
+  },
+  "rows": [
+    {
+      "qid": "q0000",
+      "query": "Al2C单层吸附不同层数锂时，电子局域函数（ELF）如何变化？",
+      "request_id": "e809f54d-519b-44a5-99f6-4509763ad54e",
+      "gate": "partial",
+      "answer": "资料中只找到对 ELF 的概括性描述，未给出逐层（n=1–6）的具体 ELF 数值或分布细节，因此无法完整描述其逐层变化。\n\n可确认的内容：计算了 Al2C 单层吸附 1–6 层锂时的 ELF（图 4a）[1]。结果显示电子倾向于分散在各锂层中，部分电子局域在 Al2C 单层周围；在 n=1–6 的所有结构中，表面均存在强电子密度，从而允许锂层数继续增加[1]。此外，ELF 与电荷转移、功函数一样，被视为有利于锂层持续生长、提高比容量，而非限制连续生长的因素[1]。\n\n未找到的部分：各层数下 ELF 的具体形貌、局域化程度随层数的定量演变，以及 ELF 与层数关系的详细讨论[1]。",
+      "latency_ms": {
+        "embed_ms": 804.31,
+        "search_ms": 165.77,
+        "rerank_ms": 1657.43,
+        "total_ms": 6010.1,
+        "gate_ms": 1528.2,
+        "generate_ms": 1819.37,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0001",
+      "query": "随着锂层变多，Al2C材料表面的电子分布有什么特点？",
+      "request_id": "b190278c-3b35-4de1-8705-8603c0e2878a",
+      "gate": "partial",
+      "answer": "随着锂层数增加（n=1–6），Al2C表面始终存在较强的电子密度，电子倾向于分散在各锂层中，部分电子局域在Al2C单层周围 [1]。电荷转移方面，从锂层到Al2C的转移量在n=1时平均为0.82 e、每晶胞1.64 e，n=2时总量最大为3.09 e，n=3时新附着锂层使n=2时局域于Li与Al之间的电荷重新平衡，n=4–6时变化较小 [1]。此外，功函数随层数呈奇偶交替但变化幅度在0.2 eV以内 [1]。\n\n不完整的部分：证据仅以文字描述电子局域化趋势（ELF）和电荷转移数值，未给出各层ELF的具体分布图像或定量细节（原文指向图4a和补充表2）[1]；也未说明n>6时的电子分布情况。",
+      "latency_ms": {
+        "embed_ms": 92.05,
+        "search_ms": 121.53,
+        "rerank_ms": 1480.93,
+        "total_ms": 4918.58,
+        "gate_ms": 1136.69,
+        "generate_ms": 2018.91,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0002",
+      "query": "使用什么软件和泛函方法进行密度泛函理论计算？",
+      "request_id": "911c1ea1-5c58-4b12-ab50-f4e8a6e73131",
+      "gate": "full",
+      "answer": "使用的软件和泛函方法在不同片段中不完全一致：\n\n- 片段[1]：使用 VASP 5.4 软件包，采用 GGA 下的 PBE 方法描述电子交换关联泛函，并用 PAW 方法处理电子-离子相互作用 [1]。\n- 片段[4]和[5]：使用 GPAW（基于 PAW 方法，集成于 ASE），同样采用 PBE 交换关联泛函 [4][5]。\n\n因此，证据中提到的软件为 VASP 5.4 和 GPAW，泛函方法均为 PBE [1][4][5]。",
+      "latency_ms": {
+        "embed_ms": 68.93,
+        "search_ms": 91.42,
+        "rerank_ms": 1560.23,
+        "total_ms": 4523.91,
+        "gate_ms": 1690.77,
+        "generate_ms": 1035.1,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0003",
+      "query": "做电子结构模拟时，用的是哪个计算程序和哪种处理电子交换关联的方法？",
+      "request_id": "b8fa2425-cf0e-4723-91e5-e13a51128a1a",
+      "gate": "full",
+      "answer": "计算程序是 VASP 5.4 [3]；电子交换关联采用广义梯度近似（GGA）下的 Perdew-Burke-Ernzerhof（PBE）方法 [3]。",
+      "latency_ms": {
+        "embed_ms": 88.09,
+        "search_ms": 73.96,
+        "rerank_ms": 1270.38,
+        "total_ms": 2947.54,
+        "gate_ms": 865.35,
+        "generate_ms": 608.74,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0004",
+      "query": "Which lithium metal surface is least prone to pitting during discharge according to the study?",
+      "request_id": "d4dfcf40-09ec-4811-8890-76349d5ae72c",
+      "gate": "full",
+      "answer": "根据该研究，在低米勒指数表面中，(111) 表面最不容易出现点蚀问题 [1]。",
+      "latency_ms": {
+        "embed_ms": 40.77,
+        "search_ms": 117.41,
+        "rerank_ms": 1457.28,
+        "total_ms": 3272.93,
+        "gate_ms": 966.45,
+        "generate_ms": 650.59,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0005",
+      "query": "Which face of lithium metal is most resistant to developing holes and dents when it's being used up in a battery?",
+      "request_id": "5368bda1-1464-4f01-bbf0-07757dd7519d",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 40.45,
+        "search_ms": 84.3,
+        "rerank_ms": 1584.74,
+        "total_ms": 2619.44,
+        "gate_ms": 823.48,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0006",
+      "query": "在(110)晶面中，为什么采用按邻居数量加权平均的方式来处理不同类型的原子间相互作用？",
+      "request_id": "d51931cb-5d68-4a84-8fd2-3e1bc3609704",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 74.95,
+        "search_ms": 78.52,
+        "rerank_ms": 1175.91,
+        "total_ms": 2258.78,
+        "gate_ms": 883.73,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0007",
+      "query": "对于锂的(110)表面，为啥要把各种两两作用混在一起算个平均值，而且还要按周围邻居多少来分配权重？",
+      "request_id": "b34a3220-744c-4780-872e-055b7559164f",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 44.06,
+        "search_ms": 102.37,
+        "rerank_ms": 1196.12,
+        "total_ms": 2077.83,
+        "gate_ms": 698.9,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0008",
+      "query": "哪些研究论文介绍了GPAW软件的电子结构计算方法？",
+      "request_id": "015e8e77-47eb-47ca-a61a-dec4409f0d47",
+      "gate": "partial",
+      "answer": "资料中仅有一篇论文明确介绍了 GPAW 软件的电子结构计算方法：Enkovaara 等人题为 “Electronic structure calculations with GPAW: a real-space implementation of the projector augmented-wave method” 的论文（J Phys: Condens Matter 2010, 22, 253202）[1]。此外，片段[5]提到其计算使用 PAW 代码 GPAW，但未给出该软件的专门方法学论文引用[5]。\n\n资料中没有找到其他介绍 GPAW 电子结构计算方法的论文；现有证据仅覆盖上述部分",
+      "latency_ms": {
+        "embed_ms": 59.9,
+        "search_ms": 78.21,
+        "rerank_ms": 1206.77,
+        "total_ms": 4252.8,
+        "gate_ms": 1330.88,
+        "generate_ms": 1505.85,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0009",
+      "query": "哪篇文献讲了用GPAW做电子结构模拟的具体做法？",
+      "request_id": "1c5dbca4-7ffb-4d95-8227-a4af7737c2b8",
+      "gate": "full",
+      "answer": "资料中没有找到专门讲述“用GPAW做电子结构模拟具体做法”的文献条目。片段中仅出现GPAW作为计算工具的描述：本文使用DFT结合PBE泛函，在PAW代码GPAW中计算相互作用参数[4][5]；参考文献列表中有GPAW相关文献（Enkovaara等，J Phys: Condens Matter 2010, 22, 253202）[1][3]，但片段未说明该文献具体讲述了GPAW电子结构模拟的做法。",
+      "latency_ms": {
+        "embed_ms": 62.64,
+        "search_ms": 73.65,
+        "rerank_ms": 1403.36,
+        "total_ms": 4014.39,
+        "gate_ms": 1352.04,
+        "generate_ms": 1053.82,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0010",
+      "query": "How was the interaction parameter ϵVV − ϵLL estimated using DFT calculations with vacancies?",
+      "request_id": "f923aa13-6b18-450e-bbb7-20dea76e89d8",
+      "gate": "partial",
+      "answer": "资料中可以确认该量的估计思路，但不足以给出完整计算式或数值结果。\n\n- 通过在体系中引入单个空位，可评估每个晶面的 ϵVL−ϵLL：单空位体系与完美体系的能量差满足 Esingle vacancy−Epristine = z(ϵVL−ϵLL) [1]。\n- 随后在第一个空位邻近再引入第二个空位，可估计 ϵVV−ϵLL：Etwo vacancies−Epristine = 2(z−1)(ϵVL−ϵLL) + (ϵVV−ϵLL) [1]。\n- 这些DFT计算使用PBE泛函、PAW方法GPAW代码，表面 slab 至少4层、底部2层固定以模拟体相锂，并采用10 Å真空、0.16 Å实空间网格和k点密",
+      "latency_ms": {
+        "embed_ms": 58.68,
+        "search_ms": 96.03,
+        "rerank_ms": 1464.09,
+        "total_ms": 5223.36,
+        "gate_ms": 1138.71,
+        "generate_ms": 2418.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0011",
+      "query": "What method was used to figure out the energy difference between two nearby vacancies and a perfect crystal?",
+      "request_id": "5d42da37-4a59-45d7-8c27-97d8fe5b9256",
+      "gate": "full",
+      "answer": "资料中给出了相关方法：用密度泛函理论（DFT）计算，先构建只含一个空位的体系，由 E单空位−E完美晶体 = z(ϵVL−ϵLL) 得到 ϵVL−ϵLL；再在第一个空位旁加入第二个空位，由 E双空位−E完美晶体 = 2(z−1)(ϵVL−ϵLL) + (ϵVV−ϵLL) 估算 ϵVV−ϵLL，进而得到完整相互作用参数 [2]。",
+      "latency_ms": {
+        "embed_ms": 101.96,
+        "search_ms": 76.16,
+        "rerank_ms": 1378.54,
+        "total_ms": 3572.96,
+        "gate_ms": 990.4,
+        "generate_ms": 956.84,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0012",
+      "query": "Perdew、Burke 和 Ernzerhof 在 1996 年提出的 GGA 简化方法发表在哪个期刊上？",
+      "request_id": "42bd4c1f-7e24-486a-890d-816c29e2558a",
+      "gate": "full",
+      "answer": "Perdew、Burke 和 Ernzerhof 在 1996 年提出的 GGA 简化方法发表在 **Phys Rev Lett** 上 [1]。",
+      "latency_ms": {
+        "embed_ms": 55.78,
+        "search_ms": 79.39,
+        "rerank_ms": 1324.15,
+        "total_ms": 3254.85,
+        "gate_ms": 1036.56,
+        "generate_ms": 701.11,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0013",
+      "query": "那篇把广义梯度近似变简单的论文，是登在什么物理类杂志上的？",
+      "request_id": "73801932-231f-43b0-8f1c-d7bbd4466c0d",
+      "gate": "full",
+      "answer": "该论文发表在 **Phys. Rev. Lett.**（《物理评论快报》）上 [1]。依据是参考文献条目：Perdew, J. P.; Burke, K.; Ernzerhof, M. \"Generalized Gradient Approximation Made Simple.\" *Phys Rev Lett* 1996, 77, 3865-3868 [1]。",
+      "latency_ms": {
+        "embed_ms": 55.67,
+        "search_ms": 79.99,
+        "rerank_ms": 1143.33,
+        "total_ms": 3690.86,
+        "gate_ms": 1131.5,
+        "generate_ms": 1208.34,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0014",
+      "query": "上海合作组织如何体现‘上海精神’在解决地区和国际问题中的作用？",
+      "request_id": "2e4ab8f2-b287-4250-bd06-36cfdf04d0c6",
+      "gate": "partial",
+      "answer": "**结论：** 根据现有片段，“上海精神”在解决地区和国际问题中的作用主要体现在主张以和平方式解决地区和国际问题，并通过政治互信、睦邻友好与多边合作发挥凝聚作用；但片段未系统说明具体案例或完整机制，相关内容不完整。\n\n**依据：**\n- 上海合作组织前秘书长阿利莫夫表示，“上海精神”主张以和平方式解决地区和国际问题，呼应国际社会共同心声 [1][2]。\n- 上海合作组织始终以“上海精神”为指引，巩固政治互信，加强睦邻友好，支持成员国维护和平、安全与稳定，展现出强大凝聚力 [1][2]。\n- 吉尔吉斯斯坦前驻华大使巴克特古洛娃表示，上海合作组织秉持“上海精神”，已成为推动地区多边合作的重要平台，",
+      "latency_ms": {
+        "embed_ms": 51.27,
+        "search_ms": 73.11,
+        "rerank_ms": 920.47,
+        "total_ms": 5044.46,
+        "gate_ms": 2261.22,
+        "generate_ms": 1703.07,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0015",
+      "query": "上合组织用什么方式来处理区域和全球的矛盾与争端？",
+      "request_id": "515ea1b5-d348-4a90-9bcf-6365f4b3ce35",
+      "gate": "partial",
+      "answer": "资料中可确认的处理方式是以和平方式解决地区和国际问题，并主张团结协作、践行真正的多边主义；但片段未完整覆盖上合组织处理区域和全球矛盾与争端的所有机制和具体方式。\n\n依据如下：\n- “上海精神”主张以和平方式解决地区和国际问题，呼应国际社会共同心声 [4][6]。\n- 峰会成果体现真正的多边主义，与推动构建人类命运共同体理念相契合 [4][6]。\n- 习近平主席表示中国始终坚持真正的多边主义，支持联合国在国际事务中发挥核心作用 [1][7]。\n- 上合组织被描述为变乱交织世界中的一支稳定力量，其扩容意味着和平发展力量的增长 [5]。\n\n资料中没有找到关于上合组织处理争端的具体操作机制（如调解程序",
+      "latency_ms": {
+        "embed_ms": 89.67,
+        "search_ms": 109.84,
+        "rerank_ms": 906.72,
+        "total_ms": 4276.84,
+        "gate_ms": 1638.44,
+        "generate_ms": 1483.95,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0016",
+      "query": "习近平主席在上海合作组织阿斯塔纳峰会上提出的'五个共同家园'具体指哪些方面？",
+      "request_id": "7b5f34dc-0305-4e0e-b275-4b499da8722c",
+      "gate": "full",
+      "answer": "习近平主席提出的“五个共同家园”具体指：团结互信的共同家园、和平安宁的共同家园、繁荣发展的共同家园、睦邻友好的共同家园、公平正义的共同家园 [1][2]。",
+      "latency_ms": {
+        "embed_ms": 78.21,
+        "search_ms": 173.34,
+        "rerank_ms": 933.45,
+        "total_ms": 2322.08,
+        "gate_ms": 631.0,
+        "generate_ms": 438.18,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0017",
+      "query": "中方在上合组织峰会上提到要共建哪五类合作目标？",
+      "request_id": "c8f74f87-59f1-4855-951b-97636db2c03d",
+      "gate": "full",
+      "answer": "中方在上合组织峰会上提出建设“五个共同家园”，即：团结互信的共同家园、和平安宁的共同家园、繁荣发展的共同家园、睦邻友好的共同家园、公平正义的共同家园 [1][2]。",
+      "latency_ms": {
+        "embed_ms": 55.81,
+        "search_ms": 80.13,
+        "rerank_ms": 711.94,
+        "total_ms": 2106.26,
+        "gate_ms": 758.48,
+        "generate_ms": 458.31,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0018",
+      "query": "中国在上海合作组织中扮演什么角色？",
+      "request_id": "b7d9a423-4f19-4dd6-875b-abdb158c25ca",
+      "gate": "full",
+      "answer": "中国在上海合作组织中扮演重要推动者和建设性力量的角色。\n\n依据如下：\n- 中国是上合组织发展、国际影响力提升的“有力推动者”，各方期待中方同各方一起推动上合组织成为维护地区和全球和平稳定与繁荣的建设性力量 [1][2]。\n- 中国为推动上合组织发展、促进地区和平稳定作出了重要贡献 [1][2]。\n- 中国积极推动上合组织发展、促进地区和平稳定，为团结“全球南方”、推动构建更加公正合理的国际秩序发挥关键作用 [3][4]。\n- 中国接任轮值主席国，并将主办峰会，被寄予推动上合组织成为成员国共同繁荣振兴可靠依托的厚望 [1][2][7]。",
+      "latency_ms": {
+        "embed_ms": 48.04,
+        "search_ms": 90.8,
+        "rerank_ms": 818.52,
+        "total_ms": 3433.12,
+        "gate_ms": 1053.45,
+        "generate_ms": 1384.73,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0019",
+      "query": "中国在上合组织里起什么作用？",
+      "request_id": "13c6bf61-3299-43cf-a104-2d512831ac42",
+      "gate": "full",
+      "answer": "中国在上合组织中发挥重要作用，被视为本组织发展、国际影响力提升的有力推动者[5][6]。具体而言：\n\n- 中国积极推动上合组织发展、促进地区和平稳定，为团结“全球南方”、推动构建更加公正合理的国际秩序发挥关键作用[3][4]。\n- 中国接任轮值主席国，时隔7年再次担任主席国，并将主办上合组织峰会[5][6]。\n- 中方愿同地区各国一道，继续弘扬“上海精神”，把稳正确方向，将上合组织打造为成员国实现共同繁荣振兴的可靠战略依托[3][4]。\n- 中国提出的全球发展倡议、全球安全倡议、全球文明倡议等与上合组织关注的安全与发展议题相契合[5][6]。\n- 吉尔吉斯斯坦学者表示，中国为推动上合组织发展、",
+      "latency_ms": {
+        "embed_ms": 45.91,
+        "search_ms": 101.93,
+        "rerank_ms": 949.97,
+        "total_ms": 3681.11,
+        "gate_ms": 1114.54,
+        "generate_ms": 1433.08,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0020",
+      "query": "中国和塔吉克斯坦宣布建立什么类型的战略合作关系？",
+      "request_id": "9f178285-1bb2-4007-aeb1-92dfb6af3e66",
+      "gate": "full",
+      "answer": "中国和塔吉克斯坦宣布建立**新时代中塔全面战略合作伙伴关系**。[1][2]",
+      "latency_ms": {
+        "embed_ms": 69.55,
+        "search_ms": 69.75,
+        "rerank_ms": 920.44,
+        "total_ms": 2144.72,
+        "gate_ms": 693.13,
+        "generate_ms": 357.49,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0021",
+      "query": "中塔两国这次决定升级成哪一类长期合作模式？",
+      "request_id": "3f92a6c6-21b8-4a4b-b899-cae7358dbbc0",
+      "gate": "full",
+      "answer": "中塔两国决定建立**新时代中塔全面战略合作伙伴关系**，并携手构建**世代友好、休戚与共、互利共赢的中塔命运共同体**。[1][2]",
+      "latency_ms": {
+        "embed_ms": 60.69,
+        "search_ms": 77.33,
+        "rerank_ms": 686.67,
+        "total_ms": 2547.86,
+        "gate_ms": 816.71,
+        "generate_ms": 863.79,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0022",
+      "query": "人类命运共同体理念是在哪次上合组织峰会上首次写入成果宣言的？",
+      "request_id": "ba60fd4f-63d8-48c3-a0ea-b33d895308c1",
+      "gate": "full",
+      "answer": "人类命运共同体理念是在2018年上合组织青岛峰会上首次写入成果宣言的，该峰会“确立构建人类命运共同体的共同理念”写入成果宣言。[1][2]",
+      "latency_ms": {
+        "embed_ms": 56.93,
+        "search_ms": 80.14,
+        "rerank_ms": 871.21,
+        "total_ms": 3010.79,
+        "gate_ms": 1140.13,
+        "generate_ms": 794.67,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0023",
+      "query": "上合组织哪一年在青岛开会时把共建人类命运共同体定为共同目标？",
+      "request_id": "1536e2f0-d62a-4cb3-9048-d2fd32719c1d",
+      "gate": "full",
+      "answer": "2018年上合组织青岛峰会将“确立构建人类命运共同体的共同理念”写入成果宣言[1][2]。",
+      "latency_ms": {
+        "embed_ms": 57.47,
+        "search_ms": 65.83,
+        "rerank_ms": 930.82,
+        "total_ms": 2277.42,
+        "gate_ms": 695.6,
+        "generate_ms": 491.31,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0024",
+      "query": "绿证的环境权益属性能否直接参与碳市场交易？",
+      "request_id": "2072bafd-8977-4788-b412-e0784200b810",
+      "gate": "partial",
+      "answer": "**结论：资料中未明确说明绿证的环境权益属性是否可以直接参与碳市场交易，该问题目前仍处于\"有待观察\"状态。**\n\n依据如下：\n\n1. 绿证环境权益属性的认定主要由国家发改委、财政部、国家能源局进行，但这三部门并不主管碳市场，因此\"绿证的环境权益是否可以参与到碳市场中有待观察\" [1]。\n\n2. 当前绿证的环境属性究竟是在绿证市场变现还是在碳市场变现\"还尚不清晰\"；此前生态环境部明确海上风电、光热可通过CCER在碳市场变现，但剩余可再生能源电力只能通过绿证变现 [2]。\n\n3. 有专家呼吁在制定实施细则时充分考虑两个市场的衔接，并\"加快推进绿证与全国碳排放权交易机制、温室气体自愿减排交易机制的衔",
+      "latency_ms": {
+        "embed_ms": 59.22,
+        "search_ms": 107.35,
+        "rerank_ms": 914.33,
+        "total_ms": 5201.83,
+        "gate_ms": 1843.76,
+        "generate_ms": 2242.72,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0025",
+      "query": "绿证算不算碳市场里能用的减排凭证？",
+      "request_id": "d80463c6-d06c-4240-a87d-f81eb4779f76",
+      "gate": "partial",
+      "answer": "**结论：资料中没有找到明确统一的答案。** 现有证据显示，绿证能否作为碳市场中的减排凭证尚无定论，且存在争议。\n\n**依据：**\n\n1. **属性定位本身未明确。** 有专家表示，当前绿证的环境属性尚不明晰，绿电的碳排放量要么被简单认定为零，要么不单独考虑碳排放量，绿证属性定位亟待进一步明确 [4]。绿证虽是可再生能源电量环境属性的唯一证明，但\"环境属性究竟是指什么\"仍待厘清 [2]。\n\n2. **认定为\"减排量\"存在争议。** 若将绿证环境属性认定为减排量，其用途就与CCER一致，不仅可能出现\"漂绿\"风险，还会造成碳排放的重复计算问题 [1]。同时，海上风电、光热并网等项目已纳入CCER范",
+      "latency_ms": {
+        "embed_ms": 99.11,
+        "search_ms": 75.86,
+        "rerank_ms": 969.99,
+        "total_ms": 6403.46,
+        "gate_ms": 1785.8,
+        "generate_ms": 3433.41,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0026",
+      "query": "绿证的环境属性如何与碳市场衔接以实现环境价值变现？",
+      "request_id": "e4360645-c506-42c0-9571-abb4ee394d5f",
+      "gate": "partial",
+      "answer": "绿证环境属性与碳市场衔接的核心障碍在于环境属性认定标准尚未明确，导致变现路径不清。具体而言：\n\n**衔接的必要性**：绿证的环境属性究竟在绿证市场变现还是在碳市场变现尚不清晰；若要明晰绿证的环境权益属性，需打通绿证市场与碳市场的连接，且需要更高一级政府部门协调 [1]。只有明确环境属性、使可再生能源的环境属性在所有市场实现一致性，碳排放因子才能准确更新，电-碳协同的健康体系才能搭建起来 [1]。\n\n**认定争议**：绿证环境属性被认定为\"减排量\"还是\"零排放\"存在争议——认定为减排量会与CCER用途一致，可能引发\"漂绿\"风险和碳排放重复计算；认定为相对合理的\"零排放\"，则因海上风电、光热已纳入",
+      "latency_ms": {
+        "embed_ms": 127.95,
+        "search_ms": 115.46,
+        "rerank_ms": 1068.97,
+        "total_ms": 6457.34,
+        "gate_ms": 2628.0,
+        "generate_ms": 2477.85,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0027",
+      "query": "绿色电力证书的环保好处怎么才能在卖碳的地方也得到认可和使用？",
+      "request_id": "f2030d71-8f69-4bf3-a146-68eb5dd96401",
+      "gate": "partial",
+      "answer": "**结论：** 资料显示，绿证环境属性要在碳市场获得认可和使用，核心障碍在于环境属性定位不明、绿证市场与碳市场尚未打通；受访专家提出了明确认定标准、推进机制衔接、打通电—碳协同壁垒等方向，但具体实施细则尚未出台，资料中没有找到已落地的完整方案。\n\n**依据与要点：**\n\n1. **前提问题：环境属性本身尚未明晰。** 有专家指出，从相关文件表述看，还未明确绿证的环境属性究竟是减排量还是零碳排放，而这决定着未来绿电、绿证在碳市场将如何认定 [6]。定位不明、系统体系复杂，绿证环境属性还需进一步研究 [4]。\n\n2. **两个市场衔接机制缺失。** 当前绿证环境属性究竟在绿证市场变现还是在碳市场变",
+      "latency_ms": {
+        "embed_ms": 117.3,
+        "search_ms": 83.55,
+        "rerank_ms": 1086.48,
+        "total_ms": 6524.6,
+        "gate_ms": 1955.69,
+        "generate_ms": 3242.1,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0028",
+      "query": "极目系列传感器突破了哪些共性核心技术？",
+      "request_id": "44db6fda-1361-4e05-89e8-59cd855e33b2",
+      "gate": "full",
+      "answer": "极目系列传感器突破了宽频大量程磁场/电流、电场/电压非侵入式测量技术和自取能无线通信共性核心技术 [1]。",
+      "latency_ms": {
+        "embed_ms": 120.31,
+        "search_ms": 69.46,
+        "rerank_ms": 999.52,
+        "total_ms": 2649.19,
+        "gate_ms": 866.06,
+        "generate_ms": 526.86,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0029",
+      "query": "极目传感器在测量和供电通信方面有哪些关键技术创新？",
+      "request_id": "ec249358-6888-42b8-b905-b6047040ec2c",
+      "gate": "partial",
+      "answer": "结论：根据现有片段，“极目”系列传感器在测量与供电通信方面的关键技术创新可归纳为：非侵入式测量和自取能无线通信。但片段对具体技术细节的覆盖不完整。\n\n依据：\n- 测量方面：片段提到“极目”系列传感器突破了宽频大量程磁场/电流、电场/电压非侵入式测量技术[1]；其中“极目-P”实现了电流非侵入式等电位测量由“监测”向“保护”的跨越[1]。\n- 供电通信方面：片段提到其突破自取能无线通信共性核心技术[1]；“极目-D”具备自取能能力，可将电缆中电流信息采集、计算、传输到信息系统[1]。\n\n不完整说明：片段未给出宽频大量程测量、非侵入式电场/电压测量、自取能无线通信的具体实现原理、参数或电路/通信架",
+      "latency_ms": {
+        "embed_ms": 53.6,
+        "search_ms": 90.29,
+        "rerank_ms": 913.3,
+        "total_ms": 4380.62,
+        "gate_ms": 1456.7,
+        "generate_ms": 1805.07,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0030",
+      "query": "碱性水电解槽还有多少降本空间？",
+      "request_id": "07a8d573-f165-4456-a489-0fc1ccf24696",
+      "gate": "partial",
+      "answer": "碱性水电解槽的降本空间有限，因为其成本构成中原材料占绝大部分，成本更多取决于原材料价格；镍隔膜、垫片、催化剂等原材料价格均呈刚性，稀有金属价格也难以大幅下降，当前碱性水电解槽价格已被尽量压低，接下来的关键是把品质做好、解决行业安全性痛点[1]。\n\n需要说明：现有证据仅覆盖碱性水电解槽降本空间有限这一判断及其成本原因，未给出具体的降本幅度或剩余空间数值，资料中没有找到相关量化数据。",
+      "latency_ms": {
+        "embed_ms": 82.53,
+        "search_ms": 81.9,
+        "rerank_ms": 1035.75,
+        "total_ms": 4370.7,
+        "gate_ms": 1893.24,
+        "generate_ms": 1224.46,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0031",
+      "query": "现在做碱性制氢设备还能不能更便宜些？",
+      "request_id": "47abf997-c441-40e6-a535-11f6d7a0c2c5",
+      "gate": "partial",
+      "answer": "结论：碱性水电解槽的降本空间有限，价格已尽量压低，进一步大幅降价较难；但资料未给出具体降价幅度或未来价格预测。\n\n依据：\n- 王法根表示，碱性水电解槽成本构成中原材料占绝大部分，成本更多取决于原材料价格；镍隔膜、垫片、催化剂等原材料价格刚性，稀有金属价格也难以大幅下降，现在的碱性水电解槽价格已被尽量压低 [1]。\n- 他同时提到，接下来关键是把电解槽品质做好、解决行业安全性痛点 [1]。\n- 关于降本路径，资料仅提到大型化是降低全生命周期制氢成本的重要手段之一 [7]，以及未来两种技术降本空间都将有限 [2]。\n\n资料中没有找到：碱性制氢设备未来具体还能降价多少、降价时间表，以及除大型化外的具",
+      "latency_ms": {
+        "embed_ms": 69.21,
+        "search_ms": 82.08,
+        "rerank_ms": 862.41,
+        "total_ms": 4447.85,
+        "gate_ms": 1401.19,
+        "generate_ms": 1994.42,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0032",
+      "query": "2024年全球LNG供应增速预计是多少，与2016至2020年相比如何？",
+      "request_id": "e363d4aa-70be-4540-803f-34be30e7dcb4",
+      "gate": "full",
+      "answer": "2024年全球LNG供应有望增长3.5%，低于2016至2020年间的8%增速[1]。",
+      "latency_ms": {
+        "embed_ms": 86.46,
+        "search_ms": 78.36,
+        "rerank_ms": 1100.04,
+        "total_ms": 2907.1,
+        "gate_ms": 1196.9,
+        "generate_ms": 408.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0033",
+      "query": "今年全球液化天然气的产量增长速度大概有多少，比过去五年平均涨得快还是慢？",
+      "request_id": "6e16311c-5e78-433c-954b-ab66dc398e29",
+      "gate": "partial",
+      "answer": "资料中没有找到\"今年\"（即当前年份）全球液化天然气产量增速的直接数据，因此无法给出今年的具体增速，也无法直接判断其与过去五年平均水平的快慢对比。\n\n可参考的相关信息：\n- 国际能源署指出，2024年全球LNG供应有望增长3.5%，低于2016至2020年间的8%增速 [1]。\n- 2023年全球LNG贸易量增长2.1%，超过4.01亿吨 [1]。\n\n以上数据分别对应2024年预测和2023年实际值，并非\"今年\"产量增速，且片段中未提供过去五年平均增速的完整口径，故不能据此拼出确定结论。",
+      "latency_ms": {
+        "embed_ms": 51.57,
+        "search_ms": 101.77,
+        "rerank_ms": 1043.65,
+        "total_ms": 4493.73,
+        "gate_ms": 1951.52,
+        "generate_ms": 1311.76,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0034",
+      "query": "美国可再生能源发展面临哪些主要障碍？",
+      "request_id": "d52d47d1-fdc0-4ecd-bec1-2bd20097831a",
+      "gate": "partial",
+      "answer": "美国可再生能源发展的主要障碍，据现有资料包括：\n\n1. **变压器供应短缺**：这是最严重的问题，美国变压器生产能力不足以满足日益增长的可再生能源需求[1]。\n2. **制造能力与基础设施不足**：变压器制造需要专业特定技能和大量资金，翻新或新建设施成本高，且美国现有基础设施落后、过时[1]。\n3. **监管与物流障碍**：新建制造设施须经过漫长许可程序，材料和成品运输也面临各种障碍，导致难以按时交付[1]。\n4. **太阳能电池板回收处置问题**：达到生命周期的电池板数量不断攀升，但缺乏相关回收技术与监管措施，大量废弃电池板无法回收[1]。\n\n**不完整之处**：证据片段仅来自一篇报道[1]",
+      "latency_ms": {
+        "embed_ms": 78.18,
+        "search_ms": 65.25,
+        "rerank_ms": 991.41,
+        "total_ms": 4600.35,
+        "gate_ms": 1510.01,
+        "generate_ms": 1891.94,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0035",
+      "query": "现在美国搞风能太阳能，为啥很多项目干不下去？",
+      "request_id": "e303d877-2fc7-47ee-8bd1-ff3af24e752b",
+      "gate": "partial",
+      "answer": "美国风能、太阳能项目推进受阻，资料中明确提到的原因集中在变压器短缺和太阳能电池板回收处置两方面，但资料未覆盖美国可再生能源项目受阻的全部原因。\n\n**1. 变压器供应短缺是最突出的问题**\n美国现有变压器生产能力不足以满足日益增长的可再生能源需求[1]。具体制约包括：供应商数量虽有增加，但仍不足以满足变压器制造商的需求[1]；制造变压器需要专业特定技能和大量资金，翻新或新建设施成本很高，且美国基础设施已经落后和过时[1]；监管政策也形成阻碍，新制造设施须经过漫长许可程序，材料和成品运输还面临各种障碍，导致难以按时交付[1]。变压器是保障可再生能源电力顺利输配的关键设备，许多项目因此被搁置[1]",
+      "latency_ms": {
+        "embed_ms": 72.54,
+        "search_ms": 61.65,
+        "rerank_ms": 951.03,
+        "total_ms": 4618.76,
+        "gate_ms": 1265.88,
+        "generate_ms": 2219.03,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0036",
+      "query": "沙特可再生能源地理调查项目将安装多少个测量站？",
+      "request_id": "80e66912-d215-4f6f-acfc-fbd077a5748f",
+      "gate": "full",
+      "answer": "沙特可再生能源地理调查项目预计将安装1200个测量站[1]。",
+      "latency_ms": {
+        "embed_ms": 93.15,
+        "search_ms": 66.82,
+        "rerank_ms": 950.56,
+        "total_ms": 2260.15,
+        "gate_ms": 671.07,
+        "generate_ms": 443.18,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0037",
+      "query": "沙特打算建多少个用来测太阳能和风能的监测点？",
+      "request_id": "433ec1ed-f437-4f41-b299-22c93652a52f",
+      "gate": "full",
+      "answer": "沙特计划安装 **1200 个测量站**，用于太阳能和风能资源测量 [1]。",
+      "latency_ms": {
+        "embed_ms": 54.09,
+        "search_ms": 73.52,
+        "rerank_ms": 705.15,
+        "total_ms": 2215.46,
+        "gate_ms": 944.36,
+        "generate_ms": 404.34,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0038",
+      "query": "钱团间堤的总长度是多少，以及它是如何划分责任段的？",
+      "request_id": "e8ebf79f-ef3e-43d9-9537-52a45e0db413",
+      "gate": "full",
+      "answer": "钱团间堤全长14.35公里，被分成13个标段，每个标段按500米分成若干个小段，责任到人，分段把守。[1]",
+      "latency_ms": {
+        "embed_ms": 40.91,
+        "search_ms": 67.85,
+        "rerank_ms": 1015.13,
+        "total_ms": 2506.42,
+        "gate_ms": 711.12,
+        "generate_ms": 603.93,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0039",
+      "query": "这条堤坝一共多长，又是怎么分给不同人负责看守的？",
+      "request_id": "12be7f88-733b-4537-a4df-e4f58077f8ef",
+      "gate": "full",
+      "answer": "钱团间堤全长14.35公里，被分成13个标段，每个标段按500米分成若干个小段，责任到人，分段把守。[1]",
+      "latency_ms": {
+        "embed_ms": 45.1,
+        "search_ms": 69.33,
+        "rerank_ms": 991.47,
+        "total_ms": 2426.26,
+        "gate_ms": 693.83,
+        "generate_ms": 588.72,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0040",
+      "query": "党的最大政治优势是什么？",
+      "request_id": "b75e6836-c886-481a-95d1-988a8d6c151b",
+      "gate": "full",
+      "answer": "党的最大政治优势是密切联系群众。[1]",
+      "latency_ms": {
+        "embed_ms": 48.91,
+        "search_ms": 64.82,
+        "rerank_ms": 863.02,
+        "total_ms": 2279.14,
+        "gate_ms": 895.02,
+        "generate_ms": 369.86,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0041",
+      "query": "党最厉害的看家本领是哪一条？",
+      "request_id": "880bd103-2547-4a48-95e3-33f8745b0f79",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 64.46,
+        "search_ms": 64.88,
+        "rerank_ms": 851.02,
+        "total_ms": 1514.55,
+        "gate_ms": 498.04,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0042",
+      "query": "压缩空气储能电站最关键的智能监测与控制技术是什么？",
+      "request_id": "8d131860-6273-49ea-a0bb-911a450faa47",
+      "gate": "partial",
+      "answer": "资料中能确认的是：压缩空气储能电站最关键的技术之一是储气与发电过程中的智能监测、控制与运行 [1]。中国能建科技公司电力科学研究院独立开发的智能监控（IMC）物理储能控制平台，可对生产进行精准监测和可视化分析，并控制储能设备的启停等，重要测点报警率达到60%以上 [1]。\n\n但资料中没有找到对该“最关键智能监测与控制技术”更具体的技术名称、架构或实现细节的完整说明；片段 [3][4][6] 仅泛泛提及储能智能调度、数字孪生、人工智能融合等方向，不能据此拼成该电站的具体关键技术结论。",
+      "latency_ms": {
+        "embed_ms": 50.16,
+        "search_ms": 80.98,
+        "rerank_ms": 613.44,
+        "total_ms": 3807.71,
+        "gate_ms": 1673.13,
+        "generate_ms": 1356.3,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0043",
+      "query": "储气和发电时，靠什么系统来实时盯住设备运行状况并发出警报？",
+      "request_id": "a5e35b20-22ca-433e-b414-07b807e874f5",
+      "gate": "full",
+      "answer": "储气和发电时，依靠智能监控（IMC）物理储能控制平台来实时监测设备运行状况并发出警报。该平台由中国能建科技公司电力科学研究院独立开发，能够对生产进行精准监测和可视化分析，并控制储能设备的启停等，重要测点报警率达到60%以上。[1]",
+      "latency_ms": {
+        "embed_ms": 72.72,
+        "search_ms": 67.71,
+        "rerank_ms": 973.25,
+        "total_ms": 2832.24,
+        "gate_ms": 861.43,
+        "generate_ms": 822.62,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0044",
+      "query": "为什么在快充快放条件下，锂金属电极界面的动力学行为不能用Butler-Volmer模型准确描述？",
+      "request_id": "7e1e01a2-0ba7-4aaa-b012-e005f72bc64b",
+      "gate": "partial",
+      "answer": "结论：证据表明 Butler-Volmer（BV）模型在高倍率（快充快放）条件下与锂金属电极的实验数据不符，因此不能准确描述该界面的动力学行为；但证据未给出 BV 失效的完整微观机理，以下仅归纳片段中明确提到的原因。\n\n1. **BV 假设转移系数为常数，与实验不符**：BV 模型假定 ln(k_red/k⁰) 与过电位呈线性关系、转移系数 α 为不随电位变化的常数（单电子过程一般取 0.5），但 Savéant 和 Tessier 等人的实验以及许多研究显示存在对线性关系的显著偏离，因此恒定 α 只被视为定性指标，并非普遍适用 [4]。\n\n2. **高倍率下与锂沉积/剥离的伏安数据不兼容**",
+      "latency_ms": {
+        "embed_ms": 58.9,
+        "search_ms": 70.81,
+        "rerank_ms": 1520.15,
+        "total_ms": 7351.34,
+        "gate_ms": 1287.39,
+        "generate_ms": 4354.86,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0045",
+      "query": "锂金属电池在充电和放电速度很快的时候，为啥传统动力学公式算不准界面反应速度？",
+      "request_id": "5675f074-e644-49a3-9ba4-f9f744fcf928",
+      "gate": "partial",
+      "answer": "传统动力学公式（Butler-Volmer）在高倍率充放电下算不准界面反应速度，主要原因是它假设传递系数为常数、反应速率对数与过电位呈线性关系，而实验数据显示高倍率下明显偏离该线性关系 [1][4]。此外，Boyle 等人基于瞬态伏安测量发现显著偏离 Butler-Volmer 动力学，主张改用 Marcus-Hush 动力学，但该实现是低过电位近似，在快充快放条件下会失效 [1]；M-H 与 MHC 模型在低过电位下难以区分，但在较高过电位下预测出现显著偏差 [2]。\n\n证据不完整的部分：片段未给出偏离线性关系的具体物理机制细节（如电子能级分布影响的定量形式），也未提供各模型在高倍率下误差大",
+      "latency_ms": {
+        "embed_ms": 122.13,
+        "search_ms": 76.33,
+        "rerank_ms": 1638.71,
+        "total_ms": 4757.75,
+        "gate_ms": 1256.72,
+        "generate_ms": 1621.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0046",
+      "query": "What is the Butler-Volmer model's expression for the reduction rate constant in terms of overpotential and transfer coefficient?",
+      "request_id": "e71a0119-e2b7-4a02-9964-3c5705ca18e3",
+      "gate": "partial",
+      "answer": "资料中没有找到 Butler-Volmer 模型中还原速率常数以过电位和传递系数表示的完整显式表达式。\n\n片段仅给出以下相关信息：\n\n- BV 形式中定义了 k_red 和 k_ox 分别为还原和氧化反应速率，k_BV^0 为速率常数，η 为施加过电位，α 为传递系数 [1]。\n- BV 模型假定 ln(k_BV^red / k_BV^0) 与过电位 η 呈线性关系，斜率为 -αF/RT，且该斜率与电位无关 [1]。\n- 对于单电子过程，α 通常取常数 0.5 [1]。\n\n但片段未给出 k_red 的具体函数形式（如指数表达式），因此无法完整回答该问题。",
+      "latency_ms": {
+        "embed_ms": 80.85,
+        "search_ms": 67.68,
+        "rerank_ms": 1461.49,
+        "total_ms": 4017.5,
+        "gate_ms": 942.03,
+        "generate_ms": 1428.42,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0047",
+      "query": "How does the Butler-Volmer equation describe how the speed of the reduction reaction changes when you increase the extra voltage applied?",
+      "request_id": "90f64099-67ca-4852-b42b-6a65e2d40e97",
+      "gate": "partial",
+      "answer": "**结论：** 根据所给片段，Butler-Volmer（BV）模型把还原速率写成与过电位 η 相关的指数形式，并假定传递系数 α 为常数（单电子过程一般取 0.5），因此 ln(k_red/k⁰) 与 η 呈线性关系，斜率为 −αF/RT，且该斜率与电位无关 [1]。也就是说，按 BV 模型，增大外加过电位会使还原速率常数按这一固定斜率指数上升 [1]。\n\n**不完整的部分：** 片段没有给出 BV 速率方程（式 2、式 3）的完整显式形式，只描述了其对数线性关系及参数含义 [1]；也没有给出“增大额外电压”时还原速率变化的具体数值或曲线 [1]。此外，片段指出实验（Savéant 与 Te",
+      "latency_ms": {
+        "embed_ms": 62.01,
+        "search_ms": 65.08,
+        "rerank_ms": 1267.54,
+        "total_ms": 4838.7,
+        "gate_ms": 1302.99,
+        "generate_ms": 2103.82,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0048",
+      "query": "What are the advantages of LiFePO4 cathodes for extreme fast charging applications?",
+      "request_id": "23d837c5-324e-41f2-8a96-039547571042",
+      "gate": "partial",
+      "answer": "资料中提到的 LiFePO4 正极优势包括：材料成本较低（6.3 Wh US$⁻¹），低于其他标准正极材料 [1]；在锂金属磷酸盐中具有较高理论容量，且这类材料通常更稳定、循环寿命和日历寿命更长 [1]；LFP 正极的改进提升了比容量和电导率 [1]；电极/电解质界面具有有利的电荷转移动力学，并具备高循环性，使其成为快充和高功率应用的竞争性正极材料 [1]。\n\n但需说明：证据片段没有具体给出 LiFePO4 在“极快充（XFC）”条件下的量化优势或对比数据；[1] 仅称其“for fast charge and high power applications”具有竞争力，未展开 XFC 专属性",
+      "latency_ms": {
+        "embed_ms": 84.37,
+        "search_ms": 67.35,
+        "rerank_ms": 1328.43,
+        "total_ms": 4244.55,
+        "gate_ms": 1242.39,
+        "generate_ms": 1484.36,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0049",
+      "query": "Why is lithium iron phosphate a good choice for batteries that need to charge very quickly?",
+      "request_id": "1fdef738-77a9-4eef-a7f4-289bb003763c",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 67.15,
+        "search_ms": 70.76,
+        "rerank_ms": 1405.23,
+        "total_ms": 2943.38,
+        "gate_ms": 1360.31,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0050",
+      "query": "How do the reorganization energy values from the MHC model compare to those from the M-H model across the four solvents?",
+      "request_id": "9c0ce996-1003-4568-8d30-25e1ddc2716d",
+      "gate": "partial",
+      "answer": "MHC 模型给出的重组能在四种溶剂中均低于 M-H 模型，平均低约 0.12±0.1 eV [1][2]。\n\n具体数值对比如下（单位：eV）[1]：\n- PC：M-H 为 0.33，MHC 为 0.21\n- DEC：M-H 为 0.38，MHC 为 0.25\n- EC:DEC：M-H 为 0.34，MHC 为 0.22\n- EC:DEC w. 10% FEC：M-H 为 0.31，MHC 为 0.19\n\n作者将这一差异归因于 MHC 模型纳入了电子在不同能级上的分布，而 M-H 模型忽略了这一点 [1][2]。此外，本文 M-H 模型的重组能与 Boyle 等报道的 M-H 拟合值相近 [1]",
+      "latency_ms": {
+        "embed_ms": 50.32,
+        "search_ms": 91.23,
+        "rerank_ms": 1273.97,
+        "total_ms": 5159.64,
+        "gate_ms": 2329.29,
+        "generate_ms": 1377.13,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0051",
+      "query": "Do the energy numbers from the MHC method usually come out smaller than those from the M-H method for each of the four liquids?",
+      "request_id": "c972f11f-cde6-4aa0-91d8-91999cc1a1d0",
+      "gate": "partial",
+      "answer": "是的，MHC 方法得到的重组能数值通常小于 M-H 方法，且对四种液体均成立。依据如下：\n\n- 对四种溶剂，MHC 模型的重组能（λMHC）均低于 M-H 模型（λM-H）：PC 为 0.21 vs 0.33 eV，DEC 为 0.25 vs 0.38 eV，EC:DEC 为 0.22 vs 0.34 eV，EC:DEC w. 10% FEC 为 0.19 vs 0.31 eV [1]。\n- 文中明确指出 MHC 模型对全部四种溶剂一致预测更低的重组能，平均低约 0.12±0.1 eV [1][2]。\n\n需要说明的不完整之处：证据片段仅覆盖上述四种溶剂（PC、DEC、EC:DEC、EC:DEC",
+      "latency_ms": {
+        "embed_ms": 99.92,
+        "search_ms": 78.99,
+        "rerank_ms": 1299.59,
+        "total_ms": 4806.14,
+        "gate_ms": 1556.22,
+        "generate_ms": 1691.9,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0052",
+      "query": "Why is the MHC model recommended over the M-H model for lithium electrode kinetics in battery models?",
+      "request_id": "71de0f25-6a99-4032-bb3d-6c1855b2dc34",
+      "gate": "partial",
+      "answer": "结论：作者推荐在电池模型中使用 MHC 模型，主要因为它在高过电位下仍保持物理合理、且预测的重组能更准确；但证据未完整覆盖所有推荐理由的细节。\n\n依据：\n1. M-H 模型是 MHC 模型的低过电位近似，两者在低过电位下不可区分，但在较高过电位下出现显著偏差 [1][3]。\n2. M-H 模型在高过电位下预测电流“反转区”，而 MHC 模型预测平台；因此 M-H 模型在 5C 及以上无法维持充放电 [1][5]。\n3. MHC 模型预测的重组能一贯比 M-H 低约 0.12±0.1 eV，作者将其归因于 MHC 模型纳入了不同能级电子的分布，而 M-H 模型忽略该分布 [1][3]。\n4. 作",
+      "latency_ms": {
+        "embed_ms": 95.06,
+        "search_ms": 82.41,
+        "rerank_ms": 1402.64,
+        "total_ms": 5630.05,
+        "gate_ms": 1350.54,
+        "generate_ms": 2663.9,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0053",
+      "query": "Which model is better for predicting how lithium batteries behave during very fast charging, and why?",
+      "request_id": "0db3559e-bdc7-4eab-b814-c285bb3cba4a",
+      "gate": "full",
+      "answer": "**结论：MHC（Marcus-Hush-Chidsey）模型更适合用于预测锂金属电池在极快充电下的行为。** 依据是：Butler-Volmer 理论在高倍率下与伏安数据不兼容 [1]；M-H 模型是 MHC 模型的低过电位近似，在低过电位下两者无法区分，但在较高过电位下出现显著偏差 [1]；MHC 模型被建议用于电池模型中描述锂电极动力学 [1]。\n\n**依据与原因：**\n- Butler-Volmer 理论在高倍率下与瞬态伏安数据不兼容 [1]。\n- M-H 与 MHC 模型对四种溶剂数据的拟合精度相同，交换电流密度也相近 [1]；但 M-H 是 MHC 的低过电位近似，高过电位下两者预",
+      "latency_ms": {
+        "embed_ms": 105.1,
+        "search_ms": 71.36,
+        "rerank_ms": 1483.13,
+        "total_ms": 5965.56,
+        "gate_ms": 1406.85,
+        "generate_ms": 2830.63,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0054",
+      "query": "冀中能源集团在华北型煤田底板奥灰水防治方面采用了哪些技术手段？",
+      "request_id": "e713a486-f8bf-4012-82ef-9ab16d253670",
+      "gate": "partial",
+      "answer": "资料中仅提到冀中能源集团建立了“矿井水害探测与防控国家矿山安全监察局重点实验室”，并应用多项科研成果，实现了华北型煤田底板奥灰水防治、大型奥灰突水事故基本可防可控 [1]。但片段未具体说明其采用的单项技术手段，因此无法列出详细技术清单——这部分资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 106.0,
+        "search_ms": 94.39,
+        "rerank_ms": 1207.44,
+        "total_ms": 3932.78,
+        "gate_ms": 1531.09,
+        "generate_ms": 926.09,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0055",
+      "query": "大水矿区的这家煤炭企业是怎么防止地下水突然大量涌出的？",
+      "request_id": "3baf8b64-a77d-4a8b-9322-a43b0d5f13dd",
+      "gate": "partial",
+      "answer": "资料中仅能找到部分相关信息：位于大水矿区的冀中能源集团形成了针对不同矿井水害的防治水技术体系和工作标准，并建立了“矿井水害探测与防控国家矿山安全监察局重点实验室”，应用科研成果实现了华北型煤田底板奥灰水防治，使大型奥灰突水事故基本可防可控[1]。\n\n但关于该企业具体如何防止地下水突然大量涌出（如具体技术手段、装备和操作流程），资料中没有找到完整说明。片段仅提到《推广目录》中有多项技术装备针对水害地面超前区域治理、水害监测预警、绿色保水开采等方面[1]，未说明冀中能源集团具体采用了哪些。",
+      "latency_ms": {
+        "embed_ms": 58.39,
+        "search_ms": 89.59,
+        "rerank_ms": 948.59,
+        "total_ms": 3696.54,
+        "gate_ms": 1281.67,
+        "generate_ms": 1284.69,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0056",
+      "query": "《淘汰目录》中针对煤矿的落后设备具体是哪一项？",
+      "request_id": "38a2bbe2-07dd-43e6-af5f-1eccb0bf490c",
+      "gate": "full",
+      "answer": "《淘汰目录》中针对煤矿的落后设备只有“非标准的矿山井下机动运输车辆”1项。[1]",
+      "latency_ms": {
+        "embed_ms": 82.73,
+        "search_ms": 67.63,
+        "rerank_ms": 1043.84,
+        "total_ms": 2595.29,
+        "gate_ms": 842.66,
+        "generate_ms": 525.72,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0057",
+      "query": "这次要淘汰的煤矿用的不合规运输车叫什么名字？",
+      "request_id": "0eddd37d-b73c-4e8f-b6fb-fe87a43c7ce3",
+      "gate": "full",
+      "answer": "这次要淘汰的煤矿不合规运输车叫“非标准的矿山井下机动运输车辆”[1]。",
+      "latency_ms": {
+        "embed_ms": 56.45,
+        "search_ms": 82.71,
+        "rerank_ms": 1062.88,
+        "total_ms": 2372.44,
+        "gate_ms": 597.19,
+        "generate_ms": 538.3,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0058",
+      "query": "我国目前海拔最高的220千伏输变电工程是哪一个？",
+      "request_id": "20e333d1-79a3-45c9-acc3-3510f773df00",
+      "gate": "full",
+      "answer": "我国目前海拔最高的220千伏输变电工程是新疆和田县稀有金属矿产业园区的220千伏输变电工程[1]。该工程最高塔位为5390米，比2020年在西藏吉隆县孔唐拉姆山上组立的220千伏输电铁塔高47.3米，刷新了我国在电网建设领域的新纪录[1]。",
+      "latency_ms": {
+        "embed_ms": 42.11,
+        "search_ms": 71.15,
+        "rerank_ms": 902.38,
+        "total_ms": 2851.68,
+        "gate_ms": 862.85,
+        "generate_ms": 924.28,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0059",
+      "query": "现在国内哪个220千伏的电力工程建在最高的地方？",
+      "request_id": "3759e6db-742e-44b1-be41-b8aeaa706bf5",
+      "gate": "full",
+      "answer": "国内目前海拔最高的220千伏输变电工程是新疆和田县稀有金属矿产业园区的220千伏输变电工程，其最高塔位为5390米，比2020年在西藏吉隆县孔唐拉姆山上组立的220千伏输电铁塔高47.3米，刷新了我国在电网建设领域的新纪录[1]。",
+      "latency_ms": {
+        "embed_ms": 54.21,
+        "search_ms": 70.51,
+        "rerank_ms": 993.98,
+        "total_ms": 3332.25,
+        "gate_ms": 995.87,
+        "generate_ms": 1175.53,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0060",
+      "query": "国网浙江电力与浙江大学共建了哪些联合研究中心？",
+      "request_id": "51ac6d5d-6bd5-456a-a9d4-bc8f81dbe27c",
+      "gate": "partial",
+      "answer": "资料中只提到国网浙江电力与浙江大学**联合成立能源互联网技术研究中心**，并**商议共建海洋输电技术联合研究中心**（后者尚在商议阶段）[1]。除此之外，资料中没有找到其他与浙江大学共建的联合研究中心信息，因此该问题的答案并不完整。",
+      "latency_ms": {
+        "embed_ms": 54.73,
+        "search_ms": 81.33,
+        "rerank_ms": 949.25,
+        "total_ms": 2855.18,
+        "gate_ms": 927.99,
+        "generate_ms": 806.95,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0061",
+      "query": "浙江电力和浙大一起设立了什么类型的研究机构？",
+      "request_id": "c735533f-20ae-4a6a-ba57-21b5022aaf8d",
+      "gate": "full",
+      "answer": "浙江电力与浙江大学联合成立了**能源互联网技术研究中心** [1]。",
+      "latency_ms": {
+        "embed_ms": 51.09,
+        "search_ms": 87.9,
+        "rerank_ms": 966.19,
+        "total_ms": 2271.21,
+        "gate_ms": 624.38,
+        "generate_ms": 493.96,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0062",
+      "query": "阳光之乡声明中提出的'21世纪20年代强化气候行动工作组'将重点推进哪8个方面的具体行动？",
+      "request_id": "8c3727f6-1549-4a04-98e0-d4ced9724cf8",
+      "gate": "partial",
+      "answer": "资料中没有找到完整的8个方面清单。可确认的是：中美两国将于COP28之前及其后在工作组下重点加速8个方面的具体行动，其中包含能源转型、甲烷、循环经济和资源利用效率等热点话题，并特别强调要加强地方合作[1]。其余方面在给定片段中未列出。",
+      "latency_ms": {
+        "embed_ms": 39.22,
+        "search_ms": 103.08,
+        "rerank_ms": 666.99,
+        "total_ms": 2931.17,
+        "gate_ms": 1186.26,
+        "generate_ms": 897.78,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0063",
+      "query": "中美两国在气候合作上新成立的工作组，接下来会优先推动哪些实际落地的事情？",
+      "request_id": "1230b192-f4b9-4421-8141-14577e41f877",
+      "gate": "partial",
+      "answer": "中美新成立的工作组将重点加速8个方面的具体行动，包括能源转型、甲烷、循环经济和资源利用效率等，并特别强调加强地方合作[1]。在可再生能源方面，两国计划从现在到2030年在2020年水平上充分加快部署，以加快煤油气发电替代[2]。在甲烷等温室气体方面，两国将开展务实合作，包括政策对话、技术解决方案交流和能力建设[3]。在碳捕集利用和封存（CCUS）方面，提出到2030年各自推进至少5个工业和能源等领域CCUS大规模合作项目[3]。\n\n需要说明：证据仅提到“8个方面”中的部分领域（能源转型、甲烷、循环经济和资源利用效率、地方合作等），并未完整列出全部8个方面及其具体项目清单，因此无法给出完整的优先",
+      "latency_ms": {
+        "embed_ms": 53.69,
+        "search_ms": 65.83,
+        "rerank_ms": 988.72,
+        "total_ms": 4318.12,
+        "gate_ms": 1386.44,
+        "generate_ms": 1757.33,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0064",
+      "query": "阳光之乡声明中提出的2030年CCUS合作项目目标具体是什么？",
+      "request_id": "d724df9f-d90c-4994-9383-b24a3eadf296",
+      "gate": "full",
+      "answer": "阳光之乡声明提出，到2030年中美两国各自推进至少5个工业和能源等领域CCUS大规模合作项目[1]。",
+      "latency_ms": {
+        "embed_ms": 81.16,
+        "search_ms": 62.22,
+        "rerank_ms": 952.11,
+        "total_ms": 2725.71,
+        "gate_ms": 899.67,
+        "generate_ms": 665.61,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0065",
+      "query": "中美两国计划在2030年前共同推进多少个大规模碳捕集利用和封存项目？",
+      "request_id": "2963a87a-d041-446a-8d7a-8f8f1a02a880",
+      "gate": "full",
+      "answer": "资料中没有找到中美两国计划在2030年前共同推进的大规模碳捕集利用和封存项目数量的明确表述。片段[1]仅提到阳光之乡声明提出“到2030年各自推进至少5个工业和能源等领域CCUS大规模合作项目”的目标[1]，但这是“各自推进”的目标，并非“共同推进”的项目数量。",
+      "latency_ms": {
+        "embed_ms": 51.03,
+        "search_ms": 128.59,
+        "rerank_ms": 927.56,
+        "total_ms": 3091.64,
+        "gate_ms": 656.42,
+        "generate_ms": 1292.37,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0066",
+      "query": "What are the main advantages of using solid-state electrolytes instead of liquid ones in sodium-based batteries?",
+      "request_id": "d3072ccd-c23a-47c6-8089-37e6c546d7da",
+      "gate": "full",
+      "answer": "The main advantages of solid-state electrolytes over liquid ones in sodium-based batteries are: enhanced safety (reduced flammability and harsh chemical handling), wider operating temperature ranges, improved stability against dendrite formation (mitigating short-circuiting and thermal runaway), and",
+      "latency_ms": {
+        "embed_ms": 56.19,
+        "search_ms": 93.72,
+        "rerank_ms": 1679.06,
+        "total_ms": 3300.88,
+        "gate_ms": 569.45,
+        "generate_ms": 864.65,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0067",
+      "query": "Why are solid electrolytes considered safer and better for the environment than liquid ones in sodium batteries?",
+      "request_id": "03dd5949-2c13-4996-a9ae-4c823183412f",
+      "gate": "full",
+      "answer": "Solid electrolytes are considered safer and better for the environment than liquid ones because they reduce flammability and avoid harsh chemical handling [1], and they offer reduced flammability, prevention of solvent leakage, and easier recycling and recovery [3]. They also provide enhanced safety",
+      "latency_ms": {
+        "embed_ms": 46.13,
+        "search_ms": 81.98,
+        "rerank_ms": 1642.86,
+        "total_ms": 4495.88,
+        "gate_ms": 1568.37,
+        "generate_ms": 1118.65,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0068",
+      "query": "为什么钠金属电池采用固态电解质有助于减少对氟化物的依赖？",
+      "request_id": "8f9b9d62-9067-485e-a51b-94649658dd5f",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 60.76,
+        "search_ms": 146.11,
+        "rerank_ms": 1720.49,
+        "total_ms": 2836.3,
+        "gate_ms": 869.77,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0069",
+      "query": "用固体材料做电池电解质，为啥能少用那些难分解又有毒的含氟化学品？",
+      "request_id": "980afc18-e0cd-4cd9-93b5-f70f78c01677",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 39.35,
+        "search_ms": 105.08,
+        "rerank_ms": 1249.3,
+        "total_ms": 2517.53,
+        "gate_ms": 1084.09,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0070",
+      "query": "哪些性能指标对钠离子固态电解质的实际应用至关重要？",
+      "request_id": "bb6f9672-43dd-4274-8712-d0f29d375318",
+      "gate": "full",
+      "answer": "对钠离子固态电解质实际应用至关重要的性能指标包括：离子电导率、Na⁺迁移数、电荷转移电阻、电化学稳定窗口、热稳定性、化学稳定性、电子绝缘性，以及原料可持续性（稀有元素与关键原材料CRMs）。[1][2]\n\n依据：\n- 需满足大离子电导率、大Na⁺迁移数、小阳极/阴极电荷转移电阻、大电化学稳定窗口、大热稳定性、对钠金属/脱钠正负极的有限化学反应性。[1]\n- 室温附近离子电导率通常至少以1 mS·cm⁻¹为目标，以与有机液态电解质竞争并保证合适充放电速率。[1]\n- 还需电子绝缘性和宽电化学稳定窗口，以避免自放电、短路和降解；热稳定性也不可忽视。[1]\n- 固态电解质室温离子电导率通常为10⁻⁵",
+      "latency_ms": {
+        "embed_ms": 50.34,
+        "search_ms": 89.02,
+        "rerank_ms": 1505.02,
+        "total_ms": 4644.66,
+        "gate_ms": 1009.46,
+        "generate_ms": 1949.77,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0071",
+      "query": "判断一种钠离子固态电解质能不能用，主要看哪些方面？",
+      "request_id": "52bdc17a-bc3b-44e0-bef5-ee75ffc8cb65",
+      "gate": "full",
+      "answer": "判断一种钠离子固态电解质能否使用，主要看离子电导率、电化学稳定性、界面接触与稳定性、热稳定性及机械/化学兼容性等；片段还强调需兼顾原材料可持续性。依据如下：\n\n- 需满足多项要求：大离子电导率、大Na⁺迁移数、小的阳极/阴极电荷转移电阻、宽电化学稳定窗口、高热稳定性、对钠金属/脱钠负极/脱钠正极的有限化学反应性 [2]。\n- 离子电导率方面，室温附近通常以至少1 mS·cm⁻¹为目标，以与有机液态电解质竞争并保证合适充放电速率 [2]。\n- 界面方面，固态电解质-电极界面可能出现接触不良，导致电化学兼容性不佳、电荷转移动力学慢和离子电导率小 [2]；界面稳定性也需在高压/低压等苛刻条件下保持 ",
+      "latency_ms": {
+        "embed_ms": 72.09,
+        "search_ms": 77.89,
+        "rerank_ms": 1703.62,
+        "total_ms": 5160.05,
+        "gate_ms": 821.06,
+        "generate_ms": 2451.06,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0072",
+      "query": "为什么硫化物基钠离子导体适合用于柔性电池器件？",
+      "request_id": "f14fbe27-037c-4d29-966a-6437ef90566a",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 77.2,
+        "search_ms": 93.67,
+        "rerank_ms": 1587.23,
+        "total_ms": 3187.36,
+        "gate_ms": 1381.92,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0073",
+      "query": "为啥这类钠离子导电材料能用在可弯曲的电池里？",
+      "request_id": "5d05faf7-6e0e-4ebf-ab8a-0abbeefc7c08",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 42.29,
+        "search_ms": 88.67,
+        "rerank_ms": 1701.89,
+        "total_ms": 2760.01,
+        "gate_ms": 887.25,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0074",
+      "query": "在固态钠电池中，陶瓷-聚合物复合电解质如何通过界面效应提升钠离子电导率？",
+      "request_id": "7159a960-5a85-4ef5-bece-0b5c5853b2cd",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 38.16,
+        "search_ms": 83.94,
+        "rerank_ms": 1511.75,
+        "total_ms": 3034.93,
+        "gate_ms": 1358.43,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0075",
+      "query": "为什么把陶瓷材料加到塑料电解质里能让钠离子跑得更快更稳？",
+      "request_id": "01ac24ef-bfa8-4ab5-b055-bd0fb0b18fdf",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 44.11,
+        "search_ms": 94.29,
+        "rerank_ms": 1694.3,
+        "total_ms": 3055.17,
+        "gate_ms": 1181.96,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0076",
+      "query": "为什么钠合金负极材料能抑制钠枝晶的形成和生长？",
+      "request_id": "eaf6dce4-a3d4-4b38-9b45-56b8d585fe0a",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 46.92,
+        "search_ms": 86.1,
+        "rerank_ms": 1546.65,
+        "total_ms": 2605.81,
+        "gate_ms": 890.33,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0077",
+      "query": "用锡或锑做的钠电池负极，为啥不容易长出针状的钠金属？",
+      "request_id": "b643bbd6-53d5-4dad-b249-15cdde991afd",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 55.8,
+        "search_ms": 80.59,
+        "rerank_ms": 1435.84,
+        "total_ms": 2510.72,
+        "gate_ms": 902.6,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0078",
+      "query": "What is the capacity retention after 50 cycles for the solid-state full cell with Na15Sn4 anode and Na2S cathode?",
+      "request_id": "c1a2775d-3cab-4d50-af35-7a6e9e03a204",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 65.55,
+        "search_ms": 94.74,
+        "rerank_ms": 1443.06,
+        "total_ms": 2346.66,
+        "gate_ms": 708.91,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0079",
+      "query": "How much of its original capacity does the sodium-tin/sodium sulfide battery keep after 50 charge-discharge rounds?",
+      "request_id": "fae79144-3f22-414b-b999-5769a220430d",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 52.27,
+        "search_ms": 92.69,
+        "rerank_ms": 1429.64,
+        "total_ms": 2230.48,
+        "gate_ms": 620.62,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0080",
+      "query": "Na15Sn4负极搭配TiS2正极时，使用不同晶相的Na3SbS4电解质，其室温离子电导率是多少？",
+      "request_id": "b69a3a79-ead7-4837-aced-2b4618afbca0",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 51.75,
+        "search_ms": 77.47,
+        "rerank_ms": 1488.67,
+        "total_ms": 2431.33,
+        "gate_ms": 776.39,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0081",
+      "query": "用锡钠合金做负极、二硫化钛做正极，配上硫锑钠电解质，常温下导电能力数值是多少？",
+      "request_id": "b679c8d0-aff9-4b45-9ec5-607577306f61",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 62.67,
+        "search_ms": 74.12,
+        "rerank_ms": 1493.76,
+        "total_ms": 2475.18,
+        "gate_ms": 807.25,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0082",
+      "query": "钠-氧气电池放电过程中会生成哪些钠的氧化物？",
+      "request_id": "4d3d535b-f238-480e-aad6-a2c5a4949962",
+      "gate": "partial",
+      "answer": "资料中仅明确提到 Na-O₂ 电池以 Na₂O₂ 作为放电产物 [1]，并列出相关反应“2Na + O₂ → Na₂O₂”以及另一条生成 NaO₂ 的反应 [1]。但片段未系统列举放电过程中可能生成的全部钠氧化物，因此完整产物清单在资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 62.56,
+        "search_ms": 129.73,
+        "rerank_ms": 1473.66,
+        "total_ms": 3864.8,
+        "gate_ms": 1284.25,
+        "generate_ms": 879.74,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0083",
+      "query": "钠空气电池在放电时会产生哪几种含钠的氧化物？",
+      "request_id": "524c12ad-991a-4873-8e15-28b0ae9f859a",
+      "gate": "partial",
+      "answer": "资料中仅明确提到一种含钠氧化物放电产物：Na₂O₂（过氧化钠），对应反应 2Na + O₂ → Na₂O₂ [1]。片段表格中还列出了 NaO₂（超氧化钠）作为放电产物，对应反应 Na + O₂ → NaO₂ [1]；此外表格首行出现“Na₂O”字样，但该行文字残缺、反应式不完整，无法据此确认其作为放电产物的完整信息 [1]。\n\n因此，依据现有片段可确认的含钠氧化物为 Na₂O₂ 和 NaO₂，Na₂O 相关信息不完整 [1]。资料中没有找到其他含钠氧化物的记载。",
+      "latency_ms": {
+        "embed_ms": 55.86,
+        "search_ms": 81.14,
+        "rerank_ms": 1725.52,
+        "total_ms": 5400.62,
+        "gate_ms": 1513.95,
+        "generate_ms": 1986.41,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0084",
+      "query": "哪些研究探讨了钠离子电池用硫化物/PVDF-HFP复合电解质在固态钠金属电池中的应用？",
+      "request_id": "17bd3b46-7921-44d1-96fb-74bf6015c97a",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 101.49,
+        "search_ms": 85.49,
+        "rerank_ms": 1669.97,
+        "total_ms": 3467.87,
+        "gate_ms": 1572.82,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0085",
+      "query": "有没有论文讲过把硫化物和PVDF-HFP混合做成超薄电解质，用在钠金属做的固态电池里？",
+      "request_id": "67f6c50b-b10e-4cd8-be16-c822fec4c997",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 48.27,
+        "search_ms": 81.07,
+        "rerank_ms": 1704.05,
+        "total_ms": 3498.25,
+        "gate_ms": 1627.79,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0086",
+      "query": "哪些研究探讨了Na3V2(PO4)2F3作为钠离子电池高压正极材料的电子电导率与界面相容性协同效应？",
+      "request_id": "de3ce1cb-b6ed-4300-bd6a-4efcf8c1c436",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 46.53,
+        "search_ms": 78.42,
+        "rerank_ms": 1753.46,
+        "total_ms": 3521.88,
+        "gate_ms": 1610.22,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0087",
+      "query": "有没有论文分析过磷酸钒钠这种高压电池正极材料，怎样让它的导电性和表面匹配性一起发挥作用？",
+      "request_id": "d3ed1f9f-d918-48e0-b273-185a37339a11",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 56.33,
+        "search_ms": 104.46,
+        "rerank_ms": 1633.93,
+        "total_ms": 2934.18,
+        "gate_ms": 1104.85,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0088",
+      "query": "哪些研究探讨了硼氢化物类电解质在全固态电池中的应用前景？",
+      "request_id": "fd14b334-b936-437d-adc0-e6b942e8f54f",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 51.46,
+        "search_ms": 101.65,
+        "rerank_ms": 1509.1,
+        "total_ms": 3105.45,
+        "gate_ms": 1404.7,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0089",
+      "query": "有没有论文分析硼氢化物材料用作固态电池导电介质的现状和未来可能？",
+      "request_id": "ab649ae1-3c5b-4996-8caf-071741761050",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 57.88,
+        "search_ms": 76.4,
+        "rerank_ms": 1668.46,
+        "total_ms": 2755.65,
+        "gate_ms": 908.33,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0090",
+      "query": "哪些研究探讨了室温固态钠硫电池的实现方法？",
+      "request_id": "2abb5067-6942-4cc5-8abf-daa0ad747439",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 54.96,
+        "search_ms": 87.99,
+        "rerank_ms": 1689.26,
+        "total_ms": 2819.58,
+        "gate_ms": 935.77,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0091",
+      "query": "有没有不用高温就能工作的钠和硫做的充电电池，相关论文有哪些？",
+      "request_id": "ede13984-0ad4-4896-b2b1-688c2f846aee",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 71.79,
+        "search_ms": 82.07,
+        "rerank_ms": 1505.34,
+        "total_ms": 2715.45,
+        "gate_ms": 1023.6,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0092",
+      "query": "中广核能源国际在‘一带一路’能源合作中如何体现绿色动能？",
+      "request_id": "78d0d6fd-aac2-4eb4-af1a-748430ff0ff1",
+      "gate": "full",
+      "answer": "中广核能源国际主要通过绿色清洁能源项目建设、技术标准输出和属地化履责三方面体现绿色动能。\n\n**一、绿色能源项目建设（硬联通）**\n- 公司建设投运了一批气电、风电、光伏、生物质能等清洁能源项目，为当地提供安全、清洁、高效的能源解决方案，助力项目所在国能源转型和绿色发展 [2]。\n- 在马来西亚，中广核 EMPP 电厂于 2022 年全面投产，是东南亚规模最大、发电效率最高的联合循环燃气发电厂，年发电量可满足马来半岛近 10%的年用电量 [2]。\n- 在巴西，自主建设 LDB 风电扩建项目、TN 风电项目，成功将中国成熟风机引入巴西，TN 项目每年可\"点亮\"43 万户巴西家庭 [2]。\n- 近",
+      "latency_ms": {
+        "embed_ms": 47.02,
+        "search_ms": 79.55,
+        "rerank_ms": 725.97,
+        "total_ms": 5911.68,
+        "gate_ms": 2234.56,
+        "generate_ms": 2787.66,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0093",
+      "query": "这家央企在海外能源项目里是怎么推动环保电力发展的？",
+      "request_id": "d05efd87-5514-4f42-b44b-61e01f3a39fe",
+      "gate": "full",
+      "answer": "这家央企（中广核能源国际）在海外主要通过建设运营清洁能源项目、输出技术标准、带动产业链出海等方式推动绿色电力发展，但资料中未直接使用\"环保电力\"这一表述。\n\n**一、建设运营清洁能源项目**\n- 在马来西亚，中广核EMPP电厂于2022年全面投产，是东南亚规模最大、发电效率最高的联合循环燃气发电厂，年发电量可满足马来半岛近10%的年用电量[4]。\n- 在巴西，自主建设LDB风电扩建项目、TN风电项目，将中国成熟风机引入巴西，TN项目每年可\"点亮\"43万户巴西家庭[4]。\n- 在运在建项目遍布马来西亚、孟加拉国、法国、巴西等15个国家，境外控股装机规模超过1100万千瓦[4]。\n- 近五年来为全",
+      "latency_ms": {
+        "embed_ms": 123.66,
+        "search_ms": 97.67,
+        "rerank_ms": 1002.0,
+        "total_ms": 6525.82,
+        "gate_ms": 1943.33,
+        "generate_ms": 3311.71,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0094",
+      "query": "中广核能源国际在东南亚规模最大的联合循环燃气发电厂位于哪个国家，年发电量能满足当地多少比例的用电需求？",
+      "request_id": "7c2bb157-84fe-4c6d-9457-f1b5280ac909",
+      "gate": "full",
+      "answer": "中广核能源国际在东南亚规模最大的联合循环燃气发电厂位于马来西亚，年发电量可满足马来半岛近10%的年用电量。[1]",
+      "latency_ms": {
+        "embed_ms": 129.71,
+        "search_ms": 84.02,
+        "rerank_ms": 995.48,
+        "total_ms": 2548.86,
+        "gate_ms": 772.07,
+        "generate_ms": 532.16,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0095",
+      "query": "中广核在马来西亚建的效率最高的燃气电厂一年能供应马来半岛大约几成的家庭用电？",
+      "request_id": "9af58041-e9c8-4a07-a0f1-eb41955b31cd",
+      "gate": "full",
+      "answer": "资料中没有找到“供应马来半岛家庭用电比例”的表述。可确认的是：中广核马来西亚EMPP电厂于2022年全面投产，是东南亚规模最大、发电效率最高的联合循环燃气发电厂，年发电量可满足马来半岛近10%的年用电量[1]。",
+      "latency_ms": {
+        "embed_ms": 46.43,
+        "search_ms": 71.02,
+        "rerank_ms": 885.3,
+        "total_ms": 2755.6,
+        "gate_ms": 726.91,
+        "generate_ms": 952.31,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0096",
+      "query": "中广核能源国际在国际化经营中如何通过属地化招聘和培养促进当地就业与人才培养？",
+      "request_id": "6f546cfb-e10b-4407-9529-0cb1d7663ff9",
+      "gate": "full",
+      "answer": "中广核能源国际通过属地化招聘和培养优化区域公司人力资源结构，同时带动当地就业和人才培养；目前属地员工占比近90%，近五年为各国提供超过6000个就业岗位[1]。此外，该公司与国内高校签署老挝北部清洁能源基地人才培养合作协议，开展中国特色学徒制人才培养、现场工程师委托联合培养班等合作，为老挝培养数百名新能源领域专业人才[1]。",
+      "latency_ms": {
+        "embed_ms": 44.88,
+        "search_ms": 71.77,
+        "rerank_ms": 992.36,
+        "total_ms": 3320.46,
+        "gate_ms": 949.66,
+        "generate_ms": 1227.2,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0097",
+      "query": "这家公司在海外项目所在国招本地人上班并培训他们，具体做了哪些事来帮当地人找工作和学本事？",
+      "request_id": "b9ee49cd-4c4a-4abd-817d-9786929ef5fc",
+      "gate": "partial",
+      "answer": "该公司在海外项目所在国通过属地化招聘和培养方式，既优化区域公司人力资源结构，又带动当地就业和人才培养[1]。目前该公司属地员工占比近90%，近五年为各国提供超过6000个就业岗位[1]。今年8月，该公司与国内相关高校签署老挝北部清洁能源基地人才培养合作协议，双方将开展中国特色学徒制人才培养、现场工程师委托联合培养班等合作，为老挝培养数百名新能源领域专业人才[1]。\n\n资料中没有找到关于上述招聘和培训之外其他帮助当地人找工作、学本事的具体措施。",
+      "latency_ms": {
+        "embed_ms": 51.11,
+        "search_ms": 69.96,
+        "rerank_ms": 962.74,
+        "total_ms": 3980.15,
+        "gate_ms": 1576.7,
+        "generate_ms": 1239.96,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0098",
+      "query": "呼图壁储气库第十一注气期累计注气量是多少？",
+      "request_id": "54ffb4d1-3fe8-4685-96a9-79cf836df325",
+      "gate": "full",
+      "answer": "呼图壁储气库第十一注气期累计注气29.7亿立方米。[1]",
+      "latency_ms": {
+        "embed_ms": 67.7,
+        "search_ms": 64.79,
+        "rerank_ms": 1112.05,
+        "total_ms": 2525.94,
+        "gate_ms": 763.77,
+        "generate_ms": 482.07,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0099",
+      "query": "新疆那个最大的地下天然气储存设施，最近一个注气周期往里打了多少气？",
+      "request_id": "7e0f98f7-6c8f-4cd5-9735-022546962606",
+      "gate": "full",
+      "answer": "新疆最大的地下天然气储气库（呼图壁储气库）第十一注气期累计注气29.7亿立方米[1]。",
+      "latency_ms": {
+        "embed_ms": 43.74,
+        "search_ms": 126.37,
+        "rerank_ms": 998.93,
+        "total_ms": 2578.29,
+        "gate_ms": 885.8,
+        "generate_ms": 487.55,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0100",
+      "query": "为什么阳极无锂电池能实现最高的比能量？",
+      "request_id": "66d7b7a3-3187-4d49-9f7f-4341dc310d58",
+      "gate": "full",
+      "answer": "阳极无锂电池能实现最高的比能量，是因为它不含过量锂，是锂金属电池的极限情形，从而具有尽可能高的比能量 [1]。此外，阳极无锂电池避免了锂金属箔的处理和制造，因此更简单、更便宜、更安全 [1]。",
+      "latency_ms": {
+        "embed_ms": 52.29,
+        "search_ms": 73.51,
+        "rerank_ms": 1275.16,
+        "total_ms": 2817.57,
+        "gate_ms": 688.13,
+        "generate_ms": 687.69,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0101",
+      "query": "不加额外锂金属的电池，为啥能量密度能达到最高？",
+      "request_id": "f5c1d972-bc3f-4b9e-8b47-325e25f6512c",
+      "gate": "partial",
+      "answer": "不加额外锂金属的电池（即无负极电池，anode-free cells）能量密度能达到最高，是因为它是锂金属电池的极限情形——不包含任何过量锂，从而具有尽可能高的比能量 [1]。此外，无负极设计避免了锂金属箔的处理和制造，因此更简单、更便宜、更安全 [1]。\n\n需要说明：证据片段仅覆盖了上述原因，未提供关于该能量密度上限的具体数值推导或其他影响机制的完整说明。",
+      "latency_ms": {
+        "embed_ms": 43.81,
+        "search_ms": 80.55,
+        "rerank_ms": 1436.99,
+        "total_ms": 4179.4,
+        "gate_ms": 1503.91,
+        "generate_ms": 1075.32,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0102",
+      "query": "为什么锂合金比过渡金属更适合作为无负极电池的集流体？",
+      "request_id": "1d3cc76d-1033-403f-9577-8bc8327596a5",
+      "gate": "partial",
+      "answer": "锂合金比过渡金属更适合作为无负极电池的集流体，主要因为锂合金在锂形核和锂表面扩散方面表现更优，且能提升比能量。依据如下：\n\n- 通过密度泛函理论计算发现，Li合金在锂形核和锂表面扩散方面具有理想特性，是比过渡金属更好的集流体候选材料 [1]。\n- 锂吸附能与锂扩散活化能之间存在相关性，性能最好的集流体表面其锂吸附能应接近零 [1]。\n- 采用Li合金的无负极构型比采用Cu的构型具有更高的比能量（>400 Wh/kg 对比 350 Wh/kg），这部分归因于Cu密度（8.96 g/cc）远高于所提出的候选材料和锂（0.5 g/cc）[1]。\n\n不完整的部分：证据片段未给出锂合金与过渡金属在具体形",
+      "latency_ms": {
+        "embed_ms": 65.39,
+        "search_ms": 73.63,
+        "rerank_ms": 1562.17,
+        "total_ms": 5789.59,
+        "gate_ms": 2252.06,
+        "generate_ms": 1774.65,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0103",
+      "query": "无负极电池里，用什么材料做导电基底能让锂更容易附着和滑动？",
+      "request_id": "a86ba710-412f-45da-98b1-ed31a86b88a7",
+      "gate": "partial",
+      "answer": "结论：证据显示，Li 合金（Li-alloys）作为无负极电池的导电基底（current collector）在锂成核和表面扩散方面表现理想，优于过渡金属；但片段未给出具体合金成分或完整材料清单。\n\n依据：\n- 无负极电池中锂成核发生在导电基底表面，基底表面会显著影响沉积形貌和枝晶形成 [3]。\n- 通过 DFT 计算筛选候选导电基底，评价指标是锂吸附自由能和锂表面扩散势垒 [3]。\n- Li 合金具备理想的锂成核与生长特性，可显著提升比能量 [3]。\n- 最佳性能的基底表面应具有接近零的锂吸附能，且锂吸附能与锂扩散活化能之间存在相关性 [3]。\n\n不完整之处：资料中没有找到具体是哪种 Li ",
+      "latency_ms": {
+        "embed_ms": 99.03,
+        "search_ms": 74.61,
+        "rerank_ms": 1611.54,
+        "total_ms": 5179.61,
+        "gate_ms": 1213.55,
+        "generate_ms": 2137.58,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0104",
+      "query": "Which transition metal surfaces have a lithium surface diffusion activation energy below 0.15 eV?",
+      "request_id": "7e00928e-8552-4ee4-bf9a-0ea278fbc67c",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 84.94,
+        "search_ms": 73.93,
+        "rerank_ms": 1480.25,
+        "total_ms": 2999.91,
+        "gate_ms": 1326.84,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0105",
+      "query": "What metals' surfaces let lithium atoms move across them easily enough to be considered for battery current collectors?",
+      "request_id": "8bb1be2c-b3fa-4bd5-8f7c-b122e4d412fb",
+      "gate": "partial",
+      "answer": "资料中没有找到对“哪些金属表面能让锂原子足够容易地迁移、从而可考虑用作电池集流体”的完整金属清单。可确认的相关信息如下：\n\n- 证据指出，候选集流体需同时具备良好的锂成核与锂表面扩散性能，并用锂吸附自由能和锂表面扩散势垒来筛选 [1]。\n- 计算结果显示，Li-alloys（锂合金）在锂成核和锂表面扩散方面具有理想特性，优于过渡金属集流体 [1]。\n- 证据提到，最佳性能的集流体表面应具有接近零的锂吸附能，并发现锂吸附能与锂扩散活化能之间存在相关性 [1]。\n- 证据还提到铜表面改性（包括过渡金属和碳/石墨烯涂层）可改善库仑效率和锂沉积形貌，但未给出“哪些具体金属表面”满足易迁移标准的完整列表",
+      "latency_ms": {
+        "embed_ms": 48.76,
+        "search_ms": 86.01,
+        "rerank_ms": 1523.85,
+        "total_ms": 5328.97,
+        "gate_ms": 1459.49,
+        "generate_ms": 2176.44,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0106",
+      "query": "Which Li-alloy surface has the lowest activation energy for Li surface diffusion?",
+      "request_id": "95f44146-dc08-42c1-bac6-29b5a67abc9c",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 85.34,
+        "search_ms": 95.37,
+        "rerank_ms": 1594.7,
+        "total_ms": 2786.45,
+        "gate_ms": 978.29,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0107",
+      "query": "What lithium alloy surface lets lithium atoms move across it most easily?",
+      "request_id": "db0d9261-c65c-4b1a-a248-272b52f4cd91",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 58.32,
+        "search_ms": 79.91,
+        "rerank_ms": 1259.89,
+        "total_ms": 2557.81,
+        "gate_ms": 1120.36,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0108",
+      "query": "铜的(111)晶面表面能是多少？",
+      "request_id": "cc6fba23-4488-4884-9c65-f1e639d1133a",
+      "gate": "partial",
+      "answer": "铜的(111)晶面表面能为 **1.40 J/m²** [1]。\n\n说明：该数值来自表 S1（BEEF-vdW 计算值）[1]；证据片段未提供该晶面表面能的实验对照值，也未说明其计算条件细节，这部分资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 38.61,
+        "search_ms": 106.49,
+        "rerank_ms": 1250.48,
+        "total_ms": 3317.08,
+        "gate_ms": 766.21,
+        "generate_ms": 1120.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0109",
+      "query": "铜在原子排列最密的那种表面上，每平方米需要多少焦耳的能量？",
+      "request_id": "9168b9fd-fd6e-456f-8d27-d8ae939f93b0",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 61.14,
+        "search_ms": 69.4,
+        "rerank_ms": 1405.04,
+        "total_ms": 2487.26,
+        "gate_ms": 915.23,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0110",
+      "query": "哈萨克斯坦外交部投资委员会主席如何看待设施联通对两国合作的作用？",
+      "request_id": "78afec69-0c5d-4039-84e8-2e5eddbcc28b",
+      "gate": "full",
+      "answer": "哈萨克斯坦外交部投资委员会主席奥斯潘库洛夫表示，设施联通是推动实现优势互补、促进经济发展的基础；高质量共建\"一带一路\"提高了哈萨克斯坦在亚欧过境运输中的地位；哈方希望更深入参与高质量共建\"一带一路\"，促进两国共同发展繁荣。[1][2]",
+      "latency_ms": {
+        "embed_ms": 61.41,
+        "search_ms": 63.4,
+        "rerank_ms": 704.24,
+        "total_ms": 2503.37,
+        "gate_ms": 869.52,
+        "generate_ms": 768.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0111",
+      "query": "哈方官员觉得交通等基础设施连通对中哈经济合作有啥帮助？",
+      "request_id": "29ce95ec-a773-4133-904b-3d43f286734d",
+      "gate": "full",
+      "answer": "资料中哈方官员就交通等基础设施连通对中哈经济合作的帮助有以下表述：\n\n哈萨克斯坦外交部投资委员会主席奥斯潘库洛夫表示，设施联通是推动实现优势互补、促进经济发展的基础，高质量共建\"一带一路\"提高了哈萨克斯坦在亚欧过境运输中的地位 [1][2]。\n\n此外，哈萨克斯坦第一副总理斯克利亚尔表示，哈中跨境交通基础设施建设等合作成果丰硕 [1][2]。",
+      "latency_ms": {
+        "embed_ms": 44.19,
+        "search_ms": 75.65,
+        "rerank_ms": 910.1,
+        "total_ms": 3098.49,
+        "gate_ms": 1177.59,
+        "generate_ms": 811.14,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0112",
+      "query": "中塔双方在安全领域如何共同打击‘三股势力’？",
+      "request_id": "adf4714d-064d-43b9-9684-76b3d3e81a0f",
+      "gate": "full",
+      "answer": "中塔双方决心进一步加强安全合作，打造两国发展安全屏障，共同严厉打击“东伊运”等“三股势力”，维护两国边境安全，并旗帜鲜明反对第三方干涉两国内政，共同维护本地区安全稳定。[1][2]",
+      "latency_ms": {
+        "embed_ms": 56.92,
+        "search_ms": 63.63,
+        "rerank_ms": 977.1,
+        "total_ms": 3169.97,
+        "gate_ms": 1301.56,
+        "generate_ms": 730.18,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0113",
+      "query": "中国和塔吉克斯坦打算怎么联手对付恐怖组织和分裂势力？",
+      "request_id": "ce3f491f-46c7-4c87-a3bf-3cb411d896d8",
+      "gate": "full",
+      "answer": "中国和塔吉克斯坦打算进一步加强安全合作，共同严厉打击“东伊运”等“三股势力”，并维护两国边境安全[1][2]。双方还决心打造两国发展安全屏障，旗帜鲜明反对第三方干涉两国内政，共同维护本地区安全稳定[1][2]。",
+      "latency_ms": {
+        "embed_ms": 56.52,
+        "search_ms": 100.88,
+        "rerank_ms": 922.43,
+        "total_ms": 3606.79,
+        "gate_ms": 1341.75,
+        "generate_ms": 1150.28,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0114",
+      "query": "习近平主席在访问塔吉克斯坦期间，对上海合作组织的发展方向提出了哪些具体要求？",
+      "request_id": "c27909a8-7dcd-4a3c-a269-31813c31137c",
+      "gate": "partial",
+      "answer": "资料中没有找到习近平主席在访问塔吉克斯坦期间对上海合作组织发展方向提出的具体要求。\n\n需说明：证据[1][2]虽涉及访塔内容，但其中关于上合组织的表述（如“坚守初心，继续高举‘上海精神’旗帜……共同把稳上海合作组织发展方向”）未明确标注为访塔期间提出；证据[3][4][5][6][7]涉及上合组织发展方向的相关表述，但均未说明与访问塔吉克斯坦相关。因此，无法依据现有片段确认该问题的完整答案。",
+      "latency_ms": {
+        "embed_ms": 61.08,
+        "search_ms": 84.01,
+        "rerank_ms": 1023.87,
+        "total_ms": 4044.27,
+        "gate_ms": 1441.15,
+        "generate_ms": 1400.88,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0115",
+      "query": "领导人强调要一起维护上合组织的正确前进方向，还提到要高举什么精神旗帜并互相支持？",
+      "request_id": "7277bf44-9b33-4ae0-b737-158acffcb737",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 59.24,
+        "search_ms": 94.22,
+        "rerank_ms": 931.04,
+        "total_ms": 2157.12,
+        "gate_ms": 1033.42,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0116",
+      "query": "上合组织被习近平主席称为什么？",
+      "request_id": "440f8de8-f541-42cc-8ae7-8e6ef6a2ea3d",
+      "gate": "full",
+      "answer": "习近平主席多次用“家园”“大家庭”来形容上合组织 [1][2]。",
+      "latency_ms": {
+        "embed_ms": 47.06,
+        "search_ms": 97.3,
+        "rerank_ms": 650.98,
+        "total_ms": 2234.13,
+        "gate_ms": 939.98,
+        "generate_ms": 458.43,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0117",
+      "query": "中国领导人怎么比喻上海合作组织这个国际团体？",
+      "request_id": "9b4b88b2-0d69-4cf2-9bd6-e6ca9b77fa6a",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 49.79,
+        "search_ms": 99.36,
+        "rerank_ms": 907.96,
+        "total_ms": 1756.76,
+        "gate_ms": 657.99,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0118",
+      "query": "上合组织的安全观强调共同、综合、合作、可持续，其核心立场之一是反对以牺牲别国安全为代价谋求自身安全，这一立场在哪个文件中被明确表述？",
+      "request_id": "2ef66858-02ad-45f5-aa92-408ecf501056",
+      "gate": "full",
+      "answer": "该立场在阿斯塔纳宣言中被明确表述。片段记载：“‘以牺牲别国安全为代价谋求自身安全不可接受’，阿斯塔纳宣言亮出鲜明立场。”[1][2]",
+      "latency_ms": {
+        "embed_ms": 45.9,
+        "search_ms": 65.06,
+        "rerank_ms": 744.24,
+        "total_ms": 2967.45,
+        "gate_ms": 1075.93,
+        "generate_ms": 968.71,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0119",
+      "query": "阿斯塔纳宣言里提到不能为了自己安全就损害其他国家的安全，这份声明是在哪次国际会议上发布的？",
+      "request_id": "45701fe9-4d57-4075-b429-68548cf8c6fe",
+      "gate": "full",
+      "answer": "阿斯塔纳宣言是在上海合作组织成员国元首理事会第二十四次会议上发布的。[1][5]\n\n依据：片段提到“阿斯塔纳宣言亮出鲜明立场”以及“以牺牲别国安全为代价谋求自身安全不可接受”[1]；另一片段标题为“习近平主席出席上海合作组织成员国元首理事会第二十四次会议纪实”，并提到阿斯塔纳宣言[5]。",
+      "latency_ms": {
+        "embed_ms": 56.1,
+        "search_ms": 84.53,
+        "rerank_ms": 867.23,
+        "total_ms": 3425.67,
+        "gate_ms": 1090.62,
+        "generate_ms": 1289.58,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0120",
+      "query": "中国提出建设‘团结互信、和平安宁、繁荣发展、睦邻友好、公平正义’的共同家园，这五大目标分别对应哪些方面的纽带支撑？",
+      "request_id": "eca2421d-a34b-4356-ab0f-2e366aa88b79",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 61.5,
+        "search_ms": 71.55,
+        "rerank_ms": 1016.17,
+        "total_ms": 2262.41,
+        "gate_ms": 1078.23,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0121",
+      "query": "中国说要建一个大家都能受益的家园，这种合作靠的是地理相近、安全经济利益联系，还是历史文化上的长久关系？",
+      "request_id": "77deece2-9753-44f7-9417-dea58894d377",
+      "gate": "partial",
+      "answer": "根据证据，这三者都是“共同家园”所依托的纽带，并非三选一。原文表述为：共同的家园“依托于毗邻而居的地缘纽带，成长于利益攸关的安全纽带和经济纽带，植根于源远流长的历史文化纽带”[1][2]。也就是说，地理相近是依托，安全与经济利益联系是成长基础，历史文化长久关系是根基[1][2]。\n\n需要说明：证据中没有进一步说明这三者之间哪个更重要或起决定作用，资料中没有找到相关排序或权重表述。",
+      "latency_ms": {
+        "embed_ms": 42.02,
+        "search_ms": 69.0,
+        "rerank_ms": 740.07,
+        "total_ms": 3428.72,
+        "gate_ms": 1213.93,
+        "generate_ms": 1328.7,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0122",
+      "query": "中国在上合组织中如何体现真正的多边主义立场？",
+      "request_id": "6cd67b2a-3e66-4ed3-a4ea-67b4301a2863",
+      "gate": "partial",
+      "answer": "中国在上合组织中体现真正的多边主义立场，主要可见于以下方面：一是习近平主席在峰会期间阐明立场，“无论国际形势如何变化，中国始终坚持真正的多边主义，支持联合国在国际事务中发挥核心作用”[1][2]；二是2023年联合国大会表决通过《联合国同上海合作组织的合作》决议，峰会特意邀请古特雷斯秘书长出席，向世界发出“捍卫多边主义”的鲜明讯息[1][2]；三是此次峰会成员国重申“推动构建相互尊重、公平正义、合作共赢的新型国际关系和人类命运共同体”[1][2]；四是峰会成果“体现了真正的多边主义”，与中方推动构建人类命运共同体的理念相契合[3][4]。\n\n需要说明：证据片段仅涉及上述立场表述和峰会成果，关于",
+      "latency_ms": {
+        "embed_ms": 67.14,
+        "search_ms": 91.6,
+        "rerank_ms": 899.19,
+        "total_ms": 4428.11,
+        "gate_ms": 1813.69,
+        "generate_ms": 1520.41,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0123",
+      "query": "中国在参与上合组织时，怎样支持联合国发挥重要作用？",
+      "request_id": "c4da9755-c777-41e0-b625-d581d7cf2dc6",
+      "gate": "partial",
+      "answer": "中国在参与上合组织时支持联合国发挥重要作用，主要体现在：习近平主席在峰会期间阐明立场，“无论国际形势如何变化，中国始终坚持真正的多边主义，支持联合国在国际事务中发挥核心作用”[1][2]。此外，2023年联合国大会表决通过了《联合国同上海合作组织的合作》决议，此次峰会特意邀请古特雷斯秘书长出席，向世界发出“捍卫多边主义”的鲜明讯息[1][2]。\n\n需要说明：以上片段仅涉及立场宣示和邀请秘书长出席等有限内容，关于中国在上合组织框架内支持联合国发挥重要作用的具体举措、机制安排等，资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 78.14,
+        "search_ms": 74.7,
+        "rerank_ms": 1000.76,
+        "total_ms": 3636.48,
+        "gate_ms": 1168.62,
+        "generate_ms": 1279.83,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0124",
+      "query": "浙江今年夏季最高负荷预计达到多少万千瓦？",
+      "request_id": "ad343aa0-a2f6-478a-ac10-f861410a02e2",
+      "gate": "full",
+      "answer": "浙江今年夏季最高负荷预计约1.2亿千瓦（即12000万千瓦），同比增长9%[1]。",
+      "latency_ms": {
+        "embed_ms": 56.2,
+        "search_ms": 63.91,
+        "rerank_ms": 907.1,
+        "total_ms": 2514.33,
+        "gate_ms": 614.99,
+        "generate_ms": 818.68,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0125",
+      "query": "浙江夏天最热的时候，全省用电最多能到多少万千瓦？",
+      "request_id": "c35b6cd0-5378-440f-b8d1-026853ec3a2d",
+      "gate": "partial",
+      "answer": "资料中给出的浙江最高负荷预测值约为1.2亿千瓦（即约12000万千瓦），同比增长9%[1]。此外，7月2日浙江全社会最高负荷已达10323万千瓦，且预计随高温持续还将攀升[1]。\n\n需要说明：片段中未给出\"夏天最热时候\"实际达到的最高负荷确切数值，仅有上述预测值和已出现的阶段性峰值，因此无法确定最终极值。",
+      "latency_ms": {
+        "embed_ms": 42.96,
+        "search_ms": 87.63,
+        "rerank_ms": 1033.34,
+        "total_ms": 3615.74,
+        "gate_ms": 1379.06,
+        "generate_ms": 1037.67,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0126",
+      "query": "浙江电力系统在迎峰度夏期间应用了哪些提升反应速度的‘黑科技’？",
+      "request_id": "d23a13be-3954-46f6-aec6-c1dc7fa38e66",
+      "gate": "partial",
+      "answer": "浙江电力系统在迎峰度夏期间用于提升反应速度的技术，证据中明确提到的有：\n\n1. **“悟空”机器人智能监视与智能决策**：国网金华供电公司调控中心在OPEN3000子系统中设置断面稳定限额及设备限额告警信号，结合地调“悟空”机器人智能监视、智能决策等功能，提前调整运行方式 [1]。\n2. **自动化系统互联互通与灵敏传感器**：相关技术已延伸至架空线路、电缆线路、架空电缆混合线路等，故障处理由机器自动判断，替代以往调度员人工判断，准确性和反应灵敏度大幅提升 [1]。\n3. **“毫米级快速反应”概念**：文中提到尝试更快速的技术，涉及“毫米级快速反应”概念，但该片段在此处中断，未给出完整说明 ",
+      "latency_ms": {
+        "embed_ms": 59.42,
+        "search_ms": 100.28,
+        "rerank_ms": 988.9,
+        "total_ms": 4632.5,
+        "gate_ms": 1129.34,
+        "generate_ms": 2318.08,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0127",
+      "query": "浙江夏天用电高峰时，电网用了什么新办法让故障响应更快更安全？",
+      "request_id": "d13dc74c-8e22-492e-8dc8-2cb9c0123030",
+      "gate": "full",
+      "answer": "浙江夏季用电高峰时，电网提升故障响应速度与安全性的新办法主要包括：\n\n1. **量子技术（量子开关、量子加密通信）**：通过遥控量子开关远程隔离故障线路、改变供电潮流，提升配网线路故障处理的时效性和安全性[1][7]；国网浙江电力自2021年起布局量子通信产业，借助量子密钥生成、分发和通信协商机制，在量子主站与电力设备间构筑无条件安全的量子加密通信\"隧道\"[1][7]。\n\n2. **自动化与智能监视系统**：在OPEN3000子系统中设置断面稳定限额及设备限额告警信号，结合地调\"悟空\"机器人智能监视、智能决策等功能，提前调整运行方式[1]；自动化系统互联互通、灵敏传感器等技术广泛应用，故障处理",
+      "latency_ms": {
+        "embed_ms": 127.56,
+        "search_ms": 74.11,
+        "rerank_ms": 1026.52,
+        "total_ms": 4088.34,
+        "gate_ms": 741.52,
+        "generate_ms": 2084.81,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0128",
+      "query": "加氢站爆炸的主要原因是不是密封失效导致氢气泄漏并被点燃？",
+      "request_id": "0729b577-3463-4576-b0f2-977f199e81e6",
+      "gate": "partial",
+      "answer": "是，但证据只支持“主要原因之一”这一程度，不能据此认定所有加氢站爆炸都由此引起。\n\n- 有专家表示，加氢站爆炸大都因为各种情况的密封失效，导致高压氢气迅速泄漏，在泄放过程中因静电或其他点火源引发火灾[1]。\n- 氢气点火能量低，稍有静电和火花就能引燃甚至爆炸；氢气分子小、易泄漏，泄漏后积聚形成可燃气云，一旦有火源就可能爆炸[2]。\n- 氢气泄漏被认为是加氢站事故的主要原因之一，压缩机连接部件处连续性泄漏、加氢机软管破裂等设备原因较大[2]。\n\n资料中没有找到对所有加氢站爆炸原因的完整统计或统一结论，因此不能把“密封失效导致泄漏并被点燃”确定为唯一原因。",
+      "latency_ms": {
+        "embed_ms": 64.7,
+        "search_ms": 70.69,
+        "rerank_ms": 1067.12,
+        "total_ms": 4359.15,
+        "gate_ms": 1523.41,
+        "generate_ms": 1598.9,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0129",
+      "query": "为什么加氢站容易发生起火爆炸？是不是因为设备漏气后遇到火花？",
+      "request_id": "1f71af81-9cf1-4e22-8b2a-c0a510489326",
+      "gate": "full",
+      "answer": "是的，加氢站起火爆炸主要与氢气泄漏后遇到点火源有关，设备泄漏是重要原因之一。\n\n依据如下：\n- 氢气点火能量低，稍有静电和火花就能引燃甚至爆炸；氢气分子小、易泄漏，常温高压下泄漏时温度快速升高，极易发生自燃 [1]。\n- 加氢站风险主要来源于氢气泄漏，以及泄漏氢气积聚形成可燃云团后遇火源导致燃烧和爆炸 [1]。\n- 氢气泄漏是加氢站事故主要原因之一，压缩机连接部件连续性泄漏、加氢机软管破裂等设备原因较大 [1]。\n- 加氢站爆炸大都因密封失效导致高压氢气迅速泄漏，泄放过程中因静电或其他点火源引发火灾 [2]。\n- 氢气压缩机在增压过程中易出现密封失效，导致氢气泄漏，进而发生燃爆 [2]。",
+      "latency_ms": {
+        "embed_ms": 77.62,
+        "search_ms": 83.1,
+        "rerank_ms": 992.93,
+        "total_ms": 3715.59,
+        "gate_ms": 1096.42,
+        "generate_ms": 1429.43,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0130",
+      "query": "加氢站安全验收需要哪些机构参与？",
+      "request_id": "ff2a4f7c-b0c9-4a00-ba5e-ac1fee06cec0",
+      "gate": "partial",
+      "answer": "加氢站安全验收建议邀请专业第三方机构以及有加氢站运营经验的机构参与支持，以尽可能及早发现设计和施工中存在的问题，在投用之前消除事故隐患[1]。但资料中未明确列出具体需要哪些机构（如政府部门、设计单位、施工单位等）参与验收，也未说明各机构的职责分工，这部分内容资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 63.25,
+        "search_ms": 80.76,
+        "rerank_ms": 952.98,
+        "total_ms": 3659.42,
+        "gate_ms": 1189.44,
+        "generate_ms": 1296.29,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0131",
+      "query": "谁来负责检查加氢站建得安不安全？",
+      "request_id": "d6c29238-692a-4b5f-843f-aa3f72bc8070",
+      "gate": "partial",
+      "answer": "资料中没有找到明确说明\"谁负责检查加氢站建设安全\"的责任主体信息。\n\n片段中仅提到相关建议：应严格开展加氢站安全验收，并邀请专业第三方机构、有加氢站运营经验的机构支持开展安全验收，以尽早发现设计和施工中的问题 [1]。但片段未说明由哪个政府部门或法定机构承担验收/检查职责。\n\n此外，片段提到GB/T 43674-2024《加氢站通用要求》对加氢站测试、运行管理、检查和维护等提出要求 [2]，但未涉及负责检查的主体。因此，关于\"谁来负责\"这一核心问题，现有证据不完整，无法作答。",
+      "latency_ms": {
+        "embed_ms": 59.72,
+        "search_ms": 63.51,
+        "rerank_ms": 1029.01,
+        "total_ms": 4052.45,
+        "gate_ms": 1508.93,
+        "generate_ms": 1358.06,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0132",
+      "query": "为什么煤层气开发和利用是我国甲烷排放控制的重点工作之一？",
+      "request_id": "b4fe387d-ec20-4905-bac3-fed42debf7ee",
+      "gate": "full",
+      "answer": "煤层气（瓦斯）开发和利用成为我国甲烷排放控制重点工作之一，主要因为煤矿甲烷排放占比高、总量大，且具备先行减排的技术与政策可行性。\n\n依据如下：\n- 能源行业是我国最大的甲烷排放源，排放量占比约46%；在全国甲烷排放量中，煤矿排放占比高达35%以上，因此煤层气（瓦斯）开发和利用将成为我国甲烷排放控制重点工作之一[1]。\n- 我国煤炭产业在能源系统中起支柱作用，甲烷排放占比高，同时煤层气利用与清除技术成熟、标准体系较为完备，具备先行减排的技术与政策可行性[1]。",
+      "latency_ms": {
+        "embed_ms": 66.27,
+        "search_ms": 101.12,
+        "rerank_ms": 1139.31,
+        "total_ms": 3740.29,
+        "gate_ms": 1248.2,
+        "generate_ms": 1124.59,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0133",
+      "query": "为啥要重点抓煤矿瓦斯的开发利用来减少甲烷排放？",
+      "request_id": "54c93ec5-2a54-4c76-aca1-10e755cd5858",
+      "gate": "full",
+      "answer": "结论：重点抓煤矿瓦斯开发利用，是因为煤矿在我国甲烷排放中占比高，且煤层气（瓦斯）利用与清除技术成熟、标准体系较完备，具备先行减排的可行性。\n\n依据：\n- 能源行业是我国最大的甲烷排放源，排放量占比约46%；在全国甲烷排放量中，煤矿排放占比高达35%以上，因此煤层气（瓦斯）开发利用成为我国甲烷排放控制的重点工作之一[1][3]。\n- 我国煤炭产业在能源系统中起支柱作用，甲烷排放占比高，同时煤层气利用与清除技术成熟、标准体系较为完备，具备先行减排的技术与政策可行性[1][3]。\n- 煤矿甲烷的有效排放管控与高效开发利用兼具温室气体减排、能源气体开发利用和灾害气体防治三重意义[2][4]。",
+      "latency_ms": {
+        "embed_ms": 60.83,
+        "search_ms": 64.12,
+        "rerank_ms": 1071.03,
+        "total_ms": 3718.06,
+        "gate_ms": 1103.15,
+        "generate_ms": 1366.06,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0134",
+      "query": "中国石化‘深地一号’跃进3-3XC井的完钻深度是多少米？",
+      "request_id": "1b03ea4a-294a-402b-80e8-efdf699eb3cf",
+      "gate": "full",
+      "answer": "中国石化“深地一号”跃进3-3XC井完钻井深达9432米 [1][2]。",
+      "latency_ms": {
+        "embed_ms": 63.26,
+        "search_ms": 94.6,
+        "rerank_ms": 1031.39,
+        "total_ms": 2300.48,
+        "gate_ms": 606.53,
+        "generate_ms": 469.54,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0135",
+      "query": "中石化在塔里木盆地打的那口超深井，到底钻到了多深？",
+      "request_id": "b4e88895-671b-459b-86bf-15f50b838e77",
+      "gate": "full",
+      "answer": "中石化在塔里木盆地部署的“深地一号”跃进3-3XC井完钻井深达9432米，刷新亚洲陆上最深井纪录[1][2]。",
+      "latency_ms": {
+        "embed_ms": 61.58,
+        "search_ms": 83.79,
+        "rerank_ms": 832.25,
+        "total_ms": 2396.69,
+        "gate_ms": 711.49,
+        "generate_ms": 672.45,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0136",
+      "query": "废弃关停矿井的低浓度瓦斯为什么难以利用？",
+      "request_id": "d2da10c4-6f21-4b8b-bf8c-c5cae98a24e5",
+      "gate": "partial",
+      "answer": "废弃关停矿井的低浓度瓦斯难以利用，资料中能确认的原因主要有两点：一是国家相关标准只要求对甲烷浓度在30%以上的瓦斯加以利用，其余浓度瓦斯多半被排放[1]；二是体积分数在1%以下的低浓度瓦斯利用难度大、占比却较高，无法被现有技术标准约束[1]。\n\n不过，证据片段并未专门针对\"废弃关停矿井\"这一场景解释低浓度瓦斯难以利用的具体技术原因，只提到废弃关停矿井瓦斯抽采利用总体处于起步阶段，相关政策、技术都亟待加强[3]。因此，关于废弃关停矿井低浓度瓦斯利用难的技术细节，资料中没有找到完整说明。",
+      "latency_ms": {
+        "embed_ms": 43.71,
+        "search_ms": 61.54,
+        "rerank_ms": 1024.04,
+        "total_ms": 3404.25,
+        "gate_ms": 1067.68,
+        "generate_ms": 1173.34,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0137",
+      "query": "已经停掉的煤矿里那些浓度很低的瓦斯，为啥现在还不好拿来用？",
+      "request_id": "7e4a170a-f8b2-454a-ad83-56ef974906f3",
+      "gate": "partial",
+      "answer": "结论：现有资料只能说明低浓度瓦斯整体利用难的部分原因，以及废弃关停矿井瓦斯利用“总体处于起步阶段”，但**没有完整解释“已停煤矿中低浓度瓦斯为何现在还不好用”**，资料中没有找到针对该问题的系统原因说明。\n\n可依据的片段信息如下：\n\n- 国家相关标准只要求对甲烷浓度在30%以上的瓦斯加以利用，其余浓度瓦斯多半被排放[1][2]。\n- 体积分数在1%以下的低浓度瓦斯利用难度大，却又占比较高，无法被现有技术标准约束[2]。\n- 随着煤矿瓦斯抽采强度加大，空气进入抽采系统的概率提高，采出的低浓度瓦斯占比不断增加，导致煤层气利用难度增加[1][2]。\n- 我国废弃关停矿井瓦斯抽采利用总体处于起步阶段，",
+      "latency_ms": {
+        "embed_ms": 52.62,
+        "search_ms": 85.4,
+        "rerank_ms": 1112.72,
+        "total_ms": 4843.24,
+        "gate_ms": 1542.53,
+        "generate_ms": 2015.51,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0138",
+      "query": "Why do lithium dendrites still form on lithium metal anodes even when passivation films are applied?",
+      "request_id": "73a4f5ee-023b-4f9f-ac98-f0754f65ef8c",
+      "gate": "full",
+      "answer": "即使施加钝化膜，锂枝晶仍可能形成，因为钝化膜本身存在原子尺度的不均匀性（“热点”），这些位置会成为钝化失效和锂生长的起点 [1][2]。\n\n依据包括：\n- 在不利条件（如过电位）下，锂枝晶仍可从锂金属负极生长，并穿透隔膜导致短路甚至起火 [1]。\n- 纳米尺度表面不均匀性可成为“热点”，使负极钝化在这些位置失效 [2]。\n- 计算显示，在足够大孔隙的 Li2O 晶界中，Li(0) 原子可在一定过电位下存在并促进电子泄漏和钝化失效；应变可进一步降低所需过电位 [2][4]。\n- 在 Li2O 膜的裂纹中，薄至 12 Å 的锂金属纳米结构在热力学上可被 favored，成为“初期锂丝” [2]；L",
+      "latency_ms": {
+        "embed_ms": 100.62,
+        "search_ms": 90.47,
+        "rerank_ms": 1385.17,
+        "total_ms": 5571.3,
+        "gate_ms": 1749.53,
+        "generate_ms": 2195.26,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0139",
+      "query": "Even with protective coatings on the lithium anode, why do spiky growths still show up and risk short circuits?",
+      "request_id": "25a88bea-1495-4828-8556-8c13a90190f0",
+      "gate": "partial",
+      "answer": "即使有保护涂层，锂枝晶仍可能在不利条件（如过电位）下从锂金属负极生长，刺穿隔膜、到达正极，造成短路甚至起火 [1]。其原因与SEI/钝化膜的空间不均匀性有关：锂的成核与溶解发生在SEI膜的特定位置，原子尺度的“热点”可能是钝化开始失效的位置 [1]；晶界可促进电子穿过钝化膜泄漏，裂纹处可引发亚纳米尺度锂金属（初期丝状物）生长 [1]。此外，在固态电解质中，即使采用保护涂层，枝晶仍会在孔隙和晶界中生长 [1]；在硫化物电解质中，高堆压（如25 MPa）下锂蠕变可填充孔隙形成电子渗流通路而短路，而5 MPa下1000小时内未观察到短路 [3]。证据不完整之处：片段未给出涂层条件下枝晶生长的定量机制",
+      "latency_ms": {
+        "embed_ms": 100.5,
+        "search_ms": 88.06,
+        "rerank_ms": 1567.67,
+        "total_ms": 6106.88,
+        "gate_ms": 1837.87,
+        "generate_ms": 2466.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0140",
+      "query": "锂金属负极表面SEI膜中，晶界如何促进电子泄漏并引发锂金属枝晶形核？",
+      "request_id": "f87b90e6-0b97-41ba-9cc3-0d3953466225",
+      "gate": "partial",
+      "answer": "**结论：** 证据表明，Li₂O 的晶界可为 Li(0) 提供驻留和扩散通道，从而促进电子穿过 SEI 泄漏；在应变导致晶界开裂后，锂金属可在裂纹处形核。但证据未完整覆盖“晶界如何引发枝晶形核”的全过程机制，尤其缺乏从初始形核到枝晶生长的直接证据。\n\n**依据：**\n\n1. **晶界促进电子泄漏：** 若 Li₂O 晶界有足够空隙，Li(0) 原子可在其中驻留并沿晶界扩散，计算过电位低于 0.25 V [1][3]；Li(0) 被认为是电子载体，可能负责穿过 SEI 的电子传输 [1]。Li₂O 薄膜中存在 Li(0) 会使其失去钝化能力 [2]。\n\n2. **应变与开裂：** 对含晶界的 ",
+      "latency_ms": {
+        "embed_ms": 102.23,
+        "search_ms": 73.94,
+        "rerank_ms": 1565.0,
+        "total_ms": 7128.34,
+        "gate_ms": 1762.01,
+        "generate_ms": 3587.51,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0141",
+      "query": "SEI膜里的晶界缝隙会不会让电子跑过去，然后在裂缝里长出细小的锂金属？",
+      "request_id": "38a917cf-e2e9-4ce8-be4f-6518f6a7f294",
+      "gate": "partial",
+      "answer": "会。依据片段，SEI 无机层中的晶界/裂缝可成为电子泄漏与细小锂金属（“初始锂丝”）形成的通道，但证据只覆盖 Li₂O、LiF 等模型体系，不能据此断言所有 SEI 组成和真实电池中的普遍行为。\n\n- 电子泄漏：Li(0) 可在孔洞足够大的 Li₂O 晶界中驻留并扩散，计算过电位低于 0.25 V；施加 1.7% 应变后可降至 0.1 V [1][3][4]。Li(0) 被认为是穿过 SEI 的电子传输载体之一 [1][3]。\n- 裂缝中长锂：在约 12 Å 宽的 Li₂O 裂缝中插入 Li 金属片在热力学上有利（过电位 +0.05 V），而 LiF 裂缝中不利（−0.10 V）[2]。对 L",
+      "latency_ms": {
+        "embed_ms": 130.23,
+        "search_ms": 118.33,
+        "rerank_ms": 1442.54,
+        "total_ms": 7577.43,
+        "gate_ms": 2063.51,
+        "generate_ms": 3785.46,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0142",
+      "query": "LiF Σ5 GB 的晶胞尺寸和化学计量比分别是多少？",
+      "request_id": "279671e4-6983-4f68-b4ed-3d52c75bab07",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 120.64,
+        "search_ms": 79.76,
+        "rerank_ms": 1446.38,
+        "total_ms": 2741.85,
+        "gate_ms": 1053.67,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0143",
+      "query": "氟化锂五重对称晶界这个结构的长宽高和组成原子个数比是啥？",
+      "request_id": "037b9cea-b7a9-44cc-986f-5ac1be3ebd28",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 52.15,
+        "search_ms": 68.66,
+        "rerank_ms": 1224.75,
+        "total_ms": 2365.83,
+        "gate_ms": 982.95,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0144",
+      "query": "在构建Li2O或LiF薄膜与锂金属界面的模型时，为何要对软锂金属的横向晶格常数施加应变？",
+      "request_id": "210725a6-994b-4ef5-8eac-e5ff5e70263b",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 52.97,
+        "search_ms": 86.35,
+        "rerank_ms": 1361.1,
+        "total_ms": 3052.76,
+        "gate_ms": 1474.95,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0145",
+      "query": "为什么要把锂金属的水平方向尺寸拉伸或压缩，来配合氧化物或氟化物薄膜？",
+      "request_id": "ac8c93cc-076e-4494-af13-26dba1a0392e",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 42.57,
+        "search_ms": 72.71,
+        "rerank_ms": 1401.47,
+        "total_ms": 2482.56,
+        "gate_ms": 924.13,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0146",
+      "query": "What is the computed overpotential for adding lithium to a Li2O surface coated with a LiF monolayer?",
+      "request_id": "adbfd5b1-8fb8-4754-82c7-4826ab273eb1",
+      "gate": "full",
+      "answer": "The computed overpotential for adding Li to a Li2O surface coated with a LiF monolayer is 0.64 V [1]. This is described as even less favorable than adding Li to bare LiF (001) [1].",
+      "latency_ms": {
+        "embed_ms": 69.29,
+        "search_ms": 88.51,
+        "rerank_ms": 1365.38,
+        "total_ms": 3299.28,
+        "gate_ms": 1096.65,
+        "generate_ms": 644.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0147",
+      "query": "How much voltage penalty is there when plating lithium onto a Li2O surface that's been covered with a single layer of LiF?",
+      "request_id": "8cb71ca1-df51-4575-91fc-7505f9f37473",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 69.22,
+        "search_ms": 72.31,
+        "rerank_ms": 1480.97,
+        "total_ms": 2994.72,
+        "gate_ms": 1336.28,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0148",
+      "query": "在Li2O晶界中，什么条件下会形成金属锂零价物种并导致电子穿过SEI传输？",
+      "request_id": "3001e07e-6acc-41f5-b5f3-9f6c71b04299",
+      "gate": "full",
+      "answer": "在Li₂O晶界中，当晶界存在足够空隙空间、且计算过电位低于0.25 V时，Li(0)（金属锂零价物种）可以驻留并沿晶界扩散，这些Li(0)可能负责电子穿过SEI的传输[1][2]。施加1.7%应变可将Li(0)形成所需的计算过电位降至0.1 V[2][3]。此外，在约12%拉伸应变下，Li₂O晶界处发生Li-O键断裂形成亚纳米裂纹，向裂纹中插入9个Li原子无需计算过电位，表明初期锂丝可在Li₂O裂纹内的亚纳米缺陷处形核[3]。",
+      "latency_ms": {
+        "embed_ms": 42.7,
+        "search_ms": 82.21,
+        "rerank_ms": 1458.54,
+        "total_ms": 3819.55,
+        "gate_ms": 873.78,
+        "generate_ms": 1293.64,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0149",
+      "query": "Li2O颗粒之间的缝隙里，金属锂原子在什么电压和结构环境下容易出现并让电流漏过去？",
+      "request_id": "4f106bb5-0adf-4a1e-ba66-32ad8d0e8363",
+      "gate": "full",
+      "answer": "**结论：** 在 Li₂O 晶界（颗粒之间的缝隙）中，当计算过电位高于约 0.25 V、且晶界孔隙足够大时，Li(0) 原子可以驻留并帮助电子泄漏、导致钝化失效 [3]。应变会显著降低这一门槛：约 1.7% 的应变即可把过电位降到 0.1 V [3]。\n\n**依据：**\n- 电子结构计算显示，在 >0.25 V 计算平衡过电位下，孔隙足够大的 Li₂O 晶界可以容纳 Li(0) 原子，这些原子助长电子泄漏和钝化击穿 [3]。\n- 对置于 Li 金属上的 Li₂O 薄膜，移除晶界中的 Li(0) 后算得其过电位仅 0.25 V；该过电位强烈依赖应变，施加 1.7% 应变后降至 0.1 V [2",
+      "latency_ms": {
+        "embed_ms": 47.59,
+        "search_ms": 80.56,
+        "rerank_ms": 1576.66,
+        "total_ms": 6755.68,
+        "gate_ms": 1249.12,
+        "generate_ms": 3765.66,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0150",
+      "query": "哪些文献研究了锂金属负极与固态电解质界面的稳定性？",
+      "request_id": "edf4af22-d1c6-4bed-be36-3033c32e7daf",
+      "gate": "partial",
+      "answer": "资料中能确认涉及锂金属负极与固态电解质界面稳定性的文献有：\n\n- Hatzell 等关于固态电池锂金属负极挑战的综述（ACS Energy Lett 2020）[1]\n- Wang、Choudhury、Sakamoto 关于 Li-固态电解质界面动力学随堆叠压力和电流密度变化的研究（Joule 2019）[1]\n- Kasemchainan 等关于锂负极/固态电解质电池中临界剥离电流导致枝晶形成的研究（Nat Mater 2019）[1]\n- Sharafi 等关于 Li7La3Zr2O12 固态电解质超低界面电阻表面化学机制的研究（Chem Mater 2017）[1]\n- Ma 等关于 L",
+      "latency_ms": {
+        "embed_ms": 119.17,
+        "search_ms": 72.38,
+        "rerank_ms": 1510.55,
+        "total_ms": 7148.34,
+        "gate_ms": 1712.16,
+        "generate_ms": 3695.2,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0151",
+      "query": "有哪些论文探讨了锂金属和固体电解质接触面的稳定情况？",
+      "request_id": "5bb8c668-b8c3-4fb0-a139-30305c67de71",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 121.89,
+        "search_ms": 82.27,
+        "rerank_ms": 1652.28,
+        "total_ms": 3391.5,
+        "gate_ms": 1496.19,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0152",
+      "query": "What is the growth rate of the surface layer on lithium metal when exposed to room air with ~50% moisture?",
+      "request_id": "80b5be96-c961-4172-ae5a-09e93e1bf2c4",
+      "gate": "full",
+      "answer": "当锂金属暴露于约50%湿度的室内空气中时，表面层以约24 nm/min的速率生长 [1]。",
+      "latency_ms": {
+        "embed_ms": 41.33,
+        "search_ms": 85.64,
+        "rerank_ms": 1636.42,
+        "total_ms": 3183.81,
+        "gate_ms": 861.23,
+        "generate_ms": 521.1,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0153",
+      "query": "How fast does the coating form on lithium metal in humid air?",
+      "request_id": "0fed1dde-a761-4bc2-a73e-ad06bf883bf5",
+      "gate": "full",
+      "answer": "在潮湿空气中（约50%湿度），锂金属表面层以约 **24 nm/min** 的速率生长 [1]。该结论来自原位实时光学光谱监测，推测由界面控制过程驱动 [1]。",
+      "latency_ms": {
+        "embed_ms": 49.47,
+        "search_ms": 71.07,
+        "rerank_ms": 1497.43,
+        "total_ms": 3481.94,
+        "gate_ms": 879.41,
+        "generate_ms": 946.72,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0154",
+      "query": "锂金属表面在严格手套箱环境下机械抛光后，是否仍存在碳酸锂层？",
+      "request_id": "ab0638a3-16f2-4297-9482-2b80e6c0a289",
+      "gate": "full",
+      "answer": "是，仍存在碳酸锂层。即使经过严格清洗和机械抛光，锂金属表面仍存在由氧化锂和碳酸锂组成的几十纳米厚表面层[1]；XPS 结果显示 Li 1s 和 O 1s 结合能分别与 Li₂CO₃ 和 Li₂O 一致，且 C 1s 峰随 Ar 离子刻蚀减弱，表明 Li₂CO₃ 被逐步去除[1]。椭偏测量也估计该表面层厚度约 33 nm[2]。",
+      "latency_ms": {
+        "embed_ms": 64.13,
+        "search_ms": 82.47,
+        "rerank_ms": 1446.97,
+        "total_ms": 4384.12,
+        "gate_ms": 1478.09,
+        "generate_ms": 1276.09,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0155",
+      "query": "就算在充满氩气的手套箱里用砂纸和碳酸二甲酯仔细打磨锂片，表面还会不会有一层薄薄的碳酸锂？",
+      "request_id": "279220d5-68cd-4abd-81af-8292ccebcff5",
+      "gate": "full",
+      "answer": "会。即使是在氩气手套箱内用Kimwipes纸配合碳酸二甲酯仔细打磨，锂金属表面仍存在几十纳米厚的表面层，其中含碳酸锂。\n\n依据：\n- 在手套箱内进行化学清洗和机械抛光后，XPS和椭偏光谱仍显示存在几十纳米厚的表面层，由锂氧化物和碳酸锂组成 [1]。\n- XPS中Li 1s和O 1s结合能分别与Li₂CO₃和Li₂O一致，C 1s峰随Ar离子刻蚀减弱，是Li₂CO₃减少的证据 [1]。\n- 椭偏拟合估计表面层厚度约33 nm [2]。\n- 作者结论是：不经过化学刻蚀或物理去除，实现无表面层的锂金属相当困难 [1]。",
+      "latency_ms": {
+        "embed_ms": 69.84,
+        "search_ms": 98.29,
+        "rerank_ms": 1481.5,
+        "total_ms": 4570.11,
+        "gate_ms": 1316.79,
+        "generate_ms": 1568.59,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0156",
+      "query": "哪些文献研究了锂金属电池界面的电化学行为？",
+      "request_id": "4b997ce8-91d5-4db8-af91-9aa3677e6afe",
+      "gate": "partial",
+      "answer": "资料中只能确认以下文献涉及锂金属电池界面的电化学行为：文献[1]第8条（Ma等，Li金属-固体电解质界面稳定性，原位电子显微镜）[1]；第14条（Liu等，Li金属负极SEI界面研究，涉及枝晶生长）[1]；第24条（Leung等，SEI组分在Li金属表面的稳定性）[1]；第25条（Shi等，SEI中Li离子输运的直接计算）[1]；第27条（Zhang等，无机SEI组分对循环效率的协同效应）[1]；第28条（Leung等，界面和薄膜中电压降与Li离子构型）[1]。此外，[3]研究了Li6PS5Cl固体电解质与Li金属界面的短路行为及堆压影响，但属于该文自身结果，非引用文献[3]。\n\n资料中没有找",
+      "latency_ms": {
+        "embed_ms": 66.77,
+        "search_ms": 69.43,
+        "rerank_ms": 1638.85,
+        "total_ms": 6588.95,
+        "gate_ms": 1836.87,
+        "generate_ms": 2939.72,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0157",
+      "query": "有哪些论文探讨了锂电池里金属锂和电解液接触面的化学反应过程？",
+      "request_id": "fffa1702-cb21-402e-b179-b01490172af7",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 109.67,
+        "search_ms": 99.48,
+        "rerank_ms": 1414.96,
+        "total_ms": 3222.72,
+        "gate_ms": 1558.82,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0158",
+      "query": "在基于离子液体的锂离子电池电解质中，锂离子扩散的两种主要机制是什么？",
+      "request_id": "dc725d79-2007-4e94-bd76-82841cb5ed70",
+      "gate": "full",
+      "answer": "在基于离子液体的锂离子电池电解质中，锂离子扩散的两种主要机制是：**载运运动（vehicular motion）** 和 **结构扩散（structure diffusion）** [1]。\n\n- 载运运动：锂离子与其第一溶剂化层一起扩散，即锂离子与配位阴离子形成的整个复合物共同移动 [1]。\n- 结构扩散：锂离子通过交换其第一溶剂化层中的离子来实现传输 [1]。",
+      "latency_ms": {
+        "embed_ms": 46.53,
+        "search_ms": 68.89,
+        "rerank_ms": 1527.13,
+        "total_ms": 3549.66,
+        "gate_ms": 911.15,
+        "generate_ms": 942.41,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0159",
+      "query": "锂离子在离子液体电解液里是怎么移动的？有哪两种不同的运动方式？",
+      "request_id": "6e9f3e7d-292b-495e-9dcf-b4f5804f225e",
+      "gate": "full",
+      "answer": "锂离子在离子液体电解液中的运动有两种方式：结构扩散（structure diffusion）和载运运动（vehicular motion/diffusion）[2][3]。结构扩散指锂离子通过交换其溶剂化壳层中的分子来实现扩散；载运运动指锂离子与其第一溶剂化壳层一起移动[2][3]。",
+      "latency_ms": {
+        "embed_ms": 48.28,
+        "search_ms": 75.1,
+        "rerank_ms": 1437.42,
+        "total_ms": 3481.52,
+        "gate_ms": 1109.2,
+        "generate_ms": 772.59,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0160",
+      "query": "What force field was used for acetamide in the molecular dynamics simulation of the acetamide-lithium perchlorate deep eutectic solvent?",
+      "request_id": "de850f6c-2a6e-424b-a941-1cdade42f211",
+      "gate": "full",
+      "answer": "CHARMM force field version 27 was used to parameterise acetamide [1].",
+      "latency_ms": {
+        "embed_ms": 62.53,
+        "search_ms": 74.53,
+        "rerank_ms": 1329.6,
+        "total_ms": 3262.51,
+        "gate_ms": 965.41,
+        "generate_ms": 792.13,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0161",
+      "query": "Which set of physical interaction rules described how acetamide molecules behaved during the computer simulation of that salt-containing liquid mixture?",
+      "request_id": "c13fa330-76c1-414b-ad40-de5be552776b",
+      "gate": "partial",
+      "answer": "资料中没有找到对“物理相互作用规则（力场/势函数）”的完整描述。可确认的部分如下：\n\n- 模拟采用全原子分子动力学方法，体系为乙酰胺与高氯酸锂按摩尔比 78:22 组成的深共晶溶剂 [4]。\n- 乙酰胺使用 CHARMM 力场（版本 27）参数化，离子参数取自文献 [4]。\n- 该参数组此前已被证明能较准确再现实验动力学模型 [4]。\n\n但片段未给出具体的相互作用项（如键合、范德华、静电等势函数形式及参数细节），因此无法完整回答“哪一套物理相互作用规则”描述乙酰胺行为。",
+      "latency_ms": {
+        "embed_ms": 55.98,
+        "search_ms": 74.55,
+        "rerank_ms": 1257.43,
+        "total_ms": 4697.89,
+        "gate_ms": 1720.83,
+        "generate_ms": 1550.45,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0162",
+      "query": "How is the reciprocal space vector Q defined for a cubic simulation box in the IISF calculation?",
+      "request_id": "44c46ce4-610c-43c0-9965-ccfe3f9b88a9",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 71.33,
+        "search_ms": 84.2,
+        "rerank_ms": 1290.23,
+        "total_ms": 2503.54,
+        "gate_ms": 990.53,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0163",
+      "query": "What formula gives the possible values of the wavevector used in the incoherent intermediate scattering function for a cube-shaped simulation cell?",
+      "request_id": "f5feed99-9de4-4056-b04f-d38f5aaaf991",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 41.82,
+        "search_ms": 102.21,
+        "rerank_ms": 1142.97,
+        "total_ms": 2455.09,
+        "gate_ms": 1116.41,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0164",
+      "query": "在DES中，哪些状态的乙酰胺分子占比最高，表明它们主要与锂离子结合？",
+      "request_id": "ec89f8c0-537d-441a-8655-b7fcef28950c",
+      "gate": "partial",
+      "answer": "在DES中，占比最高的乙酰胺状态是状态(III)（仅与Li⁺结合、供体位无氢键）和状态(VI)（完全自由的乙酰胺）[1]。其中状态(III)表明乙酰胺主要与锂离子结合，而状态(VI)是自由分子，因此“占比最高即表明主要与锂离子结合”这一说法并不完全成立：最 populated 的两个状态中只有一个是与Li⁺结合的[1]。摘要给出的比例是：与锂离子氢键结合的乙酰胺约36%，完全自由的约58%[2]。\n\n需要说明的不完整之处：片段未给出状态(III)与(VI)各自的具体概率数值，只说明二者是最 populated 的状态[1]；不同片段对“结合/自由”比例的表述（如[5]中pf≈0.4、pb≈0.",
+      "latency_ms": {
+        "embed_ms": 42.08,
+        "search_ms": 75.67,
+        "rerank_ms": 1116.23,
+        "total_ms": 4835.28,
+        "gate_ms": 1587.52,
+        "generate_ms": 1973.31,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0165",
+      "query": "乙酰胺在深共熔溶剂里，哪两种情况出现得最多，说明大部分分子都跟锂离子绑在一起了？",
+      "request_id": "b19f72a1-fc5a-4bf0-bacb-ec33aa24ecbf",
+      "gate": "full",
+      "answer": "出现最多的是状态(III)（乙酰胺仅通过受体位点与 Li⁺ 结合、供体位点无氢键）和状态(VI)（完全自由的乙酰胺）[1]。这说明除自由乙酰胺外，大多数乙酰胺分子优先与锂离子结合[1]。摘要给出的比例约为：与 Li⁺ 氢键结合的乙酰胺 ~36%，完全自由的 ~58%[2]。",
+      "latency_ms": {
+        "embed_ms": 113.41,
+        "search_ms": 93.67,
+        "rerank_ms": 1438.23,
+        "total_ms": 4260.55,
+        "gate_ms": 1258.84,
+        "generate_ms": 1319.69,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0166",
+      "query": "What does the relaxation rate ζ1 reveal about long-range jump diffusion for bound versus free acetamide molecules?",
+      "request_id": "539cf68c-e083-4ee6-ac9a-8f8d790b6ee4",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 62.81,
+        "search_ms": 81.49,
+        "rerank_ms": 1419.7,
+        "total_ms": 2645.37,
+        "gate_ms": 1044.98,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0167",
+      "query": "How does the speed of long-distance jumping motion compare between acetamide molecules that are attached and those that are unattached in the deep eutectic solvent?",
+      "request_id": "6f73402d-a7a7-4cd0-97dd-66ba1ab7b90f",
+      "gate": "full",
+      "answer": "**结论：** 在深共晶溶剂中，与锂离子结合（bound）的乙酰胺分子的长程跳跃扩散明显慢于自由（free）的乙酰胺分子。\n\n**依据：**\n- 长程跳跃扩散分析显示，结合态乙酰胺的跳跃扩散显著慢于自由态 [2]。\n- 分子动力学模拟给出的跳跃扩散系数：结合态约 1.6×10⁻⁶ cm²/s，自由态约 3.3×10⁻⁶ cm²/s；结合态的平均停留时间约 4.6 ps，自由态约 2.2 ps [2]。\n- 中子准弹性散射实验也验证了这一点：结合态跳跃扩散系数约 1.8×10⁻⁶ cm²/s、停留时间约 4.2 ps，自由态约 3.7×10⁻⁶ cm²/s、约 2 ps [4]。\n- 该差异被归",
+      "latency_ms": {
+        "embed_ms": 41.86,
+        "search_ms": 66.38,
+        "rerank_ms": 1089.33,
+        "total_ms": 3858.21,
+        "gate_ms": 968.75,
+        "generate_ms": 1619.79,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0168",
+      "query": "上合组织的'上海精神'基本内容是什么？",
+      "request_id": "64b04383-e127-40cd-9246-51be3c18e393",
+      "gate": "full",
+      "answer": "“上海精神”的基本内容是“互信、互利、平等、协商、尊重多样文明、谋求共同发展”[1]。",
+      "latency_ms": {
+        "embed_ms": 64.02,
+        "search_ms": 63.63,
+        "rerank_ms": 898.18,
+        "total_ms": 2546.09,
+        "gate_ms": 821.05,
+        "generate_ms": 654.93,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0169",
+      "query": "上海精神具体包括哪些核心理念？",
+      "request_id": "c06db618-9f32-434f-8f64-8a8a491e9361",
+      "gate": "full",
+      "answer": "“上海精神”以“互信、互利、平等、协商、尊重多样文明、谋求共同发展”为基本内容[1]。",
+      "latency_ms": {
+        "embed_ms": 54.15,
+        "search_ms": 74.91,
+        "rerank_ms": 832.98,
+        "total_ms": 3157.42,
+        "gate_ms": 1287.29,
+        "generate_ms": 862.75,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0170",
+      "query": "全面深化改革的总目标是什么？",
+      "request_id": "e736c183-a897-4de4-a4ae-cae2d82d25c9",
+      "gate": "full",
+      "answer": "全面深化改革的总目标是“完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化”[1]。",
+      "latency_ms": {
+        "embed_ms": 43.6,
+        "search_ms": 79.17,
+        "rerank_ms": 890.28,
+        "total_ms": 2442.01,
+        "gate_ms": 665.56,
+        "generate_ms": 727.18,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0171",
+      "query": "新时代改革最终要实现什么样的制度和治理提升？",
+      "request_id": "e36fb71c-a5de-4293-a86a-4eaad3f8e081",
+      "gate": "full",
+      "answer": "资料中没有找到对\"新时代改革最终要实现什么样的制度和治理提升\"的直接完整表述。可依据的相关内容仅有：全面深化改革的总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化[2]；新时代以来许多领域实现历史性变革、系统性重塑、整体性重构[3]。",
+      "latency_ms": {
+        "embed_ms": 41.07,
+        "search_ms": 66.85,
+        "rerank_ms": 848.81,
+        "total_ms": 2609.86,
+        "gate_ms": 699.24,
+        "generate_ms": 883.99,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0172",
+      "query": "2023年特岗计划为中西部地区补充了多少名特岗教师？",
+      "request_id": "9d1d2e09-37aa-4d57-97d4-ff98e7487e95",
+      "gate": "full",
+      "answer": "2023年特岗计划为中西部地区补充特岗教师约115万人[1]。",
+      "latency_ms": {
+        "embed_ms": 47.88,
+        "search_ms": 82.57,
+        "rerank_ms": 1046.53,
+        "total_ms": 2521.83,
+        "gate_ms": 885.14,
+        "generate_ms": 424.56,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0173",
+      "query": "去年国家通过特岗教师项目给中西部乡村学校增加了多少老师？",
+      "request_id": "4af06ea6-0b71-4238-962d-ebe1f1054fb9",
+      "gate": "partial",
+      "answer": "资料显示，截至2023年，特岗计划为中西部地区1000多个县、3万多所乡村学校补充特岗教师约115万人[1]。但资料中未明确说明这是\"去年\"（单一年份）的新增数量，也未提供仅限去年的特岗教师增加人数，因此无法据此确认去年一年的具体数字。",
+      "latency_ms": {
+        "embed_ms": 59.92,
+        "search_ms": 99.2,
+        "rerank_ms": 894.3,
+        "total_ms": 2700.39,
+        "gate_ms": 878.47,
+        "generate_ms": 706.67,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0174",
+      "query": "三北地区风电光伏基地在十五五期间新增装机容量目标是多少？",
+      "request_id": "b5b1e20b-e464-4bb0-9efe-992bd0911e9f",
+      "gate": "full",
+      "answer": "“十五五”期间，“三北”风电光伏基地新增装机3.7亿千瓦以上[1]。",
+      "latency_ms": {
+        "embed_ms": 55.23,
+        "search_ms": 60.37,
+        "rerank_ms": 752.64,
+        "total_ms": 2143.32,
+        "gate_ms": 711.23,
+        "generate_ms": 529.59,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0175",
+      "query": "十四五之后的五年里，西北华北东北这些地方新建的风力和太阳能发电设备总容量至少要达到多少？",
+      "request_id": "814b5058-fb9e-42be-bdc6-11e772afee1c",
+      "gate": "full",
+      "answer": "资料中没有找到直接对应“西北、华北、东北这些地方”在“十四五”之后五年（即“十五五”期间）新建风电和太阳能发电设备总容量下限的完整数据。\n\n可确认的相关信息是：“十五五”期间，“三北”风电光伏基地新增装机3.7亿千瓦以上[3]。但“三北”不等同于问题中列举的西北、华北、东北全部范围，片段也未给出该区域风光新增总容量的统一最低目标，因此不能据此拼出确定结论。",
+      "latency_ms": {
+        "embed_ms": 48.48,
+        "search_ms": 62.92,
+        "rerank_ms": 910.89,
+        "total_ms": 2977.5,
+        "gate_ms": 825.09,
+        "generate_ms": 1095.5,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0176",
+      "query": "冀北基地重点在哪些区域加快规划建设新能源外送基地？",
+      "request_id": "859c1606-1e27-4b2c-aa74-e70d1e111439",
+      "gate": "full",
+      "answer": "冀北基地以浑善达克沙地等为重点加快规划建设新能源外送基地，并持续推进张家口、承德、乌兰察布、锡林郭勒等地区新能源基地建设 [1]。",
+      "latency_ms": {
+        "embed_ms": 68.54,
+        "search_ms": 71.27,
+        "rerank_ms": 941.76,
+        "total_ms": 2559.38,
+        "gate_ms": 761.96,
+        "generate_ms": 664.03,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0177",
+      "query": "冀北那边打算在哪些地方多建往外送电的新能源项目？",
+      "request_id": "383fd996-9ba5-4b12-bc2a-b80b4f38ac2a",
+      "gate": "full",
+      "answer": "冀北基地以浑善达克沙地等为重点加快规划建设新能源外送基地，并持续推进张家口、承德、乌兰察布、锡林郭勒等地区新能源基地建设[1]。",
+      "latency_ms": {
+        "embed_ms": 71.77,
+        "search_ms": 88.76,
+        "rerank_ms": 1001.12,
+        "total_ms": 2452.06,
+        "gate_ms": 623.2,
+        "generate_ms": 616.65,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0178",
+      "query": "在高寒高海拔地区建设大型风电光伏基地时，需要研究哪些勘察设计和施工建设新技术？",
+      "request_id": "30f9ca4a-c54a-4ebf-a2a7-4236142b0db5",
+      "gate": "partial",
+      "answer": "资料中没有找到专门针对“高寒高海拔地区”大型风电光伏基地勘察设计和施工建设新技术的具体技术清单。\n\n仅有间接相关的依据：[1] 提到推进“沙戈荒”、高寒高海拔地区大型风电光伏基地勘察设计、施工建设新技术研究和应用，但未列出具体技术内容；[2] 提到提升风电光伏发电设备对沙尘、寒潮、台风、凝冻等极端天气条件的适应性，属于设备适应性方向，并非勘察设计或施工建设技术。\n\n因此，关于高寒高海拔地区基地勘察设计和施工建设具体需要研究哪些新技术，现有证据不完整，无法给出具体答案。",
+      "latency_ms": {
+        "embed_ms": 45.4,
+        "search_ms": 68.6,
+        "rerank_ms": 800.89,
+        "total_ms": 3368.12,
+        "gate_ms": 1269.42,
+        "generate_ms": 1123.67,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0179",
+      "query": "寒冷又海拔很高的地方建大风电场和光伏电站，要用什么新的勘查、设计和施工办法？",
+      "request_id": "7afb7d6f-8863-427a-8192-9412d8cd68e4",
+      "gate": "partial",
+      "answer": "资料中只找到部分相关内容，无法完整回答“寒冷高海拔地区大型风电光伏基地的勘查、设计和施工新办法”。\n\n**能确认的内容：**\n- 文件提出要“推进‘沙戈荒’、高寒高海拔地区大型风电光伏基地勘察设计、施工建设新技术研究和应用”，但片段未展开具体技术办法 [1]。\n- 在施工技术方面，片段提到依托重大水电工程开展复杂地质条件下地基处理、隧洞施工与筑坝等技术研究，并持续推进深远海海上风电漂浮式基础、动态海缆等施工技术创新；这些并非直接针对高寒高海拔风电光伏基地的勘查设计施工办法 [1]。\n- 与高海拔施工相关的具体案例是220千伏输变电工程：最高塔位5390米，建设中采用高海拔作业方案，开展异型桩及",
+      "latency_ms": {
+        "embed_ms": 55.85,
+        "search_ms": 74.43,
+        "rerank_ms": 978.23,
+        "total_ms": 5466.49,
+        "gate_ms": 1461.02,
+        "generate_ms": 2863.11,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0180",
+      "query": "如何提升电力系统对风电和光伏等新能源的接纳与调控能力？",
+      "request_id": "1ff08f24-1091-4e0e-9ac1-f559efef81ad",
+      "gate": "full",
+      "answer": "提升电力系统对风电、光伏等新能源的接纳与调控能力，主要从电网建设、储能配置、风光电站性能提升和技术攻关几方面推进：\n\n1. **加强电力系统支撑保障**：完善新能源与电网、调节能力协同规划建设机制，适度超前推进电网基础设施建设；提升跨省跨区输电和省间互济能力，持续增加跨省跨区清洁能源输送占比；加强各类调节性资源规划建设和科学调用，推进配电网、智能微电网与主干电网一体发展，从而提升对新能源的接纳、配置和调控能力 [1]。\n\n2. **因地制宜建设电网侧新型储能**：科学规划布局新型储能，鼓励长时储能应用，提升区域新能源消纳能力；推动构网型储能应用，服务调峰、调频、调压、事故备用、爬坡、黑启动等多",
+      "latency_ms": {
+        "embed_ms": 84.97,
+        "search_ms": 64.2,
+        "rerank_ms": 1015.33,
+        "total_ms": 4769.29,
+        "gate_ms": 1384.96,
+        "generate_ms": 2219.8,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0181",
+      "query": "电网要怎么改进才能更好地接收和管理风能、太阳能这些清洁能源？",
+      "request_id": "e979195f-6c3c-430c-9d86-af5618422c75",
+      "gate": "partial",
+      "answer": "结论：证据片段显示，电网改进主要涉及规划建设、跨区输送、调节能力、配电网与智能微电网、并网服务等方面；但片段未给出完整的电网改进方案，以下仅为片段覆盖的内容。\n\n1. 完善新能源与电网、调节能力的协同规划建设机制，适度超前推进电网基础设施建设。[1]\n2. 提升跨省跨区输电和省间互济能力，持续增加跨省跨区清洁能源输送占比。[1]\n3. 加强各类调节性资源的规划建设和科学调用。[1]\n4. 推进配电网、智能微电网与主干电网一体发展，提升对新能源的接纳、配置和调控能力。[1]\n5. 对电网输电网络进行扩容和改造，以适应波动性新能源功率传输；持续加大跨省区输电通道规划建设。[5]\n6. 加强配电网建",
+      "latency_ms": {
+        "embed_ms": 107.11,
+        "search_ms": 69.59,
+        "rerank_ms": 965.7,
+        "total_ms": 5175.92,
+        "gate_ms": 1840.14,
+        "generate_ms": 2128.11,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0182",
+      "query": "新型储能标准体系建设需要从哪些方面加强？",
+      "request_id": "c9f6a728-fad7-4a40-a412-56070579f52d",
+      "gate": "full",
+      "answer": "新型储能标准体系建设主要需从以下方面加强：\n\n1. **完善标准体系**：结合新型电力系统建设思路，完善各环节技术标准，构建适应技术多元创新、满足产业需求、与现有能源电力标准衔接的新型储能标准体系。[2][3]\n\n2. **加强关键领域标准制修订**：优先开展技术成熟、具备推广条件的储能领域标准制修订，加快新兴技术标准布局和预研，推动设计规范、系统集成、接入电网、安全管理、应急处置、运行评价与退出等关键标准完善。[2]\n\n3. **强化标准实施与闭环管理**：加强标准实施评估，推动标准制定、实施、评估、复审修订的闭环管理。[1][2]\n\n4. **推进国际标准化工作**：支持企业、协会、科研机",
+      "latency_ms": {
+        "embed_ms": 98.3,
+        "search_ms": 65.04,
+        "rerank_ms": 716.75,
+        "total_ms": 4019.92,
+        "gate_ms": 1365.79,
+        "generate_ms": 1727.62,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0183",
+      "query": "在储能领域，标准工作重点要抓哪几块事情？",
+      "request_id": "1fe75f7e-554f-4f1a-8c8d-a4b6cbb8b335",
+      "gate": "full",
+      "answer": "储能领域标准工作的重点主要包括以下几方面：\n\n1. **完善标准体系**：逐步构建适应技术多元创新趋势、满足产业发展需求、与现有能源电力标准有效衔接的新型储能标准体系，并加强标准实施评估，推动标准制定、实施、评估、复审修订的闭环管理 [2][4]。\n\n2. **加快关键领域标准制修订**：优先开展技术相对成熟、具备推广应用条件的储能领域标准制修订；针对锂离子电池储能、压缩空气储能、液流电池储能等相对成熟技术，梳理关键急需标准并加快研究制定；对试点验证和前沿探索的新型储能技术路线，适度超前开展标准布局 [2][3]。同时推动设计规范、系统集成、接入电网、安全管理、应急处置、运行评价与退出等关键标",
+      "latency_ms": {
+        "embed_ms": 63.43,
+        "search_ms": 66.21,
+        "rerank_ms": 785.74,
+        "total_ms": 4421.34,
+        "gate_ms": 1346.44,
+        "generate_ms": 2106.44,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0184",
+      "query": "小鹏P7车主联名维权反映的OTA升级问题，其技术原因是什么？",
+      "request_id": "2324295f-8514-458d-b91c-0c1ce33fae7f",
+      "gate": "partial",
+      "answer": "资料中提到的技术层面原因主要有两点：一是技术规划中的OTA升级与产品规划中的生命周期管理出现错位[1][2]；二是OTA升级涉及硬件预埋、供应商后续开发、上车测试等诸多环节，一旦难以实现就会产生较大的交付风险[1][2][7][8]。此外，小鹏官方对P5车主维权曾解释，城市NGP强依赖高精地图技术，功能开通需要较长的采集、制作、验证和多次测试研发过程，且必须按规范完成城市地图信息审批，导致难以快速覆盖不同城市[5][6]。\n\n需要说明的是：上述高精地图相关解释是小鹏针对P5车主CNGP问题的回应，片段中并未明确将其列为P7车主OTA升级问题的技术原因；关于P7升级XPILOT4.0计划未兑现的",
+      "latency_ms": {
+        "embed_ms": 77.14,
+        "search_ms": 73.08,
+        "rerank_ms": 964.32,
+        "total_ms": 4349.07,
+        "gate_ms": 1473.91,
+        "generate_ms": 1717.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0185",
+      "query": "为什么小鹏汽车承诺能通过网络更新功能，结果却迟迟不兑现？",
+      "request_id": "22d41ac4-c972-47ce-8df0-bf5001154ed8",
+      "gate": "partial",
+      "answer": "**结论：** 根据现有资料，小鹏承诺通过网络（OTA）更新功能却迟迟不兑现，主要涉及两方面原因：一是技术规划中的OTA升级与产品生命周期管理出现错位，以及售前承诺与销售合同条款可能存在偏差 [1][2]；二是部分功能本身受技术条件制约，例如城市NGP强依赖高精地图，需要较长的采集、制作、验证和测试过程，且必须按规范完成城市地图信息审批，导致难以快速覆盖不同城市 [7][8]。\n\n**依据与说明：**\n- 独立研究者曹广平认为，小鹏连续出现产品升级跳票，客观上是OTA升级与产品生命周期管理错位，同时反映出销售过程中的承诺争议，核心在于售前承诺与合同条款是否存在偏差 [1][2]。\n- 小鹏P7",
+      "latency_ms": {
+        "embed_ms": 84.67,
+        "search_ms": 83.38,
+        "rerank_ms": 882.82,
+        "total_ms": 5516.65,
+        "gate_ms": 1936.65,
+        "generate_ms": 2492.72,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0186",
+      "query": "领克汽车承诺为哪些车型在二季度上线或更新导航、娱乐音频和视频类第三方应用？",
+      "request_id": "028a46fc-95e2-4cd7-beb8-8e97889556c8",
+      "gate": "full",
+      "answer": "领克承诺在硬件条件支持的前提下，于二季度起对搭载820A/E03芯片车机的领克车型，陆续上线或更新导航类、娱乐的音频类、视频类等第三方高频应用软件。[1][2]",
+      "latency_ms": {
+        "embed_ms": 130.51,
+        "search_ms": 61.95,
+        "rerank_ms": 1076.99,
+        "total_ms": 3000.95,
+        "gate_ms": 766.14,
+        "generate_ms": 931.15,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0187",
+      "query": "领克说今年第二季度会给哪些车装上新的导航和影音软件？",
+      "request_id": "b6554dd4-005b-4205-ac04-53167d009846",
+      "gate": "full",
+      "answer": "领克承诺在硬件条件支持的前提下，于今年二季度起对搭载820A/E03芯片车机的领克车型，陆续上线或更新导航类、娱乐的音频类、视频类等第三方高频应用软件。[1][2]",
+      "latency_ms": {
+        "embed_ms": 54.79,
+        "search_ms": 71.57,
+        "rerank_ms": 1052.35,
+        "total_ms": 3383.33,
+        "gate_ms": 1125.78,
+        "generate_ms": 1044.97,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0188",
+      "query": "Why did lithium metal anodes get replaced by carbon anodes in commercial rechargeable batteries?",
+      "request_id": "8c1c250c-1eb2-4e7d-9f7f-d488ab2fe2b0",
+      "gate": "partial",
+      "answer": "锂金属负极被碳负极取代，主要是因为锂枝晶带来的安全问题。反复充放电会导致锂金属不均匀剥离和沉积，形成枝晶；枝晶可从负极穿过隔膜到达正极，造成短路、高自放电电流，并可能点燃易燃电解液，引发火灾或爆炸 [1]。20世纪90年代初 Moli Energy 电池以及同期 Exxon 研究的电池使用锂金属负极时曾发生此类事故，因此商业电池中碳取代了锂金属 [1]。\n\n资料中没有找到关于取代过程的其他细节（如具体时间线、其他技术或商业因素）。",
+      "latency_ms": {
+        "embed_ms": 55.35,
+        "search_ms": 80.07,
+        "rerank_ms": 1603.48,
+        "total_ms": 4621.7,
+        "gate_ms": 1341.18,
+        "generate_ms": 1500.72,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0189",
+      "query": "What safety issue caused companies to stop using pure lithium as the negative electrode in mass-produced batteries?",
+      "request_id": "96360518-6c37-4ad0-83be-2bfab8eb9eed",
+      "gate": "partial",
+      "answer": "资料中没有找到直接说明\"公司因何种安全问题停止在量产电池中使用纯锂负极\"的内容。\n\n片段中与此相关的信息仅有：金属锂反应性极强且易爆，因此并非电池应用的常见选择 [2]；锂金属负极在电沉积过程中易形成锂枝晶或苔状结构，会降低库仑效率或导致电池短路 [1]；枝晶可刺穿隔膜、到达正极，造成短路甚至起火 [3]。但片段未记载任何公司因此停止使用纯锂负极的具体事件或决策。",
+      "latency_ms": {
+        "embed_ms": 77.96,
+        "search_ms": 75.74,
+        "rerank_ms": 1508.49,
+        "total_ms": 4362.42,
+        "gate_ms": 1292.48,
+        "generate_ms": 1361.43,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0190",
+      "query": "当前最先进的锂离子电池使用哪些正极材料、电解质和负极材料？",
+      "request_id": "3159cbea-ef05-4f57-8fbb-44159447a3d1",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 63.63,
+        "search_ms": 68.91,
+        "rerank_ms": 1652.8,
+        "total_ms": 2509.67,
+        "gate_ms": 659.56,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0191",
+      "query": "现在市面上最好的锂电池，正极、电解液和负极分别用的是什么材料？",
+      "request_id": "3d599183-be3b-47bb-80a4-5f2e1dbf2857",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 41.23,
+        "search_ms": 77.69,
+        "rerank_ms": 1333.07,
+        "total_ms": 2261.88,
+        "gate_ms": 757.36,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0192",
+      "query": "Why do thio-LISICON solid electrolytes show higher lithium-ion conductivity than LISICON compounds?",
+      "request_id": "a9ebfe40-6d4e-489c-92cb-a9af8e6b27a8",
+      "gate": "full",
+      "answer": "thio-LISICON 固体电解质比 LISICON 化合物具有更高的锂离子电导率，原因是硫的电负性低于氧，使 Li⁺ 离子能够更自由地移动 [2]。其电导率最高可达 10 mS/cm，足以超过现有液态电解质的倍率性能 [2]。",
+      "latency_ms": {
+        "embed_ms": 69.33,
+        "search_ms": 85.99,
+        "rerank_ms": 1337.22,
+        "total_ms": 3244.48,
+        "gate_ms": 916.26,
+        "generate_ms": 796.34,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0193",
+      "query": "What makes sulfur-based solid electrolytes better at moving lithium ions than their oxygen-based versions?",
+      "request_id": "0f8c883a-6cb7-491e-ad3a-c620c4226f4a",
+      "gate": "full",
+      "answer": "硫原子电负性低于氧原子，使Li⁺离子迁移更自由，因此硫化物电解质的电导率高于LISICON（氧基）体系，最高可达10 mS/cm [1]。",
+      "latency_ms": {
+        "embed_ms": 62.68,
+        "search_ms": 71.17,
+        "rerank_ms": 1661.97,
+        "total_ms": 3153.97,
+        "gate_ms": 721.35,
+        "generate_ms": 601.09,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0194",
+      "query": "哪种固态电池的比能量达到260 Wh/kg（仅基于正极复合材料，不含负极）？",
+      "request_id": "df9331ee-5b2c-4a7c-9910-8a24bd391370",
+      "gate": "full",
+      "answer": "比能量达到260 Wh/kg（仅基于正极复合材料、不含负极）的是 **Lim/LiI-Li3PS4/LZO-coated NCA** 固态电池 [1]。",
+      "latency_ms": {
+        "embed_ms": 57.1,
+        "search_ms": 73.73,
+        "rerank_ms": 1302.99,
+        "total_ms": 2615.75,
+        "gate_ms": 615.59,
+        "generate_ms": 529.79,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0195",
+      "query": "哪个电池的能量密度是每公斤260瓦时，而且这个数值只算了正极材料，没算负极？",
+      "request_id": "12b5d4e2-43c2-4884-8a63-3899fbb22320",
+      "gate": "full",
+      "answer": "能量密度为 260 Wh/kg、且该数值仅基于正极复合材料（不含负极）的电池是 **Lim/LiI-Li3PS4/LZO-coated NCA** 固态电池 [1]。",
+      "latency_ms": {
+        "embed_ms": 46.92,
+        "search_ms": 75.69,
+        "rerank_ms": 1078.53,
+        "total_ms": 2602.55,
+        "gate_ms": 765.18,
+        "generate_ms": 600.99,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0196",
+      "query": "Why do most solid-state batteries with sulfide solid electrolytes avoid using lithium metal anodes?",
+      "request_id": "d6051cd0-72ba-4b6e-9435-eca7a6e80d4f",
+      "gate": "partial",
+      "answer": "多数硫化物固态电解质电池避免使用锂金属负极，主要是因为锂金属在循环中仍会形成枝晶并导致短路，且其低屈服强度使高堆叠压力下易发生蠕变短路。不过，证据只覆盖了部分原因，未完整覆盖所有可能因素。\n\n依据：\n- 固态电解质被认为可阻挡锂枝晶，但即使满足 Monroe-Neumann 判据的电解质中，锂枝晶内部短路仍普遍存在，甚至可穿透致密单晶氧化物电解质 [1]。\n- 锂金属屈服强度约 0.8 MPa，超过后开始蠕变；在 75 MPa 下对称电池尚未循环即机械短路，25 MPa 下约 48 小时短路，而 5 MPa 下超过 1000 小时未短路 [1][6]。\n- 使用 Li-In 合金负极的电池循环",
+      "latency_ms": {
+        "embed_ms": 46.0,
+        "search_ms": 72.82,
+        "rerank_ms": 1635.58,
+        "total_ms": 5978.81,
+        "gate_ms": 1764.33,
+        "generate_ms": 2423.41,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0197",
+      "query": "What's stopping people from putting lithium metal in the negative side of sulfide-based solid-state batteries?",
+      "request_id": "03e49ef0-6436-43ba-a5c0-ee224eafdc6a",
+      "gate": "partial",
+      "answer": "**结论：** 根据所给片段，阻碍在硫化物基固态电池中使用锂金属负极的主要因素包括：锂枝晶仍会穿透固态电解质导致短路，以及锂金属表面难以获得无表面层的理想界面。但片段对“硫化物基”这一特定体系的覆盖不完整，部分内容来自更一般的固态电池或锂金属研究。\n\n**依据：**\n\n- 固态电解质被认为可阻挡锂枝晶，但即使满足 Monroe-Neumann 判据（剪切模量为锂金属两倍）的电解质中，锂枝晶造成的内部短路仍很普遍；枝晶甚至会穿透致密的单晶氧化物固态电解质（如 Li7La3Zr2O12），几个循环后即短路 [2]。\n- 因此多数已报道文献仍继续使用 Li-In 合金而非纯锂金属负极 [2]。\n- ",
+      "latency_ms": {
+        "embed_ms": 98.27,
+        "search_ms": 85.32,
+        "rerank_ms": 1563.41,
+        "total_ms": 7051.84,
+        "gate_ms": 1599.64,
+        "generate_ms": 3665.18,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0198",
+      "query": "Which solid-state electrolyte types are considered most promising for improving energy density in lithium-ion batteries, according to the conclusions?",
+      "request_id": "1a95337b-71a1-4299-bd51-ab1e0d6ea568",
+      "gate": "full",
+      "answer": "根据结论部分，最被看好的固态电解质是低密度硫化物（如 LPS），或者低密度聚合物——前提是能找到室温电导率足够高的聚合物 [1]。",
+      "latency_ms": {
+        "embed_ms": 122.1,
+        "search_ms": 71.16,
+        "rerank_ms": 1754.69,
+        "total_ms": 3436.94,
+        "gate_ms": 798.58,
+        "generate_ms": 651.43,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0199",
+      "query": "What kinds of solid electrolytes show the best potential for making batteries store more energy per weight and volume?",
+      "request_id": "1a540cb9-ce40-473d-bf88-32250f8426df",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 47.96,
+        "search_ms": 72.34,
+        "rerank_ms": 1526.61,
+        "total_ms": 3053.06,
+        "gate_ms": 1367.85,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0200",
+      "query": "哪些文献综述了全固态锂离子电池的最新进展？",
+      "request_id": "b9530254-1157-48d0-a0b8-5c83777906f8",
+      "gate": "partial",
+      "answer": "资料中可以确认的、明确以“全固态锂离子电池最新进展”为主题的综述类文献有：\n\n- Sun 等，*Recent Advances in All-Solid-State Rechargeable Lithium Batteries*，Nano Energy, 2017 [1]。\n- Xu 等，*Recent Developments of All-Solid-State Lithium Secondary Batteries with Sulfide Inorganic Electrolytes*，Chem. Eur. J., 2018 [1]。\n\n此外，以下文献也涉及全固态锂电池相关综述，但标题",
+      "latency_ms": {
+        "embed_ms": 41.62,
+        "search_ms": 71.65,
+        "rerank_ms": 1449.03,
+        "total_ms": 5409.38,
+        "gate_ms": 1759.29,
+        "generate_ms": 2053.3,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0201",
+      "query": "最近几年有哪些论文总结了全固态可充电锂电池的研究发展？",
+      "request_id": "b880efd3-dbfa-4eb8-80f2-739077d7ef21",
+      "gate": "partial",
+      "answer": "资料中没有找到能够直接回答“最近几年有哪些论文总结了全固态可充电锂电池研究发展”的完整信息。现有片段仅为参考文献列表，未提供各文献的发表年份汇总、研究主题归类或“综述”性质说明，因此无法据此确定“最近几年”的综述论文清单。\n\n可确认的相关线索仅有：片段[1]列出多篇涉及固态电解质、全固态锂电池的参考文献，如 Sun 等《Recent Advances in All-Solid-State Rechargeable Lithium Batteries》[1]、Kerman 等关于固态锂离子电池挑战的综述[1]、Xu 等关于硫化物全固态锂电池的进展[1]；片段[3]也列出全固态电池界面挑战的综述等",
+      "latency_ms": {
+        "embed_ms": 93.9,
+        "search_ms": 75.11,
+        "rerank_ms": 1548.91,
+        "total_ms": 4706.35,
+        "gate_ms": 1278.97,
+        "generate_ms": 1670.14,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0202",
+      "query": "哪些综述论文讨论了锂金属电池中固态电解质的作用与挑战？",
+      "request_id": "562bacc7-1714-423d-b83b-72e1fc820cb1",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 73.81,
+        "search_ms": 79.89,
+        "rerank_ms": 1493.18,
+        "total_ms": 2522.48,
+        "gate_ms": 826.54,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0203",
+      "query": "有没有讲固态电解质怎么帮锂金属电池更好工作的研究总结？",
+      "request_id": "8a2be69a-c6fe-4922-822c-87bcbabfaeb0",
+      "gate": "partial",
+      "answer": "资料中有部分相关研究总结，但不完整。\n\n**有总结的部分：**\n\n- 固态电解质被认为可作为物理屏障，阻止锂枝晶扩展，从而有望实现锂金属负极、提升能量密度 [2][4]。但实际中，即使满足 Monroe-Neumann 剪切模量判据的固态电解质，枝晶仍会穿透并导致短路 [2]。\n- 有研究通过提高电解质密度、改善锂-电解质界面润湿、使用保护涂层等策略来推进锂金属负极 [2]。\n- 有工作研究堆叠压力对锂金属负极的影响：5 MPa 低堆叠压力下锂对称电池可稳定沉积/剥离超过 1000 小时，Li | Li6PS5Cl | LiNi0.80Co0.15Al0.05O2 全电池室温循环超过 200 ",
+      "latency_ms": {
+        "embed_ms": 43.43,
+        "search_ms": 84.14,
+        "rerank_ms": 1362.19,
+        "total_ms": 6274.49,
+        "gate_ms": 1925.35,
+        "generate_ms": 2815.74,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0204",
+      "query": "哪些综述论文讨论了固态电解质在锂金属电池中的应用？",
+      "request_id": "daa9cdd5-89ff-4eae-a0f6-23b6eebb120d",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 99.9,
+        "search_ms": 72.34,
+        "rerank_ms": 1616.87,
+        "total_ms": 2703.63,
+        "gate_ms": 872.91,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0205",
+      "query": "有哪些研究文章讲过用固体材料做电解质来提升锂电池能量密度？",
+      "request_id": "643d7fe0-8cfd-46f4-910b-7e788f7a0f6b",
+      "gate": "partial",
+      "answer": "资料中提到的相关研究文章如下（仅限片段中明确出现的）：\n\n- 有研究指出，使用不可被锂枝晶穿透的固体电解质替代液体电解质和隔膜，可使锂金属作为负极，采用低密度固体电解质（如聚合物或硫化物）时理论能量密度可达约480 Wh/kg [2]。\n- 另有研究提到，若使用致密固体电解质（如石榴石型Li7La3Zr2O12），理论能量密度为375 Wh/kg [2]。\n- 综述性文献讨论了硫化物、聚合物、氧化物三类固体电解质及固态电池商业化尝试，并指出固态电池的主要驱动力是启用锂金属负极、带来约20%能量密度提升 [3]。\n\n需要说明：片段中未给出这些研究文章的具体作者、标题或出处（[2][3]为片段来源",
+      "latency_ms": {
+        "embed_ms": 69.65,
+        "search_ms": 95.25,
+        "rerank_ms": 1308.38,
+        "total_ms": 4795.53,
+        "gate_ms": 1252.87,
+        "generate_ms": 2026.73,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0206",
+      "query": "到2030年新型储能装机规模和平均储能时长目标分别是多少？",
+      "request_id": "a74491f3-f65a-494e-beb9-0bc40272a40f",
+      "gate": "full",
+      "answer": "到2030年，全国新型储能装机规模目标为3亿千瓦，平均储能时长3小时左右[1]。",
+      "latency_ms": {
+        "embed_ms": 72.98,
+        "search_ms": 64.09,
+        "rerank_ms": 756.71,
+        "total_ms": 2094.98,
+        "gate_ms": 694.52,
+        "generate_ms": 469.02,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0207",
+      "query": "2030年全国新型储能要装多少万千瓦？一般能存几个钟头的电？",
+      "request_id": "47514980-8fa8-4bd9-8139-bc8cb82d01bc",
+      "gate": "full",
+      "answer": "到2030年，全国新型储能装机规模目标为3亿千瓦（即30000万千瓦），平均储能时长3小时左右[1]。",
+      "latency_ms": {
+        "embed_ms": 53.7,
+        "search_ms": 61.27,
+        "rerank_ms": 637.79,
+        "total_ms": 2156.08,
+        "gate_ms": 621.52,
+        "generate_ms": 719.58,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0208",
+      "query": "哪些海域的海上风电基地需要配套建设新型储能？",
+      "request_id": "a5809e6a-40dc-4097-be98-8bdf6883b8ce",
+      "gate": "full",
+      "answer": "需要配套建设新型储能的包括渤海、黄海、东海、南海海域的海上风电基地，以及深远海区域的海上能源岛 [1]。此外，海上风电升压站、汇流站、登陆点等节点也按需建设新型储能，以支撑海上风电打捆送出 [2]。",
+      "latency_ms": {
+        "embed_ms": 54.0,
+        "search_ms": 73.02,
+        "rerank_ms": 823.36,
+        "total_ms": 2869.69,
+        "gate_ms": 1215.46,
+        "generate_ms": 703.83,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0209",
+      "query": "在渤海、黄海这些地方建海上风力发电场，要不要装新的储能设备？",
+      "request_id": "1aa832b1-9ea8-4355-8524-d359d961ff28",
+      "gate": "partial",
+      "answer": "**结论：需要，但属于“按需配套”，并非一律强制。** 资料显示，在渤海、黄海、东海、南海海域的海上风电基地以及深远海区域的海上能源岛，根据需要配套建设新型储能 [1]；在海上风电升压站、汇流站、登陆点等节点按需建设新型储能，支撑海上风电打捆送出 [2]。\n\n**关于渤海、黄海的具体情况：**\n- 渤海海域重点推进辽宁、天津、河北、山东等省份近海海上风电项目和渤海深远海海上风电基地开发建设 [3]。\n- 黄海海域重点推进辽宁、山东、江苏等省份近海海上风电项目和黄海北、黄海南等深远海海上风电基地开发建设 [4]。\n- 上述两个片段只说明了这些区域的海上风电开发布局，**没有单独说明渤海、黄海海上",
+      "latency_ms": {
+        "embed_ms": 57.49,
+        "search_ms": 78.78,
+        "rerank_ms": 843.8,
+        "total_ms": 4185.19,
+        "gate_ms": 1199.48,
+        "generate_ms": 2005.61,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0210",
+      "query": "哪些地区适合建设独立新型储能来缓解用电高峰时的供电紧张？",
+      "request_id": "0eaf1a7e-d176-4ef3-9dc1-dbca3b4ee94a",
+      "gate": "full",
+      "answer": "适合在华东、西南、南方等用电高峰时段电力供应紧张的地区建设独立新型储能，以提升负荷中心电力保障能力[1]。此外，在迎峰度夏、迎峰度冬或其他用电高峰时期电力供应紧张的地区，也应规划建设新型储能，提高系统顶峰能力[4]。",
+      "latency_ms": {
+        "embed_ms": 71.12,
+        "search_ms": 65.94,
+        "rerank_ms": 771.28,
+        "total_ms": 2606.03,
+        "gate_ms": 960.17,
+        "generate_ms": 737.48,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0211",
+      "query": "在哪些地方可以靠建新储能电站来代替修变电站或输电线？",
+      "request_id": "b8fdffb7-79e3-4e9f-8b0a-ec18ad31f625",
+      "gate": "full",
+      "answer": "结论：资料中明确提到“电网替代型储能”可用于替代输变电设施投资的地区/情形包括：变电站变压器重过载、输变电走廊资源紧张或项目建设难度大、季节性临时性负荷增长、供电能力不足的地区，以及缺乏网间联络的独立供电区[1]。此外，配电网扩建受限或偏远地区也鼓励推广电网替代型储能[8]。\n\n依据：\n- 在上述地区或情形，应科学评估新型储能替代输变电设施的投资效益，探索电网替代型储能应用，研究其认定标准，以延缓或替代输变电设施投资[1]。\n- 在配电网扩建受限或偏远地区，鼓励推广电网替代型储能[8]。",
+      "latency_ms": {
+        "embed_ms": 48.83,
+        "search_ms": 76.36,
+        "rerank_ms": 790.74,
+        "total_ms": 3283.49,
+        "gate_ms": 791.07,
+        "generate_ms": 1532.85,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0212",
+      "query": "新型储能如何参与电力市场中的电能量市场和辅助服务市场？",
+      "request_id": "fe2083a3-afe8-40b2-9dda-1ee43a427491",
+      "gate": "full",
+      "answer": "新型储能参与电能量市场和辅助服务市场的方式如下：\n\n**电能量市场：**\n- 推动新型储能公平参与中长期、现货市场，通过市场价格信号激励其合理安排运行计划[1]。\n- 鼓励配置新型储能的新能源大基地作为一个整体，共同参与跨省区中长期市场[1]。\n- 鼓励各地因地制宜推动配建储能可作为独立运行主体参与电力市场[1]。\n- 推动\"新能源＋储能\"作为联合报价主体，一体化参与电能量市场交易[2]。\n- 具备独立计量、控制等技术条件，符合相关标准规范和电力市场注册基本条件，具有法人资格的新型储能项目，可作为独立主体参与电能量市场[2]。\n- 有序推动新型储能参与中长期市场[2]。\n\n**辅助服务市场：*",
+      "latency_ms": {
+        "embed_ms": 58.85,
+        "search_ms": 69.25,
+        "rerank_ms": 703.58,
+        "total_ms": 4039.01,
+        "gate_ms": 1522.9,
+        "generate_ms": 1684.4,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0213",
+      "query": "储能设备能通过哪些方式在卖电和提供电网调节服务中赚钱？",
+      "request_id": "b1c26cc1-0d42-4da3-b30d-50550ffe1160",
+      "gate": "partial",
+      "answer": "储能设备赚钱主要可通过两条路径：参与电能量市场卖电，以及参与辅助服务市场提供电网调节服务。但证据只覆盖部分内容，具体收益规则、价格机制等资料中没有找到完整说明。\n\n**一、参与电能量市场卖电**\n- 推动新型储能公平参与中长期、现货市场，通过市场价格信号激励其合理安排运行计划[3]。\n- 鼓励配置新型储能的新能源大基地作为一个整体，共同参与跨省区中长期市场[3]。\n- 鼓励各地因地制宜推动配建储能作为独立运行主体参与电力市场[3]。\n\n**二、参与辅助服务市场提供调节服务**\n- 现货市场连续运行地区应加快建立调频辅助服务市场，研究探索备用、爬坡、转动惯量等辅助服务市场，体现新型储能调节资源价",
+      "latency_ms": {
+        "embed_ms": 71.04,
+        "search_ms": 74.04,
+        "rerank_ms": 918.31,
+        "total_ms": 4867.25,
+        "gate_ms": 1492.45,
+        "generate_ms": 2275.08,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0214",
+      "query": "三峡水库在2023年汛期将运行水位从145米抬升至150米，对顶峰运行能力有何影响？",
+      "request_id": "e68480ce-2bda-4e0e-88ac-c9cee9922244",
+      "gate": "full",
+      "answer": "三峡水库2023年汛期将运行水位由145米抬升至150米，显著提升了三峡、葛洲坝电站的顶峰运行能力[1]。具体表现为：7—8月三峡—葛洲坝梯级水库连续5日高峰最大出力超2200万千瓦，连续17日单日发电量达4.5亿千瓦时，有效缓解了华中等地区的用电紧张局面[1]。",
+      "latency_ms": {
+        "embed_ms": 102.52,
+        "search_ms": 66.75,
+        "rerank_ms": 1098.65,
+        "total_ms": 2823.78,
+        "gate_ms": 816.9,
+        "generate_ms": 671.53,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0215",
+      "query": "2023年夏天三峡水库水位调高后，发电顶峰能力是不是变强了？",
+      "request_id": "a8e35979-4450-41c9-8472-c7d66dfcaaf6",
+      "gate": "full",
+      "answer": "是，变强了。2023年汛期三峡水库运行水位由145米抬升至150米，显著提升了三峡、葛洲坝电站顶峰运行能力；7—8月三峡—葛洲坝梯级水库连续5日高峰最大出力超2200万千瓦，连续17日单日发电量达4.5亿千瓦时，有效缓解了华中等地区用电紧张局面[1]。",
+      "latency_ms": {
+        "embed_ms": 55.03,
+        "search_ms": 79.7,
+        "rerank_ms": 952.0,
+        "total_ms": 2804.93,
+        "gate_ms": 766.03,
+        "generate_ms": 916.26,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0216",
+      "query": "我国核电‘三步走’发展战略具体指哪三个阶段？",
+      "request_id": "48938a95-f06e-42cb-9b14-1fc7d6e01869",
+      "gate": "full",
+      "answer": "我国核电“三步走”发展战略指“热堆—快堆—聚变堆”三个阶段[1][4]。该战略于1983年由原国家计委、国家科委联合召开的“核能发展技术政策论证会”首次提出[1]。",
+      "latency_ms": {
+        "embed_ms": 57.48,
+        "search_ms": 72.3,
+        "rerank_ms": 936.66,
+        "total_ms": 3009.02,
+        "gate_ms": 943.41,
+        "generate_ms": 964.81,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0217",
+      "query": "核能发展分哪三个技术路线来推进？",
+      "request_id": "676d6c34-a688-459e-9f8e-0d665b3e91ab",
+      "gate": "full",
+      "answer": "核能发展按“热堆—快堆—聚变堆”“三步走”战略推进 [1][3]。其中快堆被定位为“三步走”战略的中间环节 [4]。",
+      "latency_ms": {
+        "embed_ms": 54.19,
+        "search_ms": 85.15,
+        "rerank_ms": 814.7,
+        "total_ms": 2587.23,
+        "gate_ms": 818.8,
+        "generate_ms": 780.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0218",
+      "query": "核聚变为什么被视为大国未来能源主动权的必争之地？",
+      "request_id": "27f6a75e-f4c5-47cb-bd81-5eaa446a9b8a",
+      "gate": "partial",
+      "answer": "资料中仅提到核聚变被视为大国未来能源主动权的必争之地，称其为“前沿颠覆性技术”[1]；但片段未进一步解释其被视为必争之地的具体原因。资料中其他相关内容仅涉及我国重视可控核聚变未来产业发展、核聚变研发逐步由科学研究转入工程验证阶段等[1][2]，均未说明原因。因此，关于“为什么”这一部分，资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 60.51,
+        "search_ms": 68.39,
+        "rerank_ms": 838.5,
+        "total_ms": 3798.76,
+        "gate_ms": 1804.7,
+        "generate_ms": 991.8,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0219",
+      "query": "为啥各国都在抢着发展可控核聚变这种新技术？",
+      "request_id": "08e254e3-3ab9-431c-a32a-31c1c6587c50",
+      "gate": "partial",
+      "answer": "资料中没有找到关于“各国都在抢着发展可控核聚变”这一整体判断的直接依据，只能就片段中涉及中国的部分作答：\n\n- 核聚变被视为前沿颠覆性技术，已成为大国未来能源主动权的必争之地[1]。\n- 我国高度重视可控核聚变未来产业发展，为核能行业推进核聚变研发、加快形成新质生产力注入动能[1]。\n- 人工智能、新型材料等领域的技术进步也推动了核聚变利用的加速推进[1]。\n- 聚变堆被视为人类能源的终极解决方案[2]；我国可控核聚变研发正逐步由科学研究转入工程验证阶段[2]。\n\n需要说明：以上仅为片段中关于中国重视核聚变的原因与进展，未提供其他国家“抢着发展”的具体证据，该部分资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 60.05,
+        "search_ms": 85.7,
+        "rerank_ms": 902.3,
+        "total_ms": 4222.47,
+        "gate_ms": 1510.28,
+        "generate_ms": 1627.82,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0220",
+      "query": "在全固态电池中，施加5 MPa堆叠压力对锂金属对称电池的稳定循环性能有何影响？",
+      "request_id": "918004bd-1914-4c63-8d6b-4a5f5c825dfa",
+      "gate": "full",
+      "answer": "5 MPa堆叠压力可使锂金属对称电池实现稳定循环：在超过1000小时的沉积/剥离过程中未观察到短路 [2][3]。此外，在5 MPa下，Li | Li6PS5Cl | NCA全电池在室温下循环超过200次而未因枝晶形成失效 [1]。",
+      "latency_ms": {
+        "embed_ms": 69.66,
+        "search_ms": 67.18,
+        "rerank_ms": 1379.66,
+        "total_ms": 3318.85,
+        "gate_ms": 1019.01,
+        "generate_ms": 743.29,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0221",
+      "query": "给全固态锂电池加5兆帕的压力，能让它充放电超过1000小时不坏吗？",
+      "request_id": "4d95828a-1b6d-4832-ba1b-1b292fe97d6c",
+      "gate": "partial",
+      "answer": "**结论：可以。** 在 5 MPa 堆叠压力下，锂对称电池在超过 1000 小时的沉积/剥离过程中未观察到短路 [1][2]。\n\n**依据：**\n- 5 MPa 的低堆叠压力使锂对称电池实现可靠沉积/剥离超过 1000 小时 [1]。\n- 在 5 MPa 下，1000 小时沉积/剥离测试结束前均未出现短路 [2]。\n- 结论部分同样指出，5 MPa 是最优压力，可实现锂金属在 ASSB 中的长期循环 [3]。\n\n**不完整的部分：**\n- 上述 1000 小时以上无短路的结果来自**锂对称电池** [1][2]；全电池在 5 MPa 下的验证是\"首圈正常、比容量 150 mAh·g⁻¹、首效",
+      "latency_ms": {
+        "embed_ms": 71.01,
+        "search_ms": 77.81,
+        "rerank_ms": 1292.89,
+        "total_ms": 5080.4,
+        "gate_ms": 995.26,
+        "generate_ms": 2607.42,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0222",
+      "query": "What imaging and diffraction techniques were used to observe dendrite interfacial and morphological properties under higher stack pressures?",
+      "request_id": "1460aa5f-f11a-4e2d-bfce-32ca2b3c0b75",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 100.66,
+        "search_ms": 88.83,
+        "rerank_ms": 1554.6,
+        "total_ms": 3007.04,
+        "gate_ms": 1224.08,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0223",
+      "query": "Which methods let researchers see what dendrites look like and how they change at the interface when more pressure is applied?",
+      "request_id": "410aa954-a960-4928-a281-437e0affb247",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 43.8,
+        "search_ms": 65.07,
+        "rerank_ms": 1460.05,
+        "total_ms": 2488.54,
+        "gate_ms": 864.04,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0224",
+      "query": "为什么使用锂金属负极的全固态电池在首次充电时会出现电压骤降并最终无法充电？",
+      "request_id": "8a38a56b-29f9-44b6-a464-36821e5cc10d",
+      "gate": "partial",
+      "answer": "结论：使用锂金属负极的全固态电池在首次充电时出现电压骤降并最终无法充电，文献将其归因于短路行为；但片段未给出该短路的具体微观机制的直接观测证据。\n\n依据：\n- 使用锂金属负极的电池在首次充电循环中出现显著电压下降，随后电压持续骤降，最终无法充电，这与文献中此前观察到的短路行为一致 [1]。\n- 该现象被归因于锂金属与Li-In合金之间的基本差异，包括电化学电位、界面性质和力学性质 [1]。\n- 在对称电池中，高堆压（如75 MPa）可在测试开始前即发生机械短路；作者认为这与冷压电解质 pellet 相对密度约82%、内部存在连通孔隙，以及Li金属屈服强度低、在高压力下蠕变流入孔隙形成电子渗流通",
+      "latency_ms": {
+        "embed_ms": 42.57,
+        "search_ms": 69.86,
+        "rerank_ms": 1261.54,
+        "total_ms": 5591.58,
+        "gate_ms": 1464.34,
+        "generate_ms": 2715.73,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0225",
+      "query": "用纯锂做负极的固态电池，第一次充电为啥电压会突然掉下去然后充不进电？",
+      "request_id": "41fdc1a7-4575-4d39-bb21-2491002d3ab6",
+      "gate": "partial",
+      "answer": "**结论：** 按文中观察，纯锂负极固态电池首次充电时电压骤降并最终无法充电，被归因于短路行为；但片段只给出\"与文献中观察到的短路行为一致\"这一判断，未给出更底层的机理细节。\n\n**依据：**\n- 使用纯锂金属负极的电池在首次充电循环中出现显著电压下降，随后电压持续骤降，最终无法充电，这与文献中此前观察到的短路行为一致 [1]。\n- 作为对照，使用 Li-In 合金负极的同类电池表现出正常的循环电压行为，未出现任何短路行为 [1]。\n- 作者将差异归因于锂金属与 Li-In 合金在电化学电位、界面性质和力学性质上的根本不同 [1]。\n- 在对称电池实验中，25 MPa 堆叠压力下电池在约 48",
+      "latency_ms": {
+        "embed_ms": 91.98,
+        "search_ms": 65.76,
+        "rerank_ms": 1534.68,
+        "total_ms": 6638.99,
+        "gate_ms": 1922.3,
+        "generate_ms": 2982.48,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0226",
+      "query": "在5 MPa堆叠压力下，Li金属|Li6PS5Cl|LNO包覆NCA全固态电池的100次循环容量保持率是多少？",
+      "request_id": "9c65053a-d4db-40b8-aecd-f91efe131382",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 130.5,
+        "search_ms": 75.63,
+        "rerank_ms": 1478.64,
+        "total_ms": 2995.51,
+        "gate_ms": 1246.93,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0227",
+      "query": "把锂金属当负极、用硫化物电解质和镍钴铝正极做的电池，在每平方厘米压5兆帕的情况下跑100圈后还能存下原来多少电量？",
+      "request_id": "f80f0f97-2103-4e56-90a0-70d427ea576d",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 75.28,
+        "search_ms": 115.14,
+        "rerank_ms": 1246.83,
+        "total_ms": 2894.5,
+        "gate_ms": 1420.05,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0228",
+      "query": "X射线衍射在电解质区域检测到LiCl、Li2S和还原磷物种，这些对应什么界面产物？",
+      "request_id": "477221d6-a332-4e75-bee6-59d94eb788e8",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 48.95,
+        "search_ms": 81.34,
+        "rerank_ms": 1437.42,
+        "total_ms": 2383.02,
+        "gate_ms": 769.53,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0229",
+      "query": "电解质里发现的氯化锂、硫化锂和含磷的还原物，是锂金属和硫化物电解质反应生成的哪类膜？",
+      "request_id": "a00c89d0-8443-4eb8-8648-7c78744b2066",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 57.61,
+        "search_ms": 69.06,
+        "rerank_ms": 1325.49,
+        "total_ms": 2604.15,
+        "gate_ms": 1113.39,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0230",
+      "query": "What is the ionic conductivity of the electrolyte pellet measured by EIS?",
+      "request_id": "c4e0c8ea-4ef9-45cf-9758-b28af9962ec7",
+      "gate": "full",
+      "answer": "The electrolyte pellet's ionic conductivity measured by EIS is between 2 and 2.5 mS/cm [1].",
+      "latency_ms": {
+        "embed_ms": 68.05,
+        "search_ms": 69.97,
+        "rerank_ms": 1544.58,
+        "total_ms": 2929.3,
+        "gate_ms": 684.72,
+        "generate_ms": 522.5,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0231",
+      "query": "How well does the solid electrolyte conduct ions, based on the impedance test results?",
+      "request_id": "b76e06b3-e658-4d40-9174-059db3e908d0",
+      "gate": "full",
+      "answer": "资料中没有找到针对钠基（Na-S/Na-O₂）固态电解质阻抗测试的离子电导率结果。\n\n可参考的相关数据仅来自锂基全固态电池的测试：电解质片（约1 mm厚）在EIS下测得离子电导率为2–2.5 mS/cm [2]。该数值不能直接等同于Na-S或Na-O₂体系固态电解质的电导性能。",
+      "latency_ms": {
+        "embed_ms": 40.22,
+        "search_ms": 81.39,
+        "rerank_ms": 1550.85,
+        "total_ms": 3912.84,
+        "gate_ms": 1128.22,
+        "generate_ms": 1072.05,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0232",
+      "query": "科创板改革八条措施中，针对新股发行高价超募问题提出了哪些具体安排？",
+      "request_id": "a273818f-21ab-4a6b-83fb-9f8a5f51522a",
+      "gate": "partial",
+      "answer": "资料中没有找到针对\"新股发行高价超募\"问题的具体安排细节。\n\n依据片段，八条措施中仅笼统提及\"针对市场反映较为集中的新股发行高价超募……等问题作出相应安排\"[1]，但未展开具体内容。相关措施中涉及发行承销的表述为\"开展深化发行承销制度试点，优化新股发行定价机制，完善科创板新股配售安排，加强询报价行为监管\"[1]，片段未明确说明这些是否即为针对高价超募的具体安排。",
+      "latency_ms": {
+        "embed_ms": 54.46,
+        "search_ms": 73.72,
+        "rerank_ms": 975.1,
+        "total_ms": 4092.31,
+        "gate_ms": 1600.88,
+        "generate_ms": 1351.53,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0233",
+      "query": "证监会新出的八项改革办法里，怎么解决科创板新股定价太高、募资太多的问题？",
+      "request_id": "6b8acd5e-07f2-47ad-81f1-f4789da1d38e",
+      "gate": "partial",
+      "answer": "资料中只找到部分相关内容：八条措施提出“开展深化发行承销制度试点，优化新股发行定价机制，完善科创板新股配售安排，加强询报价行为监管”[1]，并针对“新股发行高价超募”问题作出相应安排[1]。但片段未说明具体的定价上限、超募约束等操作细节，这部分资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 67.72,
+        "search_ms": 71.79,
+        "rerank_ms": 1044.4,
+        "total_ms": 3558.27,
+        "gate_ms": 1133.5,
+        "generate_ms": 1178.93,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0234",
+      "query": "2013年到2023年我国风电和光伏发电装机分别增长了多少倍？",
+      "request_id": "516bdd29-d7f8-47a1-9e01-67c9bb3102c8",
+      "gate": "full",
+      "answer": "2013年到2023年，我国风电发电装机增长了近5倍，光伏发电装机增长了30多倍[1]。",
+      "latency_ms": {
+        "embed_ms": 56.56,
+        "search_ms": 69.03,
+        "rerank_ms": 1024.24,
+        "total_ms": 2398.43,
+        "gate_ms": 738.87,
+        "generate_ms": 475.17,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0235",
+      "query": "过去十年间，风力和太阳能发电设备的总容量各自扩大了几倍？",
+      "request_id": "992580da-4e1b-4e0f-845a-43fba397b33f",
+      "gate": "full",
+      "answer": "过去十年间（2013—2023年），风电发电装机增长近5倍，光伏发电装机增长30多倍[1]。",
+      "latency_ms": {
+        "embed_ms": 39.16,
+        "search_ms": 60.52,
+        "rerank_ms": 706.23,
+        "total_ms": 2576.98,
+        "gate_ms": 1044.98,
+        "generate_ms": 683.94,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0236",
+      "query": "2023年中国人均可再生能源装机容量是否超过1千瓦？",
+      "request_id": "becb194e-87cc-48c0-8bb3-2a5cde482cdc",
+      "gate": "full",
+      "answer": "是。2023年中国人均可再生能源装机规模突破1千瓦[1]。",
+      "latency_ms": {
+        "embed_ms": 53.86,
+        "search_ms": 63.66,
+        "rerank_ms": 857.5,
+        "total_ms": 2224.38,
+        "gate_ms": 742.57,
+        "generate_ms": 471.88,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0237",
+      "query": "平均每个中国人拥有多少千瓦的可再生能源发电设备？",
+      "request_id": "4db8a658-be7e-42ac-9f13-574a364a5947",
+      "gate": "full",
+      "answer": "平均每个中国人拥有的可再生能源发电设备为**超过1千瓦**（即人均可再生能源装机规模突破1千瓦）[1]。",
+      "latency_ms": {
+        "embed_ms": 40.0,
+        "search_ms": 71.73,
+        "rerank_ms": 971.11,
+        "total_ms": 2278.86,
+        "gate_ms": 665.13,
+        "generate_ms": 496.15,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0238",
+      "query": "2023年新能源市场化交易电量占总发电量的比例是多少？",
+      "request_id": "0c5e732d-c8b3-4899-97d6-1b12871d8fd1",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 44.92,
+        "search_ms": 96.01,
+        "rerank_ms": 759.46,
+        "total_ms": 1765.36,
+        "gate_ms": 829.24,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0239",
+      "query": "去年风光等清洁能源有多少比例是通过市场买卖发的电？",
+      "request_id": "cc20f881-93ce-44c8-8476-ca7ccc20e08c",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 66.64,
+        "search_ms": 88.82,
+        "rerank_ms": 742.31,
+        "total_ms": 1958.4,
+        "gate_ms": 988.68,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0240",
+      "query": "闽粤电力联网工程如何提升两地应对自然灾害的电力支援能力？",
+      "request_id": "b34b16b7-b7b3-435a-849b-26656d982857",
+      "gate": "partial",
+      "answer": "资料中仅提到，闽粤电力联网工程可以增加电网的抗风险能力，有效提高闽粤两地在遭受自然灾害时的紧急支援能力，并加快事故后恢复速度[1]。但片段未说明该工程提升灾害支援能力的具体机制或技术方式，这部分资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 47.84,
+        "search_ms": 93.2,
+        "rerank_ms": 789.28,
+        "total_ms": 2804.76,
+        "gate_ms": 1088.86,
+        "generate_ms": 740.4,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0241",
+      "query": "福建和广东之间通了电，遇到台风地震这类灾害时，互相帮忙供电会更快吗？",
+      "request_id": "38d1d94d-0ba7-4264-8cfb-5d6bf4a56dce",
+      "gate": "full",
+      "answer": "会更快。闽粤电力联网工程能提高两地在遭受自然灾害时的紧急支援能力，并加快事故后恢复速度[1]。",
+      "latency_ms": {
+        "embed_ms": 45.22,
+        "search_ms": 71.49,
+        "rerank_ms": 1029.49,
+        "total_ms": 2983.58,
+        "gate_ms": 1160.21,
+        "generate_ms": 636.99,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0242",
+      "query": "MXenes的通用化学式是什么，其中M、X和T分别代表什么？",
+      "request_id": "f4752f0b-af00-4bfd-85a1-295c83481c69",
+      "gate": "partial",
+      "answer": "MXenes 的通用化学式为 **Mn+1XnTx**（n = 1, 2, 3 或 4）[1]。\n\n其中：\n- **M** 代表早期过渡金属（如 Sc、Ti、Zr、Hf、V、Nb、Ta、Cr、Mo 等）[1]；\n- **X** 代表碳和/或氮 [1]；\n- **T** 代表表面端基（如羟基“-OH”、氧“-O”、氟“-F”、卤素、硫族元素或其混合物，记为 Tx），来源于合成过程 [1]。\n\n说明：证据片段仅给出上述定义，未提供其他补充信息。",
+      "latency_ms": {
+        "embed_ms": 47.48,
+        "search_ms": 80.8,
+        "rerank_ms": 1510.16,
+        "total_ms": 4200.65,
+        "gate_ms": 1291.04,
+        "generate_ms": 1230.55,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0243",
+      "query": "这种二维材料的分子式怎么写，里面的字母各表示哪类元素或基团？",
+      "request_id": "0229e877-b75c-4ab0-9b53-e870cfdc1dcc",
+      "gate": "partial",
+      "answer": "**结论：** 根据证据，这类二维材料（MXenes）的通式为 **Mₙ₊₁XₙTₓ**（n = 1, 2, 3 或 4）[2]。各字母含义如下：\n\n- **M**：早期过渡金属（d区），如 Sc、Ti、Zr、Hf、V、Nb、Ta、Cr、Mo 等 [2]。\n- **X**：碳和/或氮 [2]。\n- **T**：表面端基（terminations），如羟基（–OH）、氧（–O）、氟（–F）、卤素、硫族元素或其混合物，记为 Tₓ，来源于合成过程 [2]。\n- **n**：表示层数，取 1、2、3 或 4 [2]。\n\n**不完整的部分：** 证据仅给出 MXenes 的通式与字母定义，未提供某一具体",
+      "latency_ms": {
+        "embed_ms": 48.82,
+        "search_ms": 83.79,
+        "rerank_ms": 1376.41,
+        "total_ms": 5044.99,
+        "gate_ms": 1566.89,
+        "generate_ms": 1925.65,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0244",
+      "query": "V-based MXenes show more than twice the transparency of Ti-based ones for transparent conductor applications—what specific application is mentioned for this property?",
+      "request_id": "c31eb15c-d159-43f7-bdc2-be700b2900e5",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 52.14,
+        "search_ms": 78.21,
+        "rerank_ms": 1348.06,
+        "total_ms": 2740.09,
+        "gate_ms": 1222.47,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0245",
+      "query": "Which kind of power devices could benefit from vanadium-based MXenes because they let more light through than titanium-based ones?",
+      "request_id": "12129bdf-2b5e-4cf7-9432-1cf5216579bd",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 43.22,
+        "search_ms": 85.43,
+        "rerank_ms": 1465.58,
+        "total_ms": 3325.04,
+        "gate_ms": 1692.59,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0246",
+      "query": "What are the two main synthetic strategies for producing 2D MXenes, and how does the top-down approach work using Ti3AlC2 as an example?",
+      "request_id": "8b9b4e36-bf60-4855-b6ec-ae3cd4e0d831",
+      "gate": "partial",
+      "answer": "**结论：** 资料中明确提到两种主要合成策略——自上而下（top-down）和自下而上（bottom-up）[1]。自上而下策略通过选择性刻蚀 MAX 相来剥离块体前驱体，制备单层或多层膜 [1]。\n\n**以 Ti3AlC2 为例的自上而下过程：** 典型例子是在室温下借助氢氟酸（HF）水溶液选择性去除 Ti3AlC2 中的 Al 原子，形成 Ti3C2Tx [1]。所用刻蚀液通常含氟离子，如 HF、NH4HF2，或 HCl 与 LiF 的混合物 [1]。\n\n**不完整之处：** 片段仅简要提及自下而上策略涉及化学气相沉积（CVD）等方法，描述其“从原子到层状结构”的转变 [1]，未给出该策",
+      "latency_ms": {
+        "embed_ms": 44.13,
+        "search_ms": 127.51,
+        "rerank_ms": 1511.89,
+        "total_ms": 6214.03,
+        "gate_ms": 1813.1,
+        "generate_ms": 2678.81,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0247",
+      "query": "How do researchers make thin MXene sheets from chunky starting materials, and what’s one common way they pull out aluminum atoms from a titanium-aluminum-carbon compound?",
+      "request_id": "92530c01-448d-40e4-b7dd-acbfa1267929",
+      "gate": "partial",
+      "answer": "**结论：** 研究者主要用“自上而下”策略，即从块体 MAX 相前驱体中选择性刻蚀掉 A 层元素来制备薄 MXene 片；对 Ti₃AlC₂ 这类钛-铝-碳化合物，最常见的是用含氟离子（尤其氢氟酸 HF）的水溶液在室温下选择性刻蚀 Al 原子 [4]。但证据未完整覆盖所有制备路线，以下仅限片段内容。\n\n**依据：**\n- 自上而下策略指通过选择性刻蚀 MAX 相，从块体前驱体剥离得到单层或多层 MXene 膜 [4]。\n- 常用刻蚀液含氟离子，如 HF、NH₄HF₂，或 HCl 与 LiF 的混合物 [4]。\n- 典型例子是用氢氟酸水溶液在室温下选择性去除 Ti₃AlC₂ 中的 Al 原子，",
+      "latency_ms": {
+        "embed_ms": 105.37,
+        "search_ms": 76.25,
+        "rerank_ms": 1608.36,
+        "total_ms": 7068.4,
+        "gate_ms": 2218.34,
+        "generate_ms": 3019.91,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0248",
+      "query": "MXene合成中，蚀刻和剥离条件如何影响其片层尺寸与缺陷浓度？",
+      "request_id": "addcfe0c-fbf8-404a-9829-394274bcb7bc",
+      "gate": "partial",
+      "answer": "结论：蚀刻与剥离条件会同时影响MXene的片层尺寸和缺陷浓度，但证据只覆盖了部分规律，具体机制和定量关系不完整。\n\n依据：\n- 总体而言，较温和的蚀刻和剥离条件对应更大的MXene片层和更低的缺陷浓度，这类材料适用于光学、电子和电磁领域 [1]。\n- 相反，高HF浓度和长蚀刻时间会导致MXene横向尺寸变小、活性边缘丰富，这类材料适合催化和气敏应用 [1]。\n- 蚀刻和剥离条件会影响合成MXene的质量、缺陷、横向尺寸，进而影响其性能和应用 [1]。\n- HF浓度、蚀刻温度和时间是蚀刻过程中的关键因素，直接关系到MXene在应用中的性能 [1]。\n- 在相同反应时间和温度下，高HF浓度会增加-",
+      "latency_ms": {
+        "embed_ms": 121.59,
+        "search_ms": 87.44,
+        "rerank_ms": 1592.37,
+        "total_ms": 5922.1,
+        "gate_ms": 1464.22,
+        "generate_ms": 2614.2,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0249",
+      "query": "温和一点的酸泡和分层操作，会让做出来的MXene薄片更大、瑕疵更少吗？",
+      "request_id": "22f60bc7-29e6-4d4c-a5ee-974930b67404",
+      "gate": "partial",
+      "answer": "结论：会。较温和的刻蚀与分层条件通常对应更大、缺陷更少的MXene薄片；但证据只覆盖了部分条件与结果，未覆盖所有“温和酸泡”参数。\n\n依据：\n- 文中明确指出， milder etching and delamination conditions are associated with larger MXene flakes with lower defect concentrations [1]。\n- 相反，高HF浓度和长刻蚀时间会造成横向尺寸小、活性边缘丰富的MXene [1]。\n- 分层方面，减少或避免超声/振荡有助于保持薄片尺寸：MILD方法可将Ti3C2Tx薄片增大到数微米 [2]；",
+      "latency_ms": {
+        "embed_ms": 87.39,
+        "search_ms": 73.44,
+        "rerank_ms": 1639.71,
+        "total_ms": 5674.21,
+        "gate_ms": 1432.87,
+        "generate_ms": 2400.23,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0250",
+      "query": "为什么四倍容量使MXene纳米片成为锂离子电池负极的理想材料？",
+      "request_id": "37ccce75-bc95-417c-a8be-b122e52ca928",
+      "gate": "partial",
+      "answer": "资料中没有找到能直接解释\"为什么四倍容量使MXene纳米片成为锂离子电池负极理想材料\"的因果论证。可确认的相关信息仅有：\n\n- 片段提到这些纳米片相比其多层对应物具有四倍容量，并称这使其成为锂离子电池负极的理想材料 [1]；但该片段未进一步说明\"四倍容量\"与\"理想负极\"之间的具体机理或原因。\n- 其他片段虽讨论了MXene用于锂离子电池负极的相关性质（如金属性或窄带隙半导体特性、高比表面积、高电导率可加速电荷吸附脱附并提升电解液离子扩散速率、高电化学活性有利于快速可逆的法拉第氧化还原反应）[2]，但这些内容并未与\"四倍容量\"这一具体表述建立关联。\n\n因此，关于该因果关系的完整解释，资料中没有找",
+      "latency_ms": {
+        "embed_ms": 98.96,
+        "search_ms": 78.13,
+        "rerank_ms": 1703.85,
+        "total_ms": 6897.64,
+        "gate_ms": 1374.65,
+        "generate_ms": 3603.82,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0251",
+      "query": "MXene单层纳米片比多层结构储锂能力高四倍，这怎么让它更适合做锂电池的负极？",
+      "request_id": "49158693-38c6-4f9e-8534-301c121ff7fb",
+      "gate": "partial",
+      "answer": "**结论：** 资料中确实提到单层 MXene 纳米片的容量是多层结构的四倍，并称其因此成为锂离子电池负极的理想材料 [2]；但片段没有进一步解释\"四倍容量\"具体如何转化为更适合负极的性能机制，这部分资料中没有找到。\n\n**依据：**\n- 单层 MXene 纳米片具备高比表面积、良好亲水性和可调功能化表面，可通过插层与分层从堆叠 MXene 获得 [2]。\n- 这些纳米片的容量是多层对应物的四倍，使其成为锂离子电池负极的理想材料 [2]。\n- 单层 MXene 在 DMSO、DMF、NMP、碳酸丙烯酯、乙醇等溶剂中表现出高稳定性，可形成均匀胶体分散液 [2]。\n\n**资料不完整的部分：**\n-",
+      "latency_ms": {
+        "embed_ms": 110.03,
+        "search_ms": 76.86,
+        "rerank_ms": 1701.08,
+        "total_ms": 5296.46,
+        "gate_ms": 1289.78,
+        "generate_ms": 2080.39,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0252",
+      "query": "哪些阳离子能通过自发或电化学嵌入扩大多层MXenes的层间距？",
+      "request_id": "e0e3c810-64a9-441e-b617-e158b5409dfc",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 106.0,
+        "search_ms": 85.84,
+        "rerank_ms": 1567.12,
+        "total_ms": 2904.29,
+        "gate_ms": 1075.64,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0253",
+      "query": "哪些带正电的离子可以让MXene材料的层与层之间距离变大？",
+      "request_id": "912d9d71-d933-4cbd-aade-0a41a5f5f66a",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 46.22,
+        "search_ms": 93.13,
+        "rerank_ms": 1347.89,
+        "total_ms": 2574.68,
+        "gate_ms": 1047.37,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0254",
+      "query": "为什么Ti2CO2/graphene异质结构被推荐作为高性能锂离子电池电极材料？",
+      "request_id": "207fb0f9-9bd1-479d-aa82-d09fd944f8ae",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 77.47,
+        "search_ms": 75.65,
+        "rerank_ms": 1394.94,
+        "total_ms": 2520.12,
+        "gate_ms": 935.69,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0255",
+      "query": "哪种MXene和石墨烯组合的电极材料储锂能力最强，具体能存多少电量？",
+      "request_id": "3520df11-bb2b-4abf-b757-7fc2eb258ba9",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 53.02,
+        "search_ms": 99.8,
+        "rerank_ms": 1353.21,
+        "total_ms": 2526.64,
+        "gate_ms": 874.43,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0256",
+      "query": "Why is large-scale commercial production of MXenes challenging despite their promising properties for alkaline ion batteries?",
+      "request_id": "37289467-1540-4744-9e06-29ae05717723",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 62.75,
+        "search_ms": 79.36,
+        "rerank_ms": 1344.28,
+        "total_ms": 2527.73,
+        "gate_ms": 997.62,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0257",
+      "query": "What makes it hard to make lots of MXenes cheaply and safely for real-world use?",
+      "request_id": "66adec63-076c-4fe3-a5ba-84c23be5c3db",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 53.41,
+        "search_ms": 103.66,
+        "rerank_ms": 1254.03,
+        "total_ms": 2270.61,
+        "gate_ms": 820.02,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0258",
+      "query": "哪些研究探讨了锂离子电池的脉冲充电方法？",
+      "request_id": "1de588b9-462e-408b-828e-b0d6d9447541",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 65.74,
+        "search_ms": 72.8,
+        "rerank_ms": 1135.14,
+        "total_ms": 1984.79,
+        "gate_ms": 673.6,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0259",
+      "query": "有没有论文讲过用一阵一阵的电流给锂电池充电？",
+      "request_id": "62b78251-62af-407e-86ca-23db6b2e5666",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 48.99,
+        "search_ms": 63.54,
+        "rerank_ms": 1057.03,
+        "total_ms": 2017.2,
+        "gate_ms": 802.22,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0260",
+      "query": "哪些研究将MXene材料用于锂离子电池负极？",
+      "request_id": "eaed6216-73ca-47bd-8cab-263e63a85d50",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 67.73,
+        "search_ms": 96.4,
+        "rerank_ms": 1328.81,
+        "total_ms": 2509.49,
+        "gate_ms": 980.44,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0261",
+      "query": "有哪些论文用二维碳化钛类材料做手机电池的负极？",
+      "request_id": "9025efc5-01a6-4705-8238-78669b7ef255",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 56.49,
+        "search_ms": 79.81,
+        "rerank_ms": 1313.48,
+        "total_ms": 2304.26,
+        "gate_ms": 817.59,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0262",
+      "query": "哪些2022年发表的综述文章系统评述了MXene在超级电容器和二次电池中的应用？",
+      "request_id": "8b36b893-b4fe-42b1-8295-b7a68e01cea4",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 44.75,
+        "search_ms": 77.11,
+        "rerank_ms": 1357.87,
+        "total_ms": 2997.82,
+        "gate_ms": 1484.67,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0263",
+      "query": "最近一年里，有没有全面介绍碳化钛类材料用在储能设备上的研究总结？",
+      "request_id": "87d6d62c-cb05-42d7-af71-e12770714336",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 51.39,
+        "search_ms": 72.22,
+        "rerank_ms": 1554.57,
+        "total_ms": 3080.56,
+        "gate_ms": 1361.91,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0264",
+      "query": "Nb2CTx MXene在锂离子电池中表现出高容量和超长循环能力的原因是什么？",
+      "request_id": "1a25b430-442d-4b81-820e-7dfd15ca9fd3",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 55.07,
+        "search_ms": 79.26,
+        "rerank_ms": 1578.1,
+        "total_ms": 3283.08,
+        "gate_ms": 1528.98,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0265",
+      "query": "为什么用铌碳氮化物做的电池材料能存更多电且用得更久？",
+      "request_id": "4e3021f5-be16-4e6e-acbb-eb7ab1290a8a",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 69.8,
+        "search_ms": 147.11,
+        "rerank_ms": 1559.1,
+        "total_ms": 3048.13,
+        "gate_ms": 1210.88,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0266",
+      "query": "哪些研究报道了通过路易斯酸熔盐反应制备MXene材料？",
+      "request_id": "8137b4c6-aabd-4c7b-843c-c06349f6a918",
+      "gate": "partial",
+      "answer": "资料中提到的相关研究如下（仅限片段所载，可能不完整）：\n\n- Huang 等人报道了在 ZnCl₂ 路易斯酸熔盐中蚀刻 Zn 基 MAX 相，通过 A 位元素与后过渡金属卤化物之间的置换反应制备 Cl 端接 MXene [1]。\n- Li 等人将路易斯酸熔盐蚀刻路线用于 A=Zn、Si、Ga 的多种 MAX 相，所用熔盐包括 CuCl₂、NiCl₂、FeCl₂ 等 [1]。\n- Khan 等人利用 A 元素与路易斯酸熔盐阳离子之间的直接氧化还原耦合策略蚀刻 MAX 相，合成以 Cl、Br、I 为卤素端接的无氟 Ti₃C₂ MXene [1]。\n- 时间线记载 2020 年引入了路易斯酸熔盐蚀刻",
+      "latency_ms": {
+        "embed_ms": 40.7,
+        "search_ms": 77.55,
+        "rerank_ms": 1424.78,
+        "total_ms": 4773.07,
+        "gate_ms": 1376.13,
+        "generate_ms": 1805.1,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0267",
+      "query": "用金属氯化物高温熔融的方法来做出MXene，是哪篇论文里说的？",
+      "request_id": "f61cf9be-71f2-420b-81a5-0fd1ce2186c1",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 81.36,
+        "search_ms": 74.03,
+        "rerank_ms": 1555.39,
+        "total_ms": 2545.21,
+        "gate_ms": 801.54,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0268",
+      "query": "哪些研究使用湿法化学合成制备了钆离子掺杂的介孔分级结构超级电容器材料？",
+      "request_id": "7ca97388-43ed-4628-b619-56f18df04428",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 47.7,
+        "search_ms": 73.97,
+        "rerank_ms": 1315.05,
+        "total_ms": 2436.78,
+        "gate_ms": 964.43,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0269",
+      "query": "有没有用溶液方法做出带钆元素的多孔分层材料来存电的论文？",
+      "request_id": "4a1526f5-2804-4fa7-b1f9-08a8869b9e0f",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 44.4,
+        "search_ms": 78.14,
+        "rerank_ms": 1144.33,
+        "total_ms": 2218.39,
+        "gate_ms": 884.16,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0270",
+      "query": "哪些研究使用电子能量损失谱分析Ti3C2 MXene的电子结构和化学键变化？",
+      "request_id": "a9cf9139-7414-4872-bd01-41042273c0ad",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 44.18,
+        "search_ms": 79.25,
+        "rerank_ms": 1303.18,
+        "total_ms": 2513.07,
+        "gate_ms": 1052.12,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0271",
+      "query": "有哪些论文通过电子能量损失谱来观察二维钛碳MXene材料的电子状态和成键情况？",
+      "request_id": "a167d36e-3094-48a5-88fa-a09164c300f2",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 64.61,
+        "search_ms": 84.05,
+        "rerank_ms": 1403.12,
+        "total_ms": 3020.22,
+        "gate_ms": 1434.62,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0272",
+      "query": "哪些研究探讨了MXene在催化、传感和化学吸附方面的应用进展？",
+      "request_id": "00a3501e-f004-419d-8ec0-fa19b4d96898",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 69.35,
+        "search_ms": 87.45,
+        "rerank_ms": 1568.64,
+        "total_ms": 2432.0,
+        "gate_ms": 671.66,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0273",
+      "query": "最近有哪些论文讲到这种二维材料在做催化剂、传感器和吸附件方面的新成果？",
+      "request_id": "50885399-9820-44ca-acee-ee427523fd72",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 50.76,
+        "search_ms": 84.66,
+        "rerank_ms": 1333.66,
+        "total_ms": 2438.42,
+        "gate_ms": 932.47,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0274",
+      "query": "内蒙古产业发展应如何避免过度依赖羊、煤、土、气等传统资源？",
+      "request_id": "8162b83a-50ca-491d-9f12-139a5a43e637",
+      "gate": "partial",
+      "answer": "资料中仅能找到与这一问题直接相关的原则性表述，无法给出完整的产业发展路径。\n\n**可依据的内容：**\n\n内蒙古产业发展“不能只盯着羊、煤、土、气，要大力培育新产业、新动能、新增长极”，同时“要注意有所为有所不为，不能搞大呼隆、一哄而起”[1]。\n\n**资料中未覆盖的部分：**\n\n除上述原则性要求外，证据片段中没有关于培育哪些具体新产业、如何培育新动能新增长极、以及怎样避免过度依赖传统资源的具体措施或路径说明，因此无法进一步展开。",
+      "latency_ms": {
+        "embed_ms": 38.75,
+        "search_ms": 71.63,
+        "rerank_ms": 636.51,
+        "total_ms": 3216.31,
+        "gate_ms": 1228.74,
+        "generate_ms": 1206.07,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0275",
+      "query": "内蒙古发展经济时，光靠养羊、挖煤、采稀土和采天然气行不行？该怎么做才更合理？",
+      "request_id": "6a5a5c8b-b4b8-433c-913d-be8fb8510b86",
+      "gate": "partial",
+      "answer": "**结论：不行，不能只盯着羊、煤、土、气，需要大力培育新产业、新动能、新增长极，同时注意有所为有所不为，不能一哄而起。[1]**\n\n依据如下：\n\n1. 习近平总书记明确指出：\"内蒙古产业发展不能只盯着羊、煤、土、气，要大力培育新产业、新动能、新增长极。同时，也要注意有所为有所不为，不能搞大呼隆，一哄而起。\"[1]\n\n2. 内蒙古的实践也体现了转型方向：一方面做好煤炭稳产稳供、保障能源安全[1][2]；另一方面推进能源绿色转型，如大唐托克托电厂推行减排增效技术改造、建设\"风光火热储\"多能互补综合能源示范基地[2]，以及扩大工业领域绿电应用、推进绿色氢氨醇在工业领域规模化应用、建设零碳工厂等[3]",
+      "latency_ms": {
+        "embed_ms": 63.57,
+        "search_ms": 76.11,
+        "rerank_ms": 929.95,
+        "total_ms": 4922.9,
+        "gate_ms": 1367.09,
+        "generate_ms": 2445.84,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0276",
+      "query": "Why are rechargeable batteries becoming essential for movable platforms like buses and cars?",
+      "request_id": "ccbf3d74-72bc-4757-ab96-723f30a8ca4e",
+      "gate": "partial",
+      "answer": "可充电电池对公交车、汽车等移动平台变得不可或缺，主要是因为移动出行和日常电子设备（手机、笔记本电脑等）的用电需求持续增长，而这类移动平台目前依赖传统化石燃料；化石燃料储量日益减少，且燃烧会产生有毒气体和温室气体，造成环境污染并危害生物，因此需要转向可再生能源，而太阳能等可再生能源具有间歇性（如仅白天有阳光），必须依靠电池储能以供无阳光时段使用。[1]\n\n需要说明：证据片段仅直接讨论了上述能源需求、化石燃料问题与可再生能源间歇性驱动的储能需求，并未具体说明公交车、汽车等移动平台在技术层面为何必须采用可充电电池（如具体性能要求、成本因素等），这部分资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 94.33,
+        "search_ms": 69.07,
+        "rerank_ms": 1344.22,
+        "total_ms": 5970.26,
+        "gate_ms": 1892.52,
+        "generate_ms": 2503.77,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0277",
+      "query": "What's making it necessary to store electricity from solar power for use when the sun isn't shining?",
+      "request_id": "52b15a0d-7a7a-403d-bd69-67066a4f9a9d",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 98.43,
+        "search_ms": 68.71,
+        "rerank_ms": 984.86,
+        "total_ms": 1955.43,
+        "gate_ms": 769.35,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0278",
+      "query": "What are the five main physical configurations of rechargeable lithium ion batteries shown in Figure 4?",
+      "request_id": "ac2f135a-dc69-4ef2-9ca0-72a3470e6536",
+      "gate": "full",
+      "answer": "五种物理构型为：纽扣/硬币电池（coin or button cell）、圆柱电池（cylindrical cell）、软包电池（pouch cell）、棱柱电池（prismatic cell）和薄膜电池（thin film cell）[1]。",
+      "latency_ms": {
+        "embed_ms": 61.79,
+        "search_ms": 77.25,
+        "rerank_ms": 1258.64,
+        "total_ms": 2874.1,
+        "gate_ms": 787.82,
+        "generate_ms": 622.12,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0279",
+      "query": "What different shapes or packaging types do rechargeable lithium ion batteries come in?",
+      "request_id": "b97c47ab-940e-423b-8409-c22fee1740ea",
+      "gate": "full",
+      "answer": "可充电锂离子电池按形状/封装形式主要有五类：纽扣（硬币）电池、圆柱电池、软包电池、方形（棱柱）电池和薄膜电池 [1]。\n\n依据如下：\n- 纽扣/硬币电池：多用于实验室表征电极材料电化学性能，也适合低功率器件 [1]。\n- 圆柱电池：用于功率需求较高的器件，可通过串并联组合达到所需电压和电流 [1]。\n- 软包电池：无金属外壳，封装密度最高、能量密度更高，体积大于纽扣和圆柱电池，用于航天、军事及电动汽车等；但有时会出现膨胀问题 [1]。\n- 方形（棱柱）电池：使用聚合物，常称锂聚合物电池；软包和方形电池可提供高功率，适合大电流应用 [1]。\n- 薄膜电池：可能为微型电子器件提供解决方案，并可能集",
+      "latency_ms": {
+        "embed_ms": 48.26,
+        "search_ms": 60.76,
+        "rerank_ms": 1419.22,
+        "total_ms": 3878.8,
+        "gate_ms": 781.23,
+        "generate_ms": 1500.97,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0280",
+      "query": "What energy density threshold is required for power-hungry applications like electric vehicles and planes according to the 4th generation battery materials research?",
+      "request_id": "b4f3ff7e-60fa-4e50-87e3-2ab453fbdbaf",
+      "gate": "full",
+      "answer": "The required energy density threshold is **> 1000 mAh g⁻¹ or more** for power-hungry applications such as electric and hybrid electric vehicles and planes [1].",
+      "latency_ms": {
+        "embed_ms": 62.65,
+        "search_ms": 171.97,
+        "rerank_ms": 1448.35,
+        "total_ms": 3053.09,
+        "gate_ms": 920.92,
+        "generate_ms": 409.37,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0281",
+      "query": "How much energy per gram do batteries need to store to work well in things like electric cars and airplanes?",
+      "request_id": "8151c935-5f9d-4d52-b67b-43b6d4877be4",
+      "gate": "partial",
+      "answer": "资料中给出的相关数值是：面向电动和混合动力汽车、飞机等高耗能应用，可能需要非常高的能量密度（> 1000 mAh g⁻¹ 或更高）[2]；同时指出当前（至第三代）可充电电池的比电流密度上限约为 150–200 mAh g⁻¹，因此需要创新材料与电池设计来实现 > 1000 mAh g⁻¹ 的高容量 [2]。\n\n但证据未给出“每克需存储多少能量（如 Wh/g）”的统一指标，也未给出针对电动汽车和飞机的具体能量密度门槛；这部分资料中没有找到。",
+      "latency_ms": {
+        "embed_ms": 43.27,
+        "search_ms": 68.57,
+        "rerank_ms": 1265.36,
+        "total_ms": 5160.96,
+        "gate_ms": 1566.77,
+        "generate_ms": 2176.35,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0282",
+      "query": "What is the impact of environmental temperature on impurity content in LiVPO4F/C cathode material for lithium-ion batteries?",
+      "request_id": "48cd959d-191b-43ad-a0bb-b6bce7fff52b",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 111.58,
+        "search_ms": 65.89,
+        "rerank_ms": 1552.04,
+        "total_ms": 2662.73,
+        "gate_ms": 850.28,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0283",
+      "query": "How does changing the surrounding temperature affect how much unwanted Li3V2(PO4)3/C shows up in the LiVPO4F/C battery cathode?",
+      "request_id": "79dd6dfb-2a70-449b-bd25-4089d4a1ef4e",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 45.0,
+        "search_ms": 86.65,
+        "rerank_ms": 1269.75,
+        "total_ms": 2587.07,
+        "gate_ms": 1140.8,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0284",
+      "query": "哪些研究探讨了镍掺杂对Li2MnSiO4正极材料结构稳定性、微观形貌和电化学性能的影响？",
+      "request_id": "dc9facaf-0b75-4db2-ac54-55f054f67c4f",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 64.17,
+        "search_ms": 82.66,
+        "rerank_ms": 1481.16,
+        "total_ms": 2454.75,
+        "gate_ms": 790.13,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0285",
+      "query": "有哪篇论文分析了用镍来替代部分元素后，硅酸锰锂正极在电池里的结构是否更稳、样子有啥变化、充放电表现如何？",
+      "request_id": "ab1e873c-0aec-4642-ae8a-091b4a3d9374",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 50.38,
+        "search_ms": 79.93,
+        "rerank_ms": 1200.46,
+        "total_ms": 2674.99,
+        "gate_ms": 1307.41,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0286",
+      "query": "Li2MnSiO4作为锂离子电池正极材料的电化学性能如何？",
+      "request_id": "a04ee9dd-da38-44d3-a285-9cc00a7f7a51",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 56.39,
+        "search_ms": 71.97,
+        "rerank_ms": 1616.79,
+        "total_ms": 2760.71,
+        "gate_ms": 980.65,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0287",
+      "query": "锰硅酸锂用在锂电池正极上，充放电表现好不好？",
+      "request_id": "1770a807-85fa-47ad-b293-8287ebbda25d",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 61.52,
+        "search_ms": 66.84,
+        "rerank_ms": 1212.54,
+        "total_ms": 2245.57,
+        "gate_ms": 868.94,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0288",
+      "query": "What is the electrochemical performance of Li2MnSiO4/C cathode materials in lithium-ion batteries?",
+      "request_id": "993ee2e3-0fd1-4647-84ee-60762e245e9e",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 43.78,
+        "search_ms": 78.12,
+        "rerank_ms": 1364.3,
+        "total_ms": 2517.03,
+        "gate_ms": 995.79,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0289",
+      "query": "How well do carbon-coated lithium manganese silicate cathodes work in lithium batteries?",
+      "request_id": "680ce3fe-571f-475d-83a7-56e515f274bc",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 39.7,
+        "search_ms": 81.33,
+        "rerank_ms": 1362.29,
+        "total_ms": 2506.21,
+        "gate_ms": 988.5,
+        "generate_ms": 0.0,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0290",
+      "query": "哪些研究改进了Li2MnSiO4正极材料的电化学性能？",
+      "request_id": "7ede353d-450d-4ec7-8ddb-6e9c6f36c161",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 50.79,
+        "search_ms": 88.37,
+        "rerank_ms": 1367.75,
+        "total_ms": 2417.06,
+        "gate_ms": 874.48,
+        "generate_ms": 0.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0291",
+      "query": "有哪些论文让硅酸锰锂做电池正极时充放电表现更好？",
+      "request_id": "29fc0bee-513b-4667-b617-2d573b43c093",
+      "gate": "none",
+      "answer": "根据当前资料无法回答这个问题。",
+      "latency_ms": {
+        "embed_ms": 45.77,
+        "search_ms": 63.5,
+        "rerank_ms": 1181.51,
+        "total_ms": 2376.71,
+        "gate_ms": 1048.69,
+        "generate_ms": 0.0,
+        "support_ms": 0.01
+      }
+    },
+    {
+      "qid": "q0292",
+      "query": "TOPCon电池技术相比p型有哪些优势？",
+      "request_id": "60189024-8f33-4869-abdb-0404b6a10ef9",
+      "gate": "partial",
+      "answer": "资料中能确认的 TOPCon 优势有限，且未系统对比 p 型，具体如下：\n\n- TOPCon 属于 n 型技术，具备高转换效率、低衰减率以及良好的工艺兼容性等优势，被视为市场主流方向之一 [1]。\n- 效率与功率提升较快：最近 12 个月 TOPCon 产品效率绝对值提升近 1 个百分点，组件功率提升 15 瓦以上 [1]。\n- 成本与效率综合优势使其成为当前绝对主流技术 [2]。\n\n资料中没有找到 TOPCon 与 p 型在衰减率、温度系数、弱光响应、双面率等指标上的直接对比数据，也未给出 p 型的具体性能参数，因此无法完整列出“相比 p 型的优势”。",
+      "latency_ms": {
+        "embed_ms": 63.44,
+        "search_ms": 77.69,
+        "rerank_ms": 1074.22,
+        "total_ms": 4156.12,
+        "gate_ms": 1220.48,
+        "generate_ms": 1685.26,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0293",
+      "query": "为什么n型光伏电池现在越来越受欢迎？",
+      "request_id": "3622feb2-1694-4cc7-85bc-2d74564d5c98",
+      "gate": "partial",
+      "answer": "n型光伏电池越来越受欢迎，主要原因是技术正全面由p型转向n型，n型产品类型、产线规模和市占率不断提升[1]；n型电池（尤其TOPCon和异质结）具有高转换效率、低衰减率和良好工艺兼容性等优势[1]；TOPCon基于成本和效率优势已成为当前绝对主流技术[2]；同时n型技术呈现多元化特点，除TOPCon外还有异质结等路线[2]。\n\n不过，资料中没有找到对“越来越受欢迎”这一趋势的完整量化市场数据或系统性原因分析，以上仅依据片段中提及的技术与产业变化。",
+      "latency_ms": {
+        "embed_ms": 50.54,
+        "search_ms": 61.36,
+        "rerank_ms": 1102.17,
+        "total_ms": 4012.85,
+        "gate_ms": 1151.48,
+        "generate_ms": 1607.41,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0294",
+      "query": "BC电池技术如何通过改变金属栅线位置来提升光伏转换效率？",
+      "request_id": "72942e90-4e42-4ffe-a9ef-458d20191c45",
+      "gate": "full",
+      "answer": "BC电池技术通过将电池正面的金属栅线移到背面，使栅线不再遮挡光线，从而最大程度利用光照、降低电流损失、提高发电效率[1]。同时，BC技术将PN结和金属接触都设于电池背面，能最大限度提高光能利用效率[1]。",
+      "latency_ms": {
+        "embed_ms": 61.93,
+        "search_ms": 62.28,
+        "rerank_ms": 1448.52,
+        "total_ms": 4347.15,
+        "gate_ms": 849.24,
+        "generate_ms": 1880.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0295",
+      "query": "把电池正面的导电线条挪到背面，这种设计为啥能让太阳能板发更多电？",
+      "request_id": "5f54cdce-cdf7-4ea2-a228-f8f344b6776b",
+      "gate": "full",
+      "answer": "这种设计能提高发电效率，是因为把正面金属栅线移到背面后，栅线不再遮挡光线，从而最大程度利用光照、降低电流损失、提高发电效率[1]。BC电池还将PN结和金属接触都设在电池背面，能最大限度提高光能利用效率[1]。",
+      "latency_ms": {
+        "embed_ms": 68.98,
+        "search_ms": 70.84,
+        "rerank_ms": 1052.46,
+        "total_ms": 2665.88,
+        "gate_ms": 613.19,
+        "generate_ms": 816.53,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0296",
+      "query": "忻州北500千伏输变电工程的投资额和新增变电容量分别是多少？",
+      "request_id": "4d768c85-4fe1-4d77-92f6-5aa9279d00e0",
+      "gate": "full",
+      "answer": "忻州北500千伏输变电工程投资额为20.68亿元，新增变电容量200万千伏安。[1]",
+      "latency_ms": {
+        "embed_ms": 43.25,
+        "search_ms": 57.27,
+        "rerank_ms": 970.62,
+        "total_ms": 2439.8,
+        "gate_ms": 612.47,
+        "generate_ms": 722.76,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0297",
+      "query": "忻州北那个50万伏的变电站项目花了多少钱，又增加了多少供电能力？",
+      "request_id": "c99b3301-7378-410c-9dbe-919c6d72fa5f",
+      "gate": "full",
+      "answer": "忻州北500千伏输变电工程投资20.68亿元[1]。该片段未提及该工程新增供电能力的具体数值；资料中没有找到。片段中提到的“增加临汾电网供电能力120万千瓦”属于另一工程（500千伏临汾东输变电工程），不能用于回答本项目[1]。",
+      "latency_ms": {
+        "embed_ms": 41.69,
+        "search_ms": 92.96,
+        "rerank_ms": 909.91,
+        "total_ms": 2710.23,
+        "gate_ms": 663.25,
+        "generate_ms": 966.99,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0298",
+      "query": "2024年富查伊拉低硫船燃销量占比是多少？",
+      "request_id": "0ec4b85c-93c3-4c8b-a9c5-e00307b36f27",
+      "gate": "full",
+      "answer": "资料中没有找到2024年富查伊拉低硫船燃销量占比的具体数值。片段[1]仅提到富查伊拉低硫船燃销量占比由2023年的71%下降至2024年的64%[1]，但未给出2024年的确切占比数据。",
+      "latency_ms": {
+        "embed_ms": 52.53,
+        "search_ms": 99.31,
+        "rerank_ms": 936.55,
+        "total_ms": 2909.63,
+        "gate_ms": 950.33,
+        "generate_ms": 836.01,
+        "support_ms": 0.0
+      }
+    },
+    {
+      "qid": "q0299",
+      "query": "去年富查伊拉卖的低硫船用燃料油占总销量的比例降到多少了？",
+      "request_id": "fcb8f059-512b-43de-b8bd-c656973e9297",
+      "gate": "full",
+      "answer": "富查伊拉低硫船燃销量占比由2023年的71%下降至2024年的64%[1]。",
+      "latency_ms": {
+        "embed_ms": 68.36,
+        "search_ms": 97.92,
+        "rerank_ms": 848.35,
+        "total_ms": 2478.78,
+        "gate_ms": 653.77,
+        "generate_ms": 776.84,
+        "support_ms": 0.0
+      }
+    }
+  ],
+  "errors": []
+}
