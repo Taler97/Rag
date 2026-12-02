@@ -166,7 +166,7 @@ $env:RAG_MODELS__RERANK__MODEL = "qwen3-rerank"
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-- 没有 `RAG_TEST_DSN`：**88 passed / 4 skipped**，跳过的是需要数据库的集成测试。
+- 没有 `RAG_TEST_DSN`：**89 passed / 4 skipped**，跳过的是需要数据库的集成测试。
 - 有 `RAG_TEST_DSN`：集成测试会自己跑迁移，使用 `HashEmbedder`，**不需要模型服务**。
 
 静态检查：
@@ -187,6 +187,7 @@ $env:RAG_MODELS__RERANK__MODEL = "qwen3-rerank"
 | 全部容器 | `docker compose up -d --build` | 8080 / 8081 / 8082 / 8083 |
 
 Query API 端点：`POST /v1/query`、`POST /v1/feedback`、`GET /v1/traces/{request_id}`、`GET /health`。
+Eval API 面板：`GET /v1/dashboard`（HTML，按 `dashboard.refresh_seconds` 自动刷新）、`GET /v1/dashboard/data`（JSON）。
 
 Compose 里 Ingest 的 embedding 指向 `http://host.docker.internal:8770`，容器内访问宿主机服务需要这个地址；Linux 下要自行配置等效网关地址。
 

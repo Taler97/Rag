@@ -97,7 +97,7 @@ def _table(headers: list[str], rows: list[list[Any]]) -> str:
     return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 
 
-def render_dashboard(data: dict[str, Any]) -> str:
+def render_dashboard(data: dict[str, Any], *, refresh_seconds: int = 0) -> str:
     traces = data["traces"]
     cards = [
         ("trace 数", traces["n"]),
@@ -147,8 +147,14 @@ def render_dashboard(data: dict[str, Any]) -> str:
                     (report.get("compare") or {}).get("degraded", ""),
                 ]
             )
+    refresh = (
+        f'<meta http-equiv="refresh" content="{refresh_seconds}">'
+        if refresh_seconds > 0
+        else ""
+    )
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
+{refresh}
 <title>RAG M2/M3 面板</title>
 <style>
 body{{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:24px;
