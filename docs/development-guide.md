@@ -1721,7 +1721,7 @@ rag autopilot propose
 
 控制器仍然只提案，不直接改配置；是否进入 canary 由注册表范围、冷却和预算决定。
 
-尚未做：`rag_rgb` 蓝绿重建、冷变更升级建议、最小可视化、服务器 24/7 部署。
+尚未做：`rag_rgb` 蓝绿重建、冷变更升级建议、服务器 24/7 部署。
 
 #### 语料 ×3 探针演练（2026-12-03）
 
@@ -1755,6 +1755,22 @@ rag ingest-legacy --runs ... --storage ... `
 - `degraded` 且 `--block-on-degraded` 时，删除本次新增的 doc，并恢复之前的 active spec；
 - 只回滚本次新增 doc：如果某 doc 是覆盖已有 doc，旧版本无法用这个机制恢复；
 - `ingest-rgb` 同样支持这组参数。
+
+#### 最小可视化（2026-12-03）
+
+```powershell
+rag dashboard --out bench/reports/dashboard.html
+```
+
+生成单文件 HTML，无 JS/外部依赖，包含：
+
+- trace 数、p95、平均成本、实验数、参数数；
+- gate 分布、canary arm；
+- 最近实验（decision / answer_lift / p_value）；
+- Top 失败类型、配置版本；
+- probe baseline 与 x3 对比。
+
+数据来自 `request_traces / experiments / failure_cases / config_versions / param_registry` 和 `bench/reports`，只读，不改库。
 
 `ood_leak_rate`、`faithfulness`、`error_rate` 目前 trace 没有足够标签/字段，guardrails 明确列在 `skipped`，不伪造指标。
 
@@ -1806,7 +1822,7 @@ rag ingest-legacy --runs ... --storage ... `
 1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
 2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
 3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
-4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `87 passed / 4 skipped`。
+4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `88 passed / 4 skipped`。
 
 #### 云端/本地 rerank A/B（2026-11-30）
 
@@ -1848,7 +1864,7 @@ rag ingest-legacy --runs ... --storage ... `
 - 语料增长触发器与探针集；
 - 冷变更升级建议（chunk/embedding/parser campaign）；
 - `rag_rgb` 蓝绿重建流程；
-- 复核 CLI/最小可视化；
+- 复核 CLI/最小可视化（已完成）；
 - 服务器部署与定时任务。
 
 退出标准：

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>RAG M2/M3 面板</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:24px;
+background:#f6f7f9;color:#20242a}
+h1{margin:0 0 4px} .muted{color:#68707c;font-size:13px;margin-bottom:16px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:10px;
+padding:14px 18px;min-width:120px}
+.card .k{font-size:12px;color:#68707c} .card .v{font-size:24px;font-weight:650;margin-top:4px}
+h2{margin:26px 0 8px;font-size:18px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #e3e6ea}
+th,td{padding:8px 10px;border-bottom:1px solid #edf0f2;text-align:left;font-size:13px}
+th{background:#fafbfc;color:#4b5563} tr:last-child td{border-bottom:0}
+</style></head><body>
+<h1>RAG M2/M3 面板</h1>
+<div class="muted">生成时间：2026-12-02T16:48:17+00:00 · 只读快照</div>
+<div class="cards"><div class='card'><div class='k'>trace 数</div><div class='v'>4</div></div><div class='card'><div class='k'>p95 延迟</div><div class='v'>5000.0 ms</div></div><div class='card'><div class='k'>平均成本</div><div class='v'>¥0.01</div></div><div class='card'><div class='k'>实验数</div><div class='v'>2</div></div><div class='card'><div class='k'>参数数</div><div class='v'>7</div></div></div>
+<h2>Gate 分布</h2><table><thead><tr><th>verdict</th><th>n</th></tr></thead><tbody><tr><td>missing</td><td>4</td></tr></tbody></table>
+<h2>Canary arm</h2><table><thead><tr><th>arm</th><th>n</th></tr></thead><tbody><tr><td>treatment</td><td>2</td></tr><tr><td>control</td><td>2</td></tr></tbody></table>
+<h2>最近实验</h2><table><thead><tr><th>id</th><th>param</th><th>decision</th><th>treatment_n</th><th>control_n</th><th>answer_lift</th><th>p_value</th><th>started_at</th></tr></thead><tbody><tr><td>5dc6eccd</td><td>retrieval.recall_k</td><td>running</td><td></td><td></td><td></td><td></td><td>2026-12-02 15:46:06</td></tr><tr><td>68e70e2f</td><td>retrieval.rerank_fusion</td><td>rolled_back</td><td>2</td><td>2</td><td>None</td><td></td><td>2026-12-02 15:34:18</td></tr></tbody></table>
+<h2>Top 失败类型</h2><table><thead><tr><th>stage</th><th>subtype</th><th>n</th></tr></thead><tbody></tbody></table>
+<h2>配置版本</h2><table><thead><tr><th>version</th><th>status</th><th>created_at</th></tr></thead><tbody><tr><td>c-1419d4221d</td><td>active</td><td>2026-12-02 15:46:05</td></tr></tbody></table>
+<h2>探针</h2><table><thead><tr><th>report</th><th>n</th><th>hit@1</th><th>hit@5</th><th>p95_ms</th><th>degraded</th></tr></thead><tbody><tr><td>probe_baseline_30</td><td>30</td><td>0.6333</td><td>0.9</td><td>1362.93</td><td></td></tr><tr><td>probe_x3_30</td><td>30</td><td>0.0</td><td>0.6333</td><td>1461.25</td><td>True</td></tr></tbody></table>
+</body></html>
