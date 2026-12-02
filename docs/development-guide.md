@@ -1723,6 +1723,25 @@ rag autopilot propose
 
 尚未做：语料 ×3 探针、`rag_rgb` 蓝绿重建、冷变更升级建议、最小可视化。
 
+#### 语料 ×3 探针演练（2026-12-03）
+
+新增：
+
+- `bench/datasets/probes_30.jsonl`：30 条 query + gold chunk；
+- `rag probe --queries ... --baseline ...`：跑固定探针，比较 hit@1/hit@5/p95；
+- `compare_probe`：hit@1 下降 >5pp 或 p95 >1.5x 判 degraded。
+
+在 `rag_shadow` 上演练（复制语料 2 次，得到 99 文档 / 3003 chunk；演练后已删除副本并恢复 33/1001）：
+
+| 语料 | hit@1 | hit@5 | p95 | 判定 |
+|---|---:|---:|---:|---|
+| 33 文档 / 1001 chunk | 0.6333 | 0.9000 | 1363ms | baseline |
+| 99 文档 / 3003 chunk（重复副本） | 0.0000 | 0.6333 | 1461ms | degraded |
+
+探针正确触发了退化：hit@1 从 0.633 掉到 0，原因是重复副本把原 gold 挤出 top1，hit@5 仍保留 0.633。
+
+注意：这是**重复副本的合成 ×3**，不是新增真实文档；它验证的是“语料规模变化时探针能报警”，不能代表真实语料增长的语义退化。真实演练需要 3 倍不同文档。
+
 `ood_leak_rate`、`faithfulness`、`error_rate` 目前 trace 没有足够标签/字段，guardrails 明确列在 `skipped`，不伪造指标。
 
 #### 未采用方案汇总（2026-12-02）
@@ -1773,7 +1792,7 @@ rag autopilot propose
 1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
 2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
 3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
-4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `86 passed / 4 skipped`。
+4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `87 passed / 4 skipped`。
 
 #### 云端/本地 rerank A/B（2026-11-30）
 
