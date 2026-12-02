@@ -210,6 +210,25 @@ Compose 里 Ingest 的 embedding 指向 `http://host.docker.internal:8770`，容
 .\.venv\Scripts\python.exe -m rag.cli eval-nli --rgb rgb_zh_fact.jsonl
 ```
 
+语料增长与闭环：
+
+```powershell
+# 固定探针 baseline
+python -m rag.cli probe --queries bench/datasets/probes_30.jsonl --out bench/reports/probe_baseline_30.json
+
+# 入库后自动探针，退化则删除本次新增 doc 并恢复 active spec
+python -m rag.cli ingest-legacy --runs runs.jsonl --storage D:\legacy\storage --activate `
+  --probe-queries bench/datasets/probes_30.jsonl `
+  --probe-baseline bench/reports/probe_baseline_30.json `
+  --block-on-degraded
+
+# canary / 配置 / 控制器
+python -m rag.cli params seed
+python -m rag.cli config create
+python -m rag.cli canary start --param retrieval.recall_k --from-value 50 --to-value 60
+python -m rag.cli autopilot propose
+```
+
 报告默认写入 `bench/reports/`，作为评测证据随 PR 提交。数据格式见 [data.md](data.md)。
 
 ## 8. 常见报错
