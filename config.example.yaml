@@ -69,6 +69,7 @@ autopilot:
   control_ratio: 0.10
   max_changes_per_week: 5
   min_sample_per_arm: 200
+  significance_alpha: 0.05
   cooldown_days: 7
   guardrails:
     ood_leak_rate_max: 0.12

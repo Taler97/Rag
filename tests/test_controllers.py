@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+from uuid import uuid4
+
+from rag.core.config import Settings
+from rag.core.contracts import TraceRecord
+from rag.eval.controllers import propose_controllers
+
+
+def _trace(latency: float) -> TraceRecord:
+    return TraceRecord(
+        request_id=uuid4(),
+        query="q",
+        config_version="c1",
+        index_version="i1",
+        latency_ms={"total_ms": latency},
+    )
+
+
+def test_latency_proposes_rerank_reduction() -> None:
+    settings = Settings(retrieval={"rerank_top_n": 30})
+    proposals = propose_controllers([_trace(5000.0)], [], settings)
+    assert proposals and proposals[0].param == "retrieval.rerank_top_n"
+
+
+def test_retrieval_failures_propose_recall_and_ef() -> None:
+    settings = Settings()
+    failures = [{"stage": "retrieval", "subtype": "gold_not_recalled"}]
+    proposals = propose_controllers([_trace(100.0)], failures, settings)
+    assert {proposal.param for proposal in proposals} == {
+        "retrieval.recall_k",
+        "retrieval.ef_search",
+    }

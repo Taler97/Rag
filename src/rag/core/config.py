@@ -110,6 +110,7 @@ class AutopilotConfig(BaseModel):
     control_ratio: float = Field(default=0.10, ge=0.0, le=1.0)
     max_changes_per_week: int = Field(default=5, ge=0)
     min_sample_per_arm: int = Field(default=200, ge=1)
+    significance_alpha: float = Field(default=0.05, gt=0.0, le=1.0)
     cooldown_days: int = Field(default=7, ge=0)
     guardrails: GuardrailConfig = Field(default_factory=GuardrailConfig)
 

@@ -11,6 +11,7 @@ from rag.core.config import AutopilotConfig
 from rag.core.contracts import TraceRecord
 from rag.eval.experiments import update_decision
 from rag.eval.guardrails import GuardrailReport, evaluate_guardrails
+from rag.eval.significance import two_proportion_p_value
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,7 @@ class CanaryDecision:
     treatment_n: int
     control_n: int
     answer_lift: float | None
+    p_value: float | None = None
 
 
 def decide_canary(
@@ -59,14 +61,21 @@ def decide_canary(
         answered = sum(1 for trace in items if trace.answer and trace.answer.strip())
         return answered / len(items)
 
-    lift = round(answer_rate(treatment) - answer_rate(control), 4)
+    treatment_success = sum(1 for trace in treatment if trace.answer and trace.answer.strip())
+    control_success = sum(1 for trace in control if trace.answer and trace.answer.strip())
+    lift = round(treatment_success / len(treatment) - control_success / len(control), 4)
+    p_value = two_proportion_p_value(
+        treatment_success, len(treatment), control_success, len(control)
+    )
+    significant = p_value is not None and p_value <= config.significance_alpha
     return CanaryDecision(
-        decision="promoted" if lift > 0 else "inconclusive",
-        reason=f"answer_rate lift={lift:+.4f}",
+        decision="promoted" if lift > 0 and significant else "inconclusive",
+        reason=f"answer_rate lift={lift:+.4f} p={p_value}",
         guardrails=report,
         treatment_n=len(treatment),
         control_n=len(control),
         answer_lift=lift,
+        p_value=p_value,
     )
 
 
@@ -81,6 +90,7 @@ def apply_decision(
         "treatment_n": result.treatment_n,
         "control_n": result.control_n,
         "answer_lift": result.answer_lift,
+        "p_value": result.p_value,
         "guardrails": [
             {"name": check.name, "value": check.value, "threshold": check.threshold, "ok": check.ok}
             for check in result.guardrails.checks
