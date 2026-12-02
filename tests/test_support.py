@@ -70,16 +70,3 @@ def test_claim_without_citation_is_unattributed() -> None:
     assert result.claims[0].label == "unattributed"
     assert result.coverage == 0.0
     assert result.supported is False
-
-
-def test_scope_mismatch_skips_nli() -> None:
-    nli = _FakeNli([])
-    result = check_answer_support(
-        nli,
-        "电池能量密度由正极材料决定。[1]",
-        [_citation(1, "c1")],
-        [_evidence("c1", "正极材料能量密度由比容量决定。")],
-    )
-    assert result.claims[0].label == "scope_mismatch"
-    assert nli.pairs == []
-    assert result.supported is False

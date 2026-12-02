@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from rag.analysis.scope import ScopeRelation, classify_pair
 from rag.core.contracts import (
     AnswerSupport,
     Citation,
@@ -21,12 +20,6 @@ from rag.providers.nli import NliClient, NliLabel
 
 _CITATION_RE = re.compile(r"\[(\d+)\]")
 _CLAIM_RE = re.compile(r"[^。！？；!?;\n]+[。！？；!?;]?[ \t]*(?:\[\d+\][ \t]*)*")
-_SCOPE_MISMATCH = {
-    ScopeRelation.QUERY_NARROWER,
-    ScopeRelation.QUERY_BROADER,
-    ScopeRelation.SIBLING,
-    ScopeRelation.UNRELATED,
-}
 
 
 def split_claims(answer: str, *, max_claims: int = 20) -> list[str]:
@@ -73,38 +66,16 @@ def check_answer_support(
             threshold=threshold,
         )
 
-    pending: list[tuple[str, list[int], list[str], bool, str]] = []
+    pending: list[tuple[str, list[int], list[str]]] = []
     for claim in claims:
         indices = _citation_indices(claim)
         cited = [citation_by_index[index] for index in indices if index in citation_by_index]
         chunk_ids = [citation.chunk_id for citation in cited]
-        texts = [evidence_by_chunk[cid].text for cid in chunk_ids if cid in evidence_by_chunk]
-        scope_skip = False
-        scope_relation = ""
-        if texts:
-            decision = classify_pair(claim, "\n".join(texts)[:2000])
-            if (
-                decision.query.predicate != "unknown"
-                and decision.evidence.predicate != "unknown"
-                and decision.relation in _SCOPE_MISMATCH
-            ):
-                scope_skip = True
-                scope_relation = decision.relation.value
-        pending.append(
-            (
-                claim,
-                [citation.index for citation in cited],
-                chunk_ids,
-                scope_skip,
-                scope_relation,
-            )
-        )
+        pending.append((claim, [citation.index for citation in cited], chunk_ids))
 
     pairs: list[tuple[str, str]] = []
     pair_positions: list[int] = []
-    for position, (claim, _, chunk_ids, scope_skip, _) in enumerate(pending):
-        if scope_skip:
-            continue
+    for position, (claim, _, chunk_ids) in enumerate(pending):
         texts = [evidence_by_chunk[cid].text for cid in chunk_ids if cid in evidence_by_chunk]
         if not texts:
             continue
@@ -120,18 +91,8 @@ def check_answer_support(
     }
 
     claim_results: list[ClaimSupport] = []
-    for position, (claim, indices, chunk_ids, scope_skip, _) in enumerate(pending):
+    for position, (claim, indices, chunk_ids) in enumerate(pending):
         hypothesis = _CITATION_RE.sub("", claim).strip()[:500]
-        if scope_skip:
-            claim_results.append(
-                ClaimSupport(
-                    claim=hypothesis,
-                    citation_indices=indices,
-                    evidence_chunk_ids=chunk_ids,
-                    label="scope_mismatch",
-                )
-            )
-            continue
         result = by_position.get(position)
         if result is None:
             claim_results.append(
