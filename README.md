@@ -17,6 +17,205 @@
 
 完整设计与实测记录见 [docs/development-guide.md](docs/development-guide.md)。
 
+## 功能说明：M2 / M3
+
+> M2 解决“改动怎么灰度、怎么发现变坏、怎么自动回滚”；M3 解决“闸门/预算怎么调、语料变多后怎么发现退化”。
+> 两条线的默认开关都是关闭的，现有流量不受影响。
+
+### M2：质量闭环
+
+#### 1. Shadow 回放
+
+作用：不服务真实流量，只用 `request_traces` 里已记录的候选集，比较“当前选择”和“替代排序”的 top-k 差异。
+
+```powershell
+rag shadow --limit 300 --top-k 8 --out bench/reports/shadow.json
+```
+
+效果：
+
+| 数据 | 指标 | 当前 rerank | RRF |
+|---|---|---:|---:|
+| 300 条 benchmark trace | hit@1 | 0.670 | **0.683** |
+| 300 条 benchmark trace | hit@5 | 0.900 | 0.900 |
+
+300 条里 299 条 top8 顺序变化。注意：这是 benchmark trace，不是生产流量。
+
+#### 2. Canary 分流
+
+作用：按 `request_id + experiment_id` 稳定分桶，一小部分流量走 treatment，其余 control。
+
+```yaml
+canary:
+  enabled: false
+  experiment_id: ""
+  ratio: 0.05
+  treatment_rerank_fusion: rrf
+```
+
+- control：保持 `rerank_fusion: rerank`
+- treatment：使用 `treatment_rerank_fusion`（默认 `rrf`）
+- trace 记录 `arm` / `experiment_id`，迁移见 `migrations/0005_trace_arm.sql`
+
+#### 3. 护栏与自动回滚
+
+护栏只看 trace 里真实存在的指标：
+
+| 护栏 | 来源 | 阈值 |
+|---|---|---:|
+| p95 延迟 | `latency_ms.total_ms` | 2000ms |
+| 单次成本 | `cost_cny` | ¥0.03 |
+| 回答率 | `answer` | ≥ 60% |
+
+`ood_leak_rate`、`faithfulness`、`error_rate` 没有足够数据，明确列在 `skipped`，不伪造。
+
+任一护栏越界：
+
+```text
+experiments.decision = rolled_back
+experiments.rollback_version = 当前实验 config_version
+```
+
+API 下一次请求发现实验不是 `running`，自动回到 control。冒烟验证：treatment p95=5000ms → `rolled_back`。
+
+#### 4. 定时任务与防振荡
+
+Eval Worker 用 APScheduler：
+
+| 任务 | 频率 | 作用 |
+|---|---|---|
+| `canary_tick` | 5 分钟 | 护栏检查、自动回滚 |
+| `shadow_tick` | 6 小时 | 回放最近 500 条 trace |
+| `controller_tick` | 6 小时 | 生成热参数建议 |
+
+多副本用 PostgreSQL advisory lock 保证同一时刻只有一个 tick。
+
+启动前还有三道检查：
+
+- 同一参数 7 天冷却；
+- 30 天回滚 2 次冻结转人审；
+- 每周变更预算 `autopilot.max_changes_per_week`。
+
+#### 5. 参数注册表与配置版本
+
+```powershell
+rag params seed
+rag params list
+rag config show
+rag config create
+rag config activate --version c-xxxx
+rag config list
+```
+
+- `params` 记录 hot/warm 参数的范围、步长；
+- `canary start` 先校验参数已注册、目标值在 min/max、落在 step 上；
+- 实验的 `config_version` 指向 `config_versions`，作为回放/回滚锚点；
+- 当前配置版本是审计锚点，API 仍从 YAML/env 加载，不做 DB 热切换。
+
+#### 6. 显著性与控制器
+
+- canary 的 answer_rate lift 用两个比例 z 检验，`p <= significance_alpha` 才 promoted，否则 inconclusive；
+- 控制器只提案，不直接改配置：
+  - p95 超限 → 降 `rerank_top_n`；
+  - `retrieval/gold_not_*` 高 → 升 `recall_k` / `ef_search`；
+  - `gate none` / `false_reject` 高 → 降 `gate.threshold`；
+  - 平均成本超限 → 降 `context_budget`。
+
+```powershell
+rag autopilot propose
+```
+
+#### M2 推荐操作顺序
+
+```powershell
+# 1. 建参数与配置版本
+rag params seed
+rag config create
+
+# 2. 建实验（会返回 experiment_id）
+rag canary start --param retrieval.recall_k --from-value 50 --to-value 60
+
+# 3. 把 experiment_id 填进配置并打开 canary（默认 false）
+#    canary.enabled=true, canary.experiment_id=<id>, canary.ratio=0.05
+
+# 4. 启动 worker
+python -m rag.eval.worker
+
+# 5. 随时手动检查
+rag canary tick
+rag autopilot propose
+rag shadow --limit 300
+```
+
+**M2 默认值**：`canary.enabled=false`，不改变现有流量。
+**M2 未完成**：真实流量下“两周至少 3 次自动变更”的运营退出标准。
+
+### M3：闸门/预算控制器与语料增长
+
+#### 1. 闸门/预算控制器
+
+在 M2 控制器基础上补：
+
+- `gate none` ≥ 0.20 或 `gate/false_reject` ≥ 0.02 → 建议降 `gate.threshold` 0.02（最低 0.45）；
+- 平均单次成本超过护栏 → 建议降 `context_budget` 500（最低 4000）。
+
+仍然只提案，是否进入 canary 由注册表、冷却、预算决定。
+
+```powershell
+rag autopilot propose
+```
+
+#### 2. 固定探针
+
+`bench/datasets/probes_30.jsonl`：30 条 query + gold chunk。
+
+```powershell
+rag probe --queries bench/datasets/probes_30.jsonl --baseline bench/reports/probe_baseline_30.json --out bench/reports/probe_x3_30.json
+```
+
+判定规则：
+
+- hit@1 下降 > 5pp；
+- 或 p95 > baseline 的 1.5 倍。
+
+满足任一即 `degraded`。
+
+#### 3. 合成 ×3 演练
+
+| 语料 | hit@1 | hit@5 | p95 | 判定 |
+|---|---:|---:|---:|---|
+| 33 文档 / 1001 chunk | 0.6333 | 0.9000 | 1363ms | baseline |
+| 99 文档 / 3003 chunk（重复副本） | 0.0000 | 0.6333 | 1461ms | **degraded** |
+
+探针正确报警。注意：这是重复副本的合成 ×3，不是新增真实文档；它验证的是报警链路，不代表真实语料语义退化。
+
+#### 4. 入库后自动探针 + 阻断
+
+```powershell
+rag ingest-legacy --runs runs.jsonl --storage D:\legacy\storage --activate --probe-queries bench/datasets/probes_30.jsonl --probe-baseline bench/reports/probe_baseline_30.json --block-on-degraded
+```
+
+流程：
+
+```text
+入库 → 跑探针 → 与 baseline 比较
+  → 正常：保留新增 doc
+  → degraded + --block-on-degraded：删除本次新增 doc + 恢复之前的 active spec
+```
+
+限制：只能回滚本次新增 doc；如果覆盖已有 doc，旧版本无法用该机制恢复。`ingest-rgb` 也支持同一组参数。
+
+#### M3 当前边界
+
+已完成：gate/context 控制器建议、30 条探针、合成 ×3、入库后探针阻断。
+
+未完成：
+
+- `rag_rgb` 蓝绿重建；
+- 冷变更升级建议（chunk / embedding / parser campaign）；
+- 最小可视化/复核页；
+- 服务器 24/7 部署与 p95 验收。
+
 ## 架构
 
 ```text
