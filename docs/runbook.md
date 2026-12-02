@@ -166,7 +166,7 @@ $env:RAG_MODELS__RERANK__MODEL = "qwen3-rerank"
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-- 没有 `RAG_TEST_DSN`：**87 passed / 4 skipped**，跳过的是需要数据库的集成测试。
+- 没有 `RAG_TEST_DSN`：**88 passed / 4 skipped**，跳过的是需要数据库的集成测试。
 - 有 `RAG_TEST_DSN`：集成测试会自己跑迁移，使用 `HashEmbedder`，**不需要模型服务**。
 
 静态检查：
@@ -227,6 +227,7 @@ python -m rag.cli params seed
 python -m rag.cli config create
 python -m rag.cli canary start --param retrieval.recall_k --from-value 50 --to-value 60
 python -m rag.cli autopilot propose
+python -m rag.cli dashboard --out bench/reports/dashboard.html
 ```
 
 报告默认写入 `bench/reports/`，作为评测证据随 PR 提交。数据格式见 [data.md](data.md)。

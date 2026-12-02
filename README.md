@@ -10,7 +10,7 @@
 
 | 里程碑 | 状态 | 证据 |
 |---|---|---|
-| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 87 passed / 4 skipped |
+| M0 地基（配置、迁移、trace、任务队列） | 完成 | `pytest` 88 passed / 4 skipped |
 | M1 检索与反馈 | 功能完成，质量门槛未达 | 33 文档 / 1001 chunk；hit@1 0.670、hit@5 0.900；验收线 hit@1 ≥ 0.75 |
 | M2 闸门、生成、归因、日报告 | 代码闭环完成 | shadow / canary / 护栏 / 自动回滚 / APScheduler / 冷却 / 配置版本已接；运营退出标准待真实流量 |
 | M3 控制器与语料增长 | 进行中 | gate/context 控制器；30 条探针 + 合成 ×3；入库后探针阻断已接 |
@@ -207,13 +207,12 @@ rag ingest-legacy --runs runs.jsonl --storage D:\legacy\storage --activate --pro
 
 #### M3 当前边界
 
-已完成：gate/context 控制器建议、30 条探针、合成 ×3、入库后探针阻断。
+已完成：gate/context 控制器建议、30 条探针、合成 ×3、入库后探针阻断、单文件 HTML 面板。
 
 未完成：
 
 - `rag_rgb` 蓝绿重建；
 - 冷变更升级建议（chunk / embedding / parser campaign）；
-- 最小可视化/复核页；
 - 服务器 24/7 部署与 p95 验收。
 
 ## 架构
@@ -257,7 +256,7 @@ docker compose up -d rag-postgres
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-没有数据库和模型服务时，`pytest` 仍应 **87 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
+没有数据库和模型服务时，`pytest` 仍应 **88 passed / 4 skipped**（跳过的是需要 `RAG_TEST_DSN` 的集成测试）。
 
 也可以直接用统一入口：
 
@@ -289,6 +288,7 @@ docker compose up -d rag-postgres
 | `rag config show` / `create` / `activate` / `list` | 配置版本查看与激活 |
 | `rag autopilot propose` | 查看热参数控制器建议 |
 | `rag probe --queries bench/datasets/probes_30.jsonl` | 语料增长探针 |
+| `rag dashboard --out bench/reports/dashboard.html` | 生成 M2/M3 单文件 HTML 面板 |
 | `rag ingest-legacy ... --probe-queries ... --block-on-degraded` | 入库后探针，退化则删新增 doc |
 | `rag trace get <request_id>` | 查看单次请求链路 |
 | `rag report daily` | 日报告与抽样 |
@@ -352,4 +352,4 @@ docs/               # 设计与运行文档
 9. **NLI 已接入 claim 支持，但不能当判分器**：aggregate support AUC 0.702，条件支持 AUC 0.343（反向）；默认 `nli.online: false`，只作解释/复核辅助。见 `bench/reports/rgb_nli_support_100.json`。
 10. **scope 方案已回退**：规则 frame 在 300 条真实 query 上覆盖率 0%，spaCy `zh_core_web_sm` 也只有 9.3%，两边可解析 0/300；代码、数据集与相关报告已移除，保留负结果记录。
 11. **gate / query rewrite 实验均未采用**：scope-aware、facet-aware 的 formal 均变差，query rewrite 的 hit@1 不变；汇总见 `bench/reports/negative_experiments_2026-12-02.json`。
-12. **M3 未完成**：`rag_rgb` 蓝绿重建、冷变更升级建议、最小可视化、服务器 24/7 部署尚未做。
+12. **M3 未完成**：`rag_rgb` 蓝绿重建、冷变更升级建议、服务器 24/7 部署尚未做；单文件 HTML 面板已可用。

@@ -29,6 +29,7 @@ from rag.core.contracts import Citation
 from rag.eval.attribution import attribute_trace
 from rag.eval.attribution_deep import attribute_trace_deep
 from rag.eval.counterfactual import evaluate_counterfactual
+from rag.eval.dashboard import collect_dashboard, render_dashboard
 from rag.eval.datasets import load_qrels, load_queries
 from rag.eval.experiments import canary_start_decision, create_experiment
 from rag.eval.judge import judge_answer_correct
@@ -1391,6 +1392,20 @@ def _cmd_probe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    conn = connect(args.dsn or settings.database.dsn)
+    try:
+        data = collect_dashboard(conn, reports_dir=args.reports_dir)
+    finally:
+        conn.close()
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_dashboard(data), encoding="utf-8")
+    print(f"dashboard: {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
@@ -1576,6 +1591,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_probe.add_argument("--top-k", type=int, default=8)
     p_probe.add_argument("--baseline", default=None)
     p_probe.set_defaults(func=_cmd_probe)
+
+    p_dashboard = sub.add_parser("dashboard", help="生成 M2/M3 单文件 HTML 面板")
+    p_dashboard.add_argument("--dsn", default=None)
+    p_dashboard.add_argument("--reports-dir", default="bench/reports")
+    p_dashboard.add_argument("--out", default="bench/reports/dashboard.html")
+    p_dashboard.set_defaults(func=_cmd_dashboard)
 
     p_filter = sub.add_parser("filter-rgb", help="离线对比：冲突证据过滤前后的端到端准确率")
     p_filter.add_argument("--rgb", required=True)
