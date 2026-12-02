@@ -46,7 +46,7 @@ def test_canary_rolls_back_on_guardrail() -> None:
 
 
 def test_canary_waits_for_sample_then_promotes() -> None:
-    config = AutopilotConfig(min_sample_per_arm=2)
+    config = AutopilotConfig(min_sample_per_arm=2, significance_alpha=1.0)
     one = decide_canary([_trace(arm="treatment")], config, experiment_id="exp-1")
     assert one.decision == "running"
 
