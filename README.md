@@ -1,4 +1,4 @@
-# RAG 智能知识库
+# traceRag
 
 [![CI](https://github.com/Taler97/Rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Taler97/Rag/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
@@ -10,6 +10,8 @@
 面向企业内部的文档问答、制度检索、技术资料助手。重点不是再做聊天框，而是让回答有证据、调参有对照、语料变化可回滚。
 
 **English**: A private RAG engine with answerability gating, citation checks, trace attribution, canary rollback, and corpus-growth probes.
+
+> 项目展示名为 **traceRag**；内部 Python 包仍为 `rag`，环境变量前缀仍为 `RAG_`，避免破坏已有部署。
 
 ![Architecture](docs/architecture-v1.png)
 

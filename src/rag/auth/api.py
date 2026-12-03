@@ -33,7 +33,7 @@ from rag.auth.security import (
 from rag.core.config import AuthConfig, Settings, get_settings
 from rag.store.db import connection
 
-app = FastAPI(title="rag-auth", version="0.1.0")
+app = FastAPI(title="traceRag Auth", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().auth.cors_origins,

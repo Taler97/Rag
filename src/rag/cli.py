@@ -1484,7 +1484,7 @@ def _cmd_dashboard(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="rag", description="RAG v1 CLI")
+    parser = argparse.ArgumentParser(prog="rag", description="traceRag CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
 
     sub = parser.add_subparsers(dest="command", required=True)

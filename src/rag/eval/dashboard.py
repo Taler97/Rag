@@ -155,7 +155,7 @@ def render_dashboard(data: dict[str, Any], *, refresh_seconds: int = 0) -> str:
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 {refresh}
-<title>RAG M2/M3 面板</title>
+<title>traceRag 质量面板</title>
 <style>
 body{{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:24px;
 background:#f6f7f9;color:#20242a}}
@@ -169,7 +169,7 @@ table{{border-collapse:collapse;width:100%;background:#fff;border:1px solid #e3e
 th,td{{padding:8px 10px;border-bottom:1px solid #edf0f2;text-align:left;font-size:13px}}
 th{{background:#fafbfc;color:#4b5563}} tr:last-child td{{border-bottom:0}}
 </style></head><body>
-<h1>RAG M2/M3 面板</h1>
+<h1>traceRag 质量面板</h1>
 <div class="muted">生成时间：{html.escape(data["generated_at"])} · 只读快照</div>
 <div class="cards">{card_html}</div>
 <h2>Gate 分布</h2>{_table(["verdict", "n"], gate_rows)}

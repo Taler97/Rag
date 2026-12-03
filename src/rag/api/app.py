@@ -89,7 +89,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="rag-query", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="traceRag Query", version="0.2.0", lifespan=lifespan)
 
 
 def _settings() -> Settings:
