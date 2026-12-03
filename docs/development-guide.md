@@ -1793,6 +1793,8 @@ rag rebuild --target-dsn <green_dsn> --rgb rgb_zh_fact.jsonl `
 
 RGB 演练（2026-12-03）：从 `rag_rgb` 反推 100 条 passage 记录与 30 条 RGB 探针，写入空 `rag_green_rgb`；结果 100 文档 / 1366 chunk，hit@1 0.4333、hit@5 0.9333、p95 314ms，对比 baseline hit_drop=0、p95_ratio=0.879，`promote=true`。注意这是 reconstructed 输入，不是原始 RGB 文件。报告：[bluegreen_rgb_30.json](../bench/reports/bluegreen_rgb_30.json)。
 
+5 分钟 soak（2026-12-03）：本地同时启动 Eval API 与 Eval Worker，每 5 秒请求 `/health` 与 `/v1/dashboard`；305.5s 内 108/108 个请求 200，0 错误，health p95 32.01ms，dashboard p95 688.34ms。报告：[soak_eval_5m.json](../bench/reports/soak_eval_5m.json)。这不是 24 小时验收，只证明进程可并行、接口在 5 分钟内稳定。
+
 冷变更升级：
 
 ```powershell

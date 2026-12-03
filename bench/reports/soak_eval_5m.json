@@ -1,0 +1,11 @@
+{
+  "duration_s": 305.5,
+  "samples": 108,
+  "errors": 0,
+  "health_p95_ms": 32.01,
+  "dashboard_p95_ms": 688.34,
+  "statuses": {
+    "200": 108
+  },
+  "error_samples": []
+}
