@@ -1,0 +1,71 @@
+# 配置
+
+配置来源优先级：环境变量 > `.env` > `config.yaml` > `config.example.yaml`。
+
+## 环境变量
+
+| 变量 | 说明 |
+|---|---|
+| `RAG_CONFIG` | 配置文件路径，默认 `config.yaml` |
+| `RAG_DATABASE__DSN` | PostgreSQL DSN |
+| `DASHSCOPE_API_KEY` | DashScope / 百炼 key |
+| `DEEPSEEK_API_KEY` | DeepSeek key |
+| `GATEWAY_API_KEY` | Gateway 鉴权 key |
+| `RAG_MODELS__EMBEDDING__PROVIDER` | `local` / `bailian` |
+| `RAG_MODELS__RERANK__PROVIDER` | `local` / `bailian` |
+| `RAG_MODELS__LLM__PROVIDER` | `deepseek` / `dashscope` |
+| `RAG_CANARY__ENABLED` | 是否启用 canary，默认 `false` |
+| `RAG_DASHBOARD__REFRESH_SECONDS` | 面板自动刷新秒数，`0` 关闭 |
+
+## 关键 YAML
+
+```yaml
+database:
+  dsn: postgresql://rag@127.0.0.1:15432/rag
+  pool_min: 1
+  pool_max: 4
+
+models:
+  embedding:
+    provider: local
+    base_url: http://127.0.0.1:8770
+    model: qwen3-embedding-0.6b
+    dim: 1024
+    revision: v1
+  rerank:
+    provider: local
+    base_url: http://127.0.0.1:8770
+  llm:
+    provider: deepseek
+    model: deepseek-chat
+
+canary:
+  enabled: false
+  ratio: 0.05
+  treatment_rerank_fusion: rrf
+
+dashboard:
+  refresh_seconds: 10
+```
+
+完整字段见仓库根目录 `config.example.yaml`。
+
+## 模型 provider
+
+- `local`：调用本地 OpenAI 兼容服务，默认 `127.0.0.1:8770`；
+- `bailian`：调用 DashScope / 百炼；
+- LLM 可用 DeepSeek 或 DashScope；
+- 切换 provider 后先跑 `rag probe` 或 `rag eval-rgb`，确认质量与延迟。
+
+## 配置版本
+
+代码的 YAML/env 是运行时配置；数据库里的 `config_versions` 是实验与审计锚点。
+
+```bash
+rag config show
+rag config create
+rag config activate --version c-xxxx
+rag config list
+```
+
+API 不会因为数据库配置版本变化而热切换；切换配置仍需部署或重启。
