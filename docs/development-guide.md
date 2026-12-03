@@ -1721,7 +1721,7 @@ rag autopilot propose
 
 控制器仍然只提案，不直接改配置；是否进入 canary 由注册表范围、冷却和预算决定。
 
-尚未做：`rag_rgb` 蓝绿重建、冷变更升级建议、服务器 24/7 部署。
+尚未做：服务器 24/7 部署与 p95 验收。
 
 #### 语料 ×3 探针演练（2026-12-03）
 
@@ -1774,6 +1774,31 @@ rag dashboard --out bench/reports/dashboard.html
 
 动态版：`uvicorn rag.eval.api:app --port 8083`，`GET /v1/dashboard` 每次请求重新读库，按 `dashboard.refresh_seconds` 自动刷新；`GET /v1/dashboard/data` 返回 JSON。
 
+#### 蓝绿重建与冷变更升级（2026-12-03）
+
+蓝绿重建：
+
+```powershell
+rag rebuild --target-dsn <green_dsn> --rgb rgb_zh_fact.jsonl `
+  --probe-queries bench/datasets/probes_30.jsonl `
+  --probe-baseline bench/reports/probe_baseline_30.json
+```
+
+- target 必须是空库；命令先迁移，再入库，再跑探针；
+- `promote=true` 才建议在部署层把 `RAG_DATABASE__DSN` 切到 target；
+- 命令不自动切线上，也不删除 target；失败保留现场供排查；
+- legacy IR 用 `--runs/--storage`，RGB 用 `--rgb`。
+
+冷变更升级：
+
+```powershell
+rag autopilot escalate
+```
+
+- `recall_k/ef_search` 已到上限且 `gold_not_*` 仍高 → chunk/parser campaign；
+- `context_contamination` 高 → chunk/parent 检查；
+- `gold_context_failed` 高 → generation prompt，而不是继续调检索。
+
 `ood_leak_rate`、`faithfulness`、`error_rate` 目前 trace 没有足够标签/字段，guardrails 明确列在 `skipped`，不伪造指标。
 
 #### 未采用方案汇总（2026-12-02）
@@ -1824,7 +1849,7 @@ rag dashboard --out bench/reports/dashboard.html
 1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
 2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
 3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
-4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `89 passed / 4 skipped`。
+4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `91 passed / 4 skipped`。
 
 #### 云端/本地 rerank A/B（2026-11-30）
 
@@ -1864,10 +1889,10 @@ rag dashboard --out bench/reports/dashboard.html
 
 - `gate_threshold` / `context_budget` 控制器；
 - 语料增长触发器与探针集；
-- 冷变更升级建议（chunk/embedding/parser campaign）；
-- `rag_rgb` 蓝绿重建流程；
+- 冷变更升级建议（chunk/embedding/parser campaign）（已完成）；
+- `rag_rgb` 蓝绿重建流程（已完成命令，未做服务器演练）；
 - 复核 CLI/最小可视化（已完成）；
-- 服务器部署与定时任务。
+- 服务器部署与定时任务（未完成）。
 
 退出标准：
 
