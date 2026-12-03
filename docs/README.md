@@ -1,0 +1,23 @@
+# 文档
+
+README 只保留项目概览和最短上手路径；细节按主题拆分：
+
+| 文档 | 适合谁 | 内容 |
+|---|---|---|
+| [getting-started.md](getting-started.md) | 第一次运行 | 安装、Docker、配置、导入、验证 |
+| [configuration.md](configuration.md) | 部署/调参 | 环境变量、YAML、模型 provider |
+| [usage.md](usage.md) | 日常使用 | CLI、HTTP API、面板、实验流程 |
+| [architecture.md](architecture.md) | 开发/评审 | 服务边界、请求链路、数据模型 |
+| [evaluation.md](evaluation.md) | 算法/评测 | 指标、benchmark、探针、报告 |
+| [operations.md](operations.md) | 运维 | 部署、24/7、升级、排障 |
+| [status.md](status.md) | 所有人 | Roadmap、限制、FAQ |
+| [development-guide.md](development-guide.md) | 深度开发 | 设计决策、历史实验、实现细节 |
+| [runbook.md](runbook.md) | 运维 | 命令速查与故障处理 |
+| [data.md](data.md) | 数据/评测 | 数据集格式与资产 |
+
+根目录还有：
+
+- [CONTRIBUTING.md](../CONTRIBUTING.md)：贡献流程；
+- [SECURITY.md](../SECURITY.md)：安全策略；
+- [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md)：行为准则；
+- [deploy/README.md](../deploy/README.md)：部署细节。
