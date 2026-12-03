@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from tracerag.core.config import Settings
 from tracerag.providers.llm.base import Generator
 from tracerag.providers.llm.deepseek import DeepSeekGenerator
@@ -10,6 +12,14 @@ from tracerag.providers.llm.openai_compatible import OpenAICompatibleGenerator
 
 def build_generator(settings: Settings) -> Generator:
     cfg = settings.models.llm
+    if cfg.provider == "dashscope":
+        return OpenAICompatibleGenerator(
+            model=cfg.model,
+            base_url=cfg.base_url,
+            api_key=os.environ.get("DASHSCOPE_API_KEY"),
+            temperature=cfg.temperature,
+            max_tokens=cfg.max_tokens,
+        )
     if cfg.provider == "deepseek":
         return DeepSeekGenerator(
             model=cfg.model,
