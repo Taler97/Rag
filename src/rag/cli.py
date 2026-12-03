@@ -31,6 +31,7 @@ from rag.eval.attribution_deep import attribute_trace_deep
 from rag.eval.counterfactual import evaluate_counterfactual
 from rag.eval.dashboard import collect_dashboard, render_dashboard
 from rag.eval.datasets import load_qrels, load_queries
+from rag.eval.escalation import recommend_campaigns
 from rag.eval.experiments import canary_start_decision, create_experiment
 from rag.eval.judge import judge_answer_correct
 from rag.eval.locator import resolve_qrels
@@ -505,6 +506,71 @@ def _cmd_ingest_rgb(args: argparse.Namespace) -> int:
     if probe_report is not None:
         print(_dump({"probe": probe_report}))
     return 1 if blocked else 0
+
+
+def _cmd_rebuild(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    target = args.target_dsn
+    migrate(target)
+    embedder = build_embedder(settings)
+    conn = connect(target)
+    try:
+        count = conn.execute("SELECT count(*) AS n FROM rag.documents").fetchone()
+        if count and int(count["n"]) > 0 and not args.allow_existing:
+            print(_dump({"error": "target 非空；blue-green 目标应为新库", "documents": count["n"]}))
+            return 1
+        if args.rgb:
+            records = load_rgb(args.rgb)
+            if args.limit:
+                records = records[: args.limit]
+            rgb_results = ingest_rgb(
+                conn, records=records, embedder=embedder, activate=False
+            )
+            documents = len(rgb_results)
+            chunks = sum(item.chunks for item in rgb_results)
+            failed = 0
+        else:
+            if not args.runs or not args.storage:
+                print(_dump({"error": "需要 --rgb 或 --runs/--storage"}))
+                return 1
+            report, _ = ingest_legacy(
+                conn,
+                runs_path=Path(args.runs),
+                storage_root=Path(args.storage),
+                embedder=embedder,
+                limit=args.limit,
+                archive_root=Path(args.archive) if args.archive else None,
+            )
+            documents = report.ok
+            chunks = report.chunks
+            failed = report.failed
+        if args.activate and documents:
+            set_active_spec(conn, embedder.spec.spec_id)
+            conn.commit()
+        probe_results = None
+        degraded = False
+        if args.probe_queries:
+            cases = load_probes(args.probe_queries)
+            probe_results = run_probes(conn, cases, settings, top_k=args.probe_top_k)
+            if args.probe_baseline:
+                baseline = json.loads(Path(args.probe_baseline).read_text(encoding="utf-8"))
+                probe_results["compare"] = compare_probe(baseline, probe_results)
+                compare = probe_results["compare"]
+                degraded = isinstance(compare, dict) and bool(compare.get("degraded"))
+        conn.commit()
+    finally:
+        conn.close()
+    payload = {
+        "target_dsn": _mask_dsn(target),
+        "documents": documents,
+        "chunks": chunks,
+        "probe": probe_results,
+        "promote": failed == 0 and not degraded,
+    }
+    print(_dump(payload))
+    if failed:
+        return 1
+    return 1 if degraded else 0
 
 
 def _cmd_eval_rgb(args: argparse.Namespace) -> int:
@@ -1363,6 +1429,17 @@ def _cmd_autopilot(args: argparse.Namespace) -> int:
     settings = _settings(args)
     if args.autopilot_command == "propose":
         print(_dump(controller_tick(settings)))
+    elif args.autopilot_command == "escalate":
+        conn = connect(settings.database.dsn)
+        try:
+            failures = conn.execute(
+                "SELECT stage, subtype FROM rag.failure_cases "
+                "ORDER BY created_at DESC LIMIT 200"
+            ).fetchall()
+        finally:
+            conn.close()
+        campaigns = recommend_campaigns(failures, settings)
+        print(_dump([asdict(item) for item in campaigns]))
     else:
         print(_dump(run_canary_tick(settings)))
     return 0
@@ -1480,6 +1557,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest_rgb.add_argument("--dsn", default=None)
     p_ingest_rgb.set_defaults(func=_cmd_ingest_rgb)
 
+    p_rebuild = sub.add_parser("rebuild", help="blue-green：写入新库并跑探针")
+    p_rebuild.add_argument("--target-dsn", required=True)
+    p_rebuild.add_argument("--runs", default=None)
+    p_rebuild.add_argument("--storage", default=None)
+    p_rebuild.add_argument("--rgb", default=None, help="RGB JSONL 蓝绿重建")
+    p_rebuild.add_argument("--archive", default=None)
+    p_rebuild.add_argument("--limit", type=int, default=None)
+    p_rebuild.add_argument("--activate", action="store_true")
+    p_rebuild.add_argument("--allow-existing", action="store_true")
+    p_rebuild.add_argument("--probe-queries", default=None)
+    p_rebuild.add_argument("--probe-baseline", default=None)
+    p_rebuild.add_argument("--probe-top-k", type=int, default=8)
+    p_rebuild.set_defaults(func=_cmd_rebuild)
+
     p_search = sub.add_parser("search", help="检索证据")
     p_search.add_argument("query")
     p_search.add_argument("--top-k", type=int, default=None)
@@ -1581,7 +1672,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_params.set_defaults(func=_cmd_params)
 
     p_autopilot = sub.add_parser("autopilot", help="控制器建议 / canary 手动 tick")
-    p_autopilot.add_argument("autopilot_command", choices=("propose", "tick"))
+    p_autopilot.add_argument(
+        "autopilot_command", choices=("propose", "tick", "escalate")
+    )
     p_autopilot.set_defaults(func=_cmd_autopilot)
 
     p_probe = sub.add_parser("probe", help="语料增长探针")
