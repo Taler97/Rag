@@ -18,7 +18,7 @@ docker run -d \
   --health-timeout=10s \
   --health-retries=3 \
   "$IMAGE" \
-  sh -c 'uvicorn rag.eval.api:app --host 0.0.0.0 --port 8083 & python -m rag.eval.worker'
+  sh -c 'uvicorn tracerag.eval.api:app --host 0.0.0.0 --port 8083 & python -m tracerag.eval.worker'
 
 sleep 5
 docker ps --filter "name=$NAME" --format '{{.Names}} {{.Status}} {{.Ports}}'

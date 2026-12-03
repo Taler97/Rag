@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import json
 
-from rag.eval.counterfactual import build_fake_context, evaluate_counterfactual
-from rag.eval.judge import judge_answer_correct
-from rag.ingestion.rgb import RgbRecord
+from tracerag.eval.counterfactual import build_fake_context, evaluate_counterfactual
+from tracerag.eval.judge import judge_answer_correct
+from tracerag.ingestion.rgb import RgbRecord
 
 
 class FakeGenerator:

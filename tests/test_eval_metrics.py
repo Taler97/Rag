@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from rag.eval.metrics import hit_at_k, mean, ndcg_at_k, recall_at_k, reciprocal_rank
+from tracerag.eval.metrics import hit_at_k, mean, ndcg_at_k, recall_at_k, reciprocal_rank
 
 
 def test_hit_and_recall() -> None:

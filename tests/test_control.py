@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag.core.control import assign_arm, bucket, is_control_holdout
+from tracerag.core.control import assign_arm, bucket, is_control_holdout
 
 
 def test_bucket_is_stable_and_bounded() -> None:

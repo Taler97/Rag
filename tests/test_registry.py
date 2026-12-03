@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from rag.eval.registry import validate_param_change
+from tracerag.eval.registry import validate_param_change
 
 
 def test_validate_param_range_and_step() -> None:

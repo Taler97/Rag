@@ -55,14 +55,14 @@ $env:TRACERAG_DATABASE__DSN = "postgresql://rag@127.0.0.1:15432/rag"
 检查生效配置：
 
 ```powershell
-.\.venv\Scripts\python.exe -m rag.cli config show
+.\.venv\Scripts\python.exe -m tracerag.cli config show
 ```
 
 ## 3. 数据库
 
 ```powershell
 docker compose up -d rag-postgres
-.\.venv\Scripts\python.exe -m rag.cli migrate
+.\.venv\Scripts\python.exe -m tracerag.cli migrate
 ```
 
 - 默认端口 `127.0.0.1:15432`，库名 `rag`，用户 `rag`。
@@ -180,9 +180,9 @@ $env:TRACERAG_MODELS__RERANK__MODEL = "qwen3-rerank"
 
 | 服务 | 命令 | 端口 |
 |---|---|---|
-| Query API | `python -m uvicorn rag.api.app:app --port 8081` | 8081 |
-| Ingest API | `python -m uvicorn rag.ingestion.api:app --port 8082` | 8082（上传仍为 501） |
-| Eval API | `python -m uvicorn rag.eval.api:app --port 8083` | 8083 |
+| Query API | `python -m uvicorn tracerag.api.app:app --port 8081` | 8081 |
+| Ingest API | `python -m uvicorn tracerag.ingestion.api:app --port 8082` | 8082（上传仍为 501） |
+| Eval API | `python -m uvicorn tracerag.eval.api:app --port 8083` | 8083 |
 | Gateway | `cd gateway; $env:GATEWAY_ADDR=":8080"; go run ./cmd/gateway` | 8080 |
 | 全部容器 | `docker compose up -d --build` | 8080 / 8081 / 8082 / 8083 |
 
@@ -203,20 +203,20 @@ Compose 里 Ingest 的 embedding 指向 `http://host.docker.internal:8770`，容
 
 ```powershell
 # 单份 IR
-.\.venv\Scripts\python.exe -m rag.cli ingest-ir --ir path\to\ir.json --activate
+.\.venv\Scripts\python.exe -m tracerag.cli ingest-ir --ir path\to\ir.json --activate
 
 # 旧项目批量 IR
-.\.venv\Scripts\python.exe -m rag.cli ingest-legacy --runs runs.jsonl --storage D:\legacy\storage --activate
+.\.venv\Scripts\python.exe -m tracerag.cli ingest-legacy --runs runs.jsonl --storage D:\legacy\storage --activate
 
 # RGB 基准
-.\.venv\Scripts\python.exe -m rag.cli ingest-rgb --path rgb_zh_fact.jsonl --limit 100 --activate
+.\.venv\Scripts\python.exe -m tracerag.cli ingest-rgb --path rgb_zh_fact.jsonl --limit 100 --activate
 
 # 评测
-.\.venv\Scripts\python.exe -m rag.cli eval-l1 --queries queries.jsonl
-.\.venv\Scripts\python.exe -m rag.cli eval-rgb --path rgb_zh_fact.jsonl --limit 100 --llm-judge
-.\.venv\Scripts\python.exe -m rag.cli oracle-rgb --rgb rgb_zh_fact.jsonl
-.\.venv\Scripts\python.exe -m rag.cli eval-consistency --rgb rgb_zh_fact.jsonl
-.\.venv\Scripts\python.exe -m rag.cli eval-nli --rgb rgb_zh_fact.jsonl
+.\.venv\Scripts\python.exe -m tracerag.cli eval-l1 --queries queries.jsonl
+.\.venv\Scripts\python.exe -m tracerag.cli eval-rgb --path rgb_zh_fact.jsonl --limit 100 --llm-judge
+.\.venv\Scripts\python.exe -m tracerag.cli oracle-rgb --rgb rgb_zh_fact.jsonl
+.\.venv\Scripts\python.exe -m tracerag.cli eval-consistency --rgb rgb_zh_fact.jsonl
+.\.venv\Scripts\python.exe -m tracerag.cli eval-nli --rgb rgb_zh_fact.jsonl
 ```
 
 语料增长与闭环：

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from rag.eval.significance import two_proportion_p_value
+from tracerag.eval.significance import two_proportion_p_value
 
 
 def test_significant_lift() -> None:

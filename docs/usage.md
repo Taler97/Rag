@@ -64,7 +64,7 @@ curl http://127.0.0.1:8081/health
 ## 面板
 
 ```bash
-python -m uvicorn rag.eval.api:app --host 127.0.0.1 --port 8083
+python -m uvicorn tracerag.eval.api:app --host 127.0.0.1 --port 8083
 ```
 
 | 路径 | 内容 |

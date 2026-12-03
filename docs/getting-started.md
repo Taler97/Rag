@@ -48,7 +48,7 @@ tracerag ingest-ir --ir <your.ir.json> --activate
 启动 Query API：
 
 ```bash
-python -m uvicorn rag.api.app:app --host 127.0.0.1 --port 8081
+python -m uvicorn tracerag.api.app:app --host 127.0.0.1 --port 8081
 ```
 
 第一次提问：
@@ -62,7 +62,7 @@ curl -X POST http://127.0.0.1:8081/v1/query \
 启动质量面板：
 
 ```bash
-python -m uvicorn rag.eval.api:app --host 127.0.0.1 --port 8083
+python -m uvicorn tracerag.eval.api:app --host 127.0.0.1 --port 8083
 ```
 
 打开 `http://127.0.0.1:8083/v1/dashboard`。

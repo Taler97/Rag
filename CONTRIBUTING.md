@@ -93,8 +93,8 @@ CI 会跑：
 
 ## 6. 代码约定
 
-- 业务层只依赖 `src/rag/providers/*/base.py` 定义的端口，不直接调用厂商 SDK。
-- 配置统一走 `rag.core.config.Settings`，不新增散落的 `os.getenv`。
+- 业务层只依赖 `src/tracerag/providers/*/base.py` 定义的端口，不直接调用厂商 SDK。
+- 配置统一走 `tracerag.core.config.Settings`，不新增散落的 `os.getenv`。
 - 迁移只增不改：已合并的 `migrations/*.sql` 不得修改，变更写新文件。
 - 新增热参数必须同时登记到 `param_registry` 的默认值与护栏。
 - 不要提交临时脚本；诊断代码放 `scripts/` 并在 PR 里说明用途，用完删除。
@@ -112,7 +112,7 @@ CI 会跑：
 见 [.github/CODEOWNERS](.github/CODEOWNERS)。
 
 - 默认：至少 1 人 approve。
-- 以下改动需要双方都同意：`migrations/`、`src/rag/providers/`、参数默认值、`docs/adr/`、部署配置。
+- 以下改动需要双方都同意：`migrations/`、`src/tracerag/providers/`、参数默认值、`docs/adr/`、部署配置。
 - 评审只看三件事：**行为是否符合描述、边界是否覆盖、验证是否可信**。风格问题交给 ruff。
 
 ## 9. 文档纪律

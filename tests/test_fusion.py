@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from rag.core.contracts import Evidence
-from rag.retrieval.fusion import rrf_fuse
+from tracerag.core.contracts import Evidence
+from tracerag.retrieval.fusion import rrf_fuse
 
 
 def _ev(chunk_id: str, rerank: float = 0.0) -> Evidence:

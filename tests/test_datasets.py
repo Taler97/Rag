@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag.eval.datasets import group_qrels, load_qrels, load_queries
+from tracerag.eval.datasets import group_qrels, load_qrels, load_queries
 
 
 def test_load_jsonl_queries(tmp_path: Path) -> None:

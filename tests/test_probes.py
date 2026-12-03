@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from rag.eval.probes import compare_probe, load_probes
+from tracerag.eval.probes import compare_probe, load_probes
 
 
 def test_load_probes_and_compare(tmp_path: Path) -> None:

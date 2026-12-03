@@ -7,10 +7,10 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-import rag.auth.api as api
-from rag.core.config import Settings
-from rag.store.db import connect
-from rag.store.migrate import migrate
+import tracerag.auth.api as api
+from tracerag.core.config import Settings
+from tracerag.store.db import connect
+from tracerag.store.migrate import migrate
 
 DSN = os.environ.get("TRACERAG_TEST_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="需要 TRACERAG_TEST_DSN")

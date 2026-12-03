@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-import rag.eval.api as api
-from rag.core.config import Settings
+import tracerag.eval.api as api
+from tracerag.core.config import Settings
 
 
 def _data() -> dict:

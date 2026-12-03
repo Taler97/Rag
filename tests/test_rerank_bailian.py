@@ -5,9 +5,9 @@ import json
 import httpx
 import pytest
 
-from rag.core.config import Settings
-from rag.providers.rerank import build_reranker
-from rag.providers.rerank.bailian import BailianReranker
+from tracerag.core.config import Settings
+from tracerag.providers.rerank import build_reranker
+from tracerag.providers.rerank.bailian import BailianReranker
 
 
 def _client(handler) -> httpx.Client:

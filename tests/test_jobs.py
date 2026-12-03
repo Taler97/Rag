@@ -4,9 +4,9 @@ import os
 
 import pytest
 
-from rag.store.db import connect
-from rag.store.jobs import PgJobQueue
-from rag.store.migrate import migrate
+from tracerag.store.db import connect
+from tracerag.store.jobs import PgJobQueue
+from tracerag.store.migrate import migrate
 
 DSN = os.environ.get("TRACERAG_TEST_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="需要 TRACERAG_TEST_DSN 指向可写测试库")

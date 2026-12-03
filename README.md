@@ -11,7 +11,7 @@
 
 **English**: A private RAG engine with answerability gating, citation checks, trace attribution, canary rollback, and corpus-growth probes.
 
-> 项目名为 **traceRag**；CLI 为 `tracerag`，环境变量前缀为 `TRACERAG_`；内部 Python 包仍为 `rag`。
+> 项目名为 **traceRag**；CLI 为 `tracerag`，环境变量前缀为 `TRACERAG_`，Python 包为 `tracerag`；数据库 schema 仍为 `rag`。
 
 > 不兼容变更：旧的 `rag` 命令和 `RAG_` 环境变量前缀已移除；升级时请更新命令与 `.env`。
 
@@ -62,7 +62,7 @@ cp config.example.yaml config.yaml
 docker compose up -d rag-postgres
 tracerag migrate
 tracerag ingest-ir --ir <your.ir.json> --activate
-python -m uvicorn rag.api.app:app --port 8081
+python -m uvicorn tracerag.api.app:app --port 8081
 ```
 
 提问：

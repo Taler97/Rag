@@ -4,7 +4,7 @@ import json
 
 import httpx
 
-from rag.providers.llm.openai_compatible import OpenAICompatibleGenerator
+from tracerag.providers.llm.openai_compatible import OpenAICompatibleGenerator
 
 
 def test_local_llm_does_not_require_api_key_and_records_usage() -> None:

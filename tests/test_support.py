@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from rag.answer.support import check_answer_support, split_claims
-from rag.core.contracts import Citation, Evidence
-from rag.providers.nli import NliLabel, NliResult
+from tracerag.answer.support import check_answer_support, split_claims
+from tracerag.core.contracts import Citation, Evidence
+from tracerag.providers.nli import NliLabel, NliResult
 
 
 class _FakeNli:

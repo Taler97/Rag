@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from rag.core.contracts import TraceRecord
-from rag.eval.shadow import compare_trace, rrf_rank, summarize
+from tracerag.core.contracts import TraceRecord
+from tracerag.eval.shadow import compare_trace, rrf_rank, summarize
 
 
 def _trace() -> TraceRecord:

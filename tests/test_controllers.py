@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from rag.core.config import Settings
-from rag.core.contracts import GateDecision, GateVerdict, TraceRecord
-from rag.eval.controllers import propose_controllers
+from tracerag.core.config import Settings
+from tracerag.core.contracts import GateDecision, GateVerdict, TraceRecord
+from tracerag.eval.controllers import propose_controllers
 
 
 def _trace(latency: float) -> TraceRecord:

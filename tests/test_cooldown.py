@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from rag.eval.cooldown import evaluate_start
+from tracerag.eval.cooldown import evaluate_start
 
 NOW = datetime(2026, 12, 3, tzinfo=UTC)
 

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from rag.core.contracts import Citation, Evidence, GateDecision, GateVerdict, TraceRecord
-from rag.eval.attribution import attribute_trace
-from rag.eval.attribution_deep import attribute_trace_deep
+from tracerag.core.contracts import Citation, Evidence, GateDecision, GateVerdict, TraceRecord
+from tracerag.eval.attribution import attribute_trace
+from tracerag.eval.attribution_deep import attribute_trace_deep
 
 
 def _trace(**kwargs) -> TraceRecord:
@@ -172,7 +172,7 @@ def test_deep_attribution_runs_counterfactuals(monkeypatch) -> None:
         context=[{"chunk_id": "c1", "rank": 1}],
     )
     monkeypatch.setattr(
-        "rag.eval.attribution_deep.fetch_chunks", lambda _conn, _ids: {"c1": evidence}
+        "tracerag.eval.attribution_deep.fetch_chunks", lambda _conn, _ids: {"c1": evidence}
     )
     result = attribute_trace_deep(
         object(),  # type: ignore[arg-type]
