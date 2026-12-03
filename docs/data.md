@@ -94,6 +94,8 @@ JSONL，每行一条记录：
 | `positive_wrong` | 反事实干扰证据 |
 | `negative` | 不相关证据 |
 
+仓库里另有 `bench/datasets/rgb_zh_fact_reconstructed.jsonl` 和 `probes_rgb_30.jsonl`：前者从现有 `rag_rgb` 的 chunk 反推，仅用于蓝绿演练，不是原始 RGB 文件；后者是同一批 30 条 query + positive 金标。
+
 ### 3.4 旧项目批量入库（`ingest-legacy`）
 
 需要两个参数：

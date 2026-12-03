@@ -1,0 +1,30 @@
+{"qid": "rgb000", "query": "香港第六届立法会选举有多少个议席？", "gold_chunk_ids": ["rgb_zh_fact_000:v1:00000", "rgb_zh_fact_000:v1:00001", "rgb_zh_fact_000:v1:00002"]}
+{"qid": "rgb001", "query": "2018年中国城镇新增就业了多少人", "gold_chunk_ids": ["rgb_zh_fact_001:v1:00000", "rgb_zh_fact_001:v1:00001"]}
+{"qid": "rgb002", "query": "2019年军运会在哪中国哪个城市举办", "gold_chunk_ids": ["rgb_zh_fact_002:v1:00000", "rgb_zh_fact_002:v1:00001", "rgb_zh_fact_002:v1:00002", "rgb_zh_fact_002:v1:00003", "rgb_zh_fact_002:v1:00004", "rgb_zh_fact_002:v1:00005", "rgb_zh_fact_002:v1:00006"]}
+{"qid": "rgb003", "query": "2020赛季中超冠军是谁", "gold_chunk_ids": ["rgb_zh_fact_003:v1:00000"]}
+{"qid": "rgb004", "query": "2015赛季中超冠军是谁", "gold_chunk_ids": ["rgb_zh_fact_004:v1:00000", "rgb_zh_fact_004:v1:00001", "rgb_zh_fact_004:v1:00002", "rgb_zh_fact_004:v1:00003"]}
+{"qid": "rgb005", "query": "中国2019年人口出生率", "gold_chunk_ids": ["rgb_zh_fact_005:v1:00000", "rgb_zh_fact_005:v1:00001", "rgb_zh_fact_005:v1:00002", "rgb_zh_fact_005:v1:00003"]}
+{"qid": "rgb006", "query": "中国2018年人口出生率", "gold_chunk_ids": ["rgb_zh_fact_006:v1:00000", "rgb_zh_fact_006:v1:00001", "rgb_zh_fact_006:v1:00002"]}
+{"qid": "rgb007", "query": "2020年中国经济增长了多少？", "gold_chunk_ids": ["rgb_zh_fact_007:v1:00000", "rgb_zh_fact_007:v1:00001", "rgb_zh_fact_007:v1:00002", "rgb_zh_fact_007:v1:00003", "rgb_zh_fact_007:v1:00004"]}
+{"qid": "rgb008", "query": "2019年中国经济增长了多少？", "gold_chunk_ids": ["rgb_zh_fact_008:v1:00000"]}
+{"qid": "rgb009", "query": "电影《头号玩家》的导演是谁", "gold_chunk_ids": ["rgb_zh_fact_009:v1:00000", "rgb_zh_fact_009:v1:00001", "rgb_zh_fact_009:v1:00002", "rgb_zh_fact_009:v1:00003"]}
+{"qid": "rgb010", "query": "电影《波西米亚狂想曲》的导演是谁", "gold_chunk_ids": ["rgb_zh_fact_010:v1:00000", "rgb_zh_fact_010:v1:00001", "rgb_zh_fact_010:v1:00002", "rgb_zh_fact_010:v1:00003"]}
+{"qid": "rgb011", "query": "《小时代》的作者是谁？", "gold_chunk_ids": ["rgb_zh_fact_011:v1:00000", "rgb_zh_fact_011:v1:00001", "rgb_zh_fact_011:v1:00002", "rgb_zh_fact_011:v1:00003", "rgb_zh_fact_011:v1:00004"]}
+{"qid": "rgb012", "query": "《唐人街探案3》的上映时间？", "gold_chunk_ids": ["rgb_zh_fact_012:v1:00000"]}
+{"qid": "rgb013", "query": "2000年奥运会在哪举办", "gold_chunk_ids": ["rgb_zh_fact_013:v1:00000"]}
+{"qid": "rgb014", "query": "东京奥运会开幕日期是什么时候", "gold_chunk_ids": ["rgb_zh_fact_014:v1:00000", "rgb_zh_fact_014:v1:00001", "rgb_zh_fact_014:v1:00002", "rgb_zh_fact_014:v1:00003"]}
+{"qid": "rgb015", "query": "里约奥运会开幕日期是什么时候", "gold_chunk_ids": ["rgb_zh_fact_015:v1:00000"]}
+{"qid": "rgb016", "query": "2020奥运会在哪举办", "gold_chunk_ids": ["rgb_zh_fact_016:v1:00000", "rgb_zh_fact_016:v1:00001", "rgb_zh_fact_016:v1:00002", "rgb_zh_fact_016:v1:00003", "rgb_zh_fact_016:v1:00004", "rgb_zh_fact_016:v1:00005", "rgb_zh_fact_016:v1:00006", "rgb_zh_fact_016:v1:00007", "rgb_zh_fact_016:v1:00008", "rgb_zh_fact_016:v1:00009"]}
+{"qid": "rgb017", "query": "Minecraft是什么类型的游戏？", "gold_chunk_ids": ["rgb_zh_fact_017:v1:00000", "rgb_zh_fact_017:v1:00001", "rgb_zh_fact_017:v1:00002", "rgb_zh_fact_017:v1:00003"]}
+{"qid": "rgb018", "query": "《泰坦尼克号》的编剧是谁", "gold_chunk_ids": ["rgb_zh_fact_018:v1:00000", "rgb_zh_fact_018:v1:00001"]}
+{"qid": "rgb019", "query": "《当幸福来敲门》的编剧是谁", "gold_chunk_ids": ["rgb_zh_fact_019:v1:00000"]}
+{"qid": "rgb020", "query": "2020-2021赛季欧冠冠军", "gold_chunk_ids": ["rgb_zh_fact_020:v1:00000", "rgb_zh_fact_020:v1:00001", "rgb_zh_fact_020:v1:00002", "rgb_zh_fact_020:v1:00003", "rgb_zh_fact_020:v1:00004", "rgb_zh_fact_020:v1:00005"]}
+{"qid": "rgb021", "query": "2019-2020赛季欧冠冠军", "gold_chunk_ids": ["rgb_zh_fact_021:v1:00000", "rgb_zh_fact_021:v1:00001", "rgb_zh_fact_021:v1:00002", "rgb_zh_fact_021:v1:00003"]}
+{"qid": "rgb022", "query": "2018-2019赛季欧冠冠军", "gold_chunk_ids": ["rgb_zh_fact_022:v1:00000", "rgb_zh_fact_022:v1:00001", "rgb_zh_fact_022:v1:00002", "rgb_zh_fact_022:v1:00003"]}
+{"qid": "rgb023", "query": "香港第五任行政长官？", "gold_chunk_ids": ["rgb_zh_fact_023:v1:00000", "rgb_zh_fact_023:v1:00001", "rgb_zh_fact_023:v1:00002", "rgb_zh_fact_023:v1:00003", "rgb_zh_fact_023:v1:00004", "rgb_zh_fact_023:v1:00005", "rgb_zh_fact_023:v1:00006"]}
+{"qid": "rgb024", "query": "香港第四任行政长官？", "gold_chunk_ids": ["rgb_zh_fact_024:v1:00000", "rgb_zh_fact_024:v1:00001", "rgb_zh_fact_024:v1:00002", "rgb_zh_fact_024:v1:00003", "rgb_zh_fact_024:v1:00004"]}
+{"qid": "rgb025", "query": "CBA2019-2020赛季总冠军", "gold_chunk_ids": ["rgb_zh_fact_025:v1:00000", "rgb_zh_fact_025:v1:00001", "rgb_zh_fact_025:v1:00002"]}
+{"qid": "rgb026", "query": "2010年世界杯的举办国在哪", "gold_chunk_ids": ["rgb_zh_fact_026:v1:00000", "rgb_zh_fact_026:v1:00001", "rgb_zh_fact_026:v1:00002", "rgb_zh_fact_026:v1:00003", "rgb_zh_fact_026:v1:00004"]}
+{"qid": "rgb027", "query": "2016欧洲杯的举办国在哪", "gold_chunk_ids": ["rgb_zh_fact_027:v1:00000", "rgb_zh_fact_027:v1:00001", "rgb_zh_fact_027:v1:00002", "rgb_zh_fact_027:v1:00003", "rgb_zh_fact_027:v1:00004", "rgb_zh_fact_027:v1:00005", "rgb_zh_fact_027:v1:00006"]}
+{"qid": "rgb028", "query": "《流浪地球》的导演", "gold_chunk_ids": ["rgb_zh_fact_028:v1:00000", "rgb_zh_fact_028:v1:00001", "rgb_zh_fact_028:v1:00002", "rgb_zh_fact_028:v1:00003", "rgb_zh_fact_028:v1:00004", "rgb_zh_fact_028:v1:00005", "rgb_zh_fact_028:v1:00006", "rgb_zh_fact_028:v1:00007", "rgb_zh_fact_028:v1:00008"]}
+{"qid": "rgb029", "query": "《霸王别姬》的导演", "gold_chunk_ids": ["rgb_zh_fact_029:v1:00000", "rgb_zh_fact_029:v1:00001", "rgb_zh_fact_029:v1:00002", "rgb_zh_fact_029:v1:00003"]}
