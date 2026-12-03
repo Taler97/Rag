@@ -30,6 +30,32 @@ docker compose up -d demo
 
 端口 `127.0.0.1:8085`；生产用 Caddy/Nginx 加 HTTPS，并只暴露 Demo 入口。
 
+## 公网 HTTPS
+
+1. 在 DNS 添加：
+
+```text
+demo.carboncc.xyz  A  8.155.139.50
+```
+
+2. 安全组放行 80 / 443。
+3. 在 A 上运行 Caddy（host network，配置见 `deploy/Caddyfile.demo`）：
+
+```bash
+docker run -d --name tracerag-caddy --restart unless-stopped --network=host \
+  -v /opt/tracerag-caddy/Caddyfile:/etc/caddy/Caddyfile \
+  -v tracerag_caddy_data:/data -v tracerag_caddy_config:/config \
+  caddy:2
+```
+
+4. 验证：
+
+```bash
+curl -I https://demo.carboncc.xyz
+```
+
+Demo 容器和 Query 只绑定 `127.0.0.1`；公网只暴露 Caddy 的 80/443。
+
 ## 安全
 
 - 前端不保存 Query API key；BFF 持有上游地址；
