@@ -1789,6 +1789,8 @@ rag rebuild --target-dsn <green_dsn> --rgb rgb_zh_fact.jsonl `
 - 命令不自动切线上，也不删除 target；失败保留现场供排查；
 - legacy IR 用 `--runs/--storage`，RGB 用 `--rgb`。
 
+实际演练（2026-12-03）：在 A 上建空 `rag_green`，用 legacy 33 文档重建，结果 33 文档 / 1001 chunk；探针 hit@1 0.6333、hit@5 0.9000、p95 1566ms，对比 baseline hit_drop=0、p95_ratio=1.149，`promote=true`。目标库保留，未切线上。报告：[bluegreen_legacy_33.json](../bench/reports/bluegreen_legacy_33.json)。
+
 冷变更升级：
 
 ```powershell

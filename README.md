@@ -209,7 +209,7 @@ rag ingest-legacy --runs runs.jsonl --storage D:\legacy\storage --activate --pro
 
 动态面板：`uvicorn rag.eval.api:app --port 8083`，打开 `/v1/dashboard`，按 `dashboard.refresh_seconds` 自动刷新；`/v1/dashboard/data` 返回 JSON。
 
-已完成：gate/context 控制器建议、30 条探针、合成 ×3、入库后探针阻断、静态/动态面板、蓝绿重建命令、冷变更升级建议。
+已完成：gate/context 控制器建议、30 条探针、合成 ×3、入库后探针阻断、静态/动态面板、蓝绿重建命令、冷变更升级建议、真实 legacy 蓝绿演练（33 文档 / 1001 chunk，promote=true）。
 
 未完成：
 
@@ -355,4 +355,4 @@ docs/               # 设计与运行文档
 9. **NLI 已接入 claim 支持，但不能当判分器**：aggregate support AUC 0.702，条件支持 AUC 0.343（反向）；默认 `nli.online: false`，只作解释/复核辅助。见 `bench/reports/rgb_nli_support_100.json`。
 10. **scope 方案已回退**：规则 frame 在 300 条真实 query 上覆盖率 0%，spaCy `zh_core_web_sm` 也只有 9.3%，两边可解析 0/300；代码、数据集与相关报告已移除，保留负结果记录。
 11. **gate / query rewrite 实验均未采用**：scope-aware、facet-aware 的 formal 均变差，query rewrite 的 hit@1 不变；汇总见 `bench/reports/negative_experiments_2026-12-02.json`。
-12. **M3 未完成**：服务器 24/7 部署与 p95 验收尚未做；蓝绿重建和冷变更建议已提供代码/命令，但还没有在服务器上做完整演练。
+12. **M3 未完成**：服务器 24/7 部署与 p95 验收尚未做；legacy 蓝绿演练已通过（33/1001，promote=true），RGB 蓝绿尚未演练。
