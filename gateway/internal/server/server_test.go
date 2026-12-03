@@ -21,6 +21,7 @@ func testConfig(t *testing.T, queryURL, ingestURL, apiKey string) config.Config 
 		Addr:      ":0",
 		QueryURL:  queryURL,
 		IngestURL: ingestURL,
+		AuthURL:   "http://127.0.0.1:3",
 		APIKey:    apiKey,
 	}
 	if err := cfg.Validate(); err != nil {
@@ -109,6 +110,33 @@ func TestIngestProxyPreservesPath(t *testing.T) {
 		t.Fatalf("status = %d", resp.StatusCode)
 	}
 	if gotPath != "/v1/jobs/123" {
+		t.Fatalf("upstream path = %q", gotPath)
+	}
+}
+
+func TestAuthProxyBypassesAPIKey(t *testing.T) {
+	var gotPath string
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("auth-ok"))
+	}))
+	defer backend.Close()
+
+	cfg := testConfig(t, "http://127.0.0.1:1", "http://127.0.0.1:2", "secret")
+	cfg.AuthURL = backend.URL
+	srv := httptest.NewServer(New(cfg, testLogger()))
+	defer srv.Close()
+
+	resp, err := http.Get(srv.URL + "/v1/auth/health")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	if gotPath != "/v1/auth/health" {
 		t.Fatalf("upstream path = %q", gotPath)
 	}
 }

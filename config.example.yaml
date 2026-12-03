@@ -87,3 +87,24 @@ canary:
 
 dashboard:
   refresh_seconds: 10
+
+auth:
+  # 生产必须换掉；至少 32 字符随机值。
+  jwt_secret: dev-only-change-me-please
+  jwt_issuer: rag-auth
+  jwt_audience: rag-demo
+  access_ttl_minutes: 30
+  refresh_ttl_days: 14
+  captcha_ttl_seconds: 300
+  email_code_ttl_seconds: 600
+  email_code_resend_seconds: 60
+  # 本地没有 SMTP 时把验证码打到日志；生产必须 false。
+  email_dev_mode: true
+  smtp_host: ""
+  smtp_port: 587
+  smtp_user: ""
+  smtp_password: ""
+  smtp_from: no-reply@example.com
+  smtp_starttls: true
+  cors_origins:
+    - http://127.0.0.1:3000

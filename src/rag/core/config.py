@@ -126,6 +126,25 @@ class DashboardConfig(BaseModel):
     refresh_seconds: int = Field(default=10, ge=0)
 
 
+class AuthConfig(BaseModel):
+    jwt_secret: str = "dev-only-change-me-please"
+    jwt_issuer: str = "rag-auth"
+    jwt_audience: str = "rag-demo"
+    access_ttl_minutes: int = Field(default=30, ge=1, le=1440)
+    refresh_ttl_days: int = Field(default=14, ge=1, le=90)
+    captcha_ttl_seconds: int = Field(default=300, ge=30, le=1800)
+    email_code_ttl_seconds: int = Field(default=600, ge=60, le=3600)
+    email_code_resend_seconds: int = Field(default=60, ge=10, le=600)
+    email_dev_mode: bool = True
+    smtp_host: str = ""
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = "no-reply@example.com"
+    smtp_starttls: bool = True
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://127.0.0.1:3000"])
+
+
 class Settings(BaseSettings):
     app: AppConfig = Field(default_factory=AppConfig)
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
@@ -136,6 +155,7 @@ class Settings(BaseSettings):
     autopilot: AutopilotConfig = Field(default_factory=AutopilotConfig)
     canary: CanaryConfig = Field(default_factory=CanaryConfig)
     dashboard: DashboardConfig = Field(default_factory=DashboardConfig)
+    auth: AuthConfig = Field(default_factory=AuthConfig)
 
     model_config = SettingsConfigDict(
         env_prefix="RAG_",
@@ -195,6 +215,7 @@ def get_settings() -> Settings:
 
 __all__ = [
     "AppConfig",
+    "AuthConfig",
     "AutopilotConfig",
     "CanaryConfig",
     "DashboardConfig",

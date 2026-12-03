@@ -18,6 +18,7 @@ func New(cfg config.Config, logger *slog.Logger) http.Handler {
 
 	queryProxy := newProxy(cfg.QueryURL, logger)
 	ingestProxy := newProxy(cfg.IngestURL, logger)
+	authProxy := newProxy(cfg.AuthURL, logger)
 
 	for _, path := range []string{"/v1/query", "/v1/feedback", "/v1/traces/"} {
 		mux.Handle(path, queryProxy)
@@ -31,6 +32,7 @@ func New(cfg config.Config, logger *slog.Logger) http.Handler {
 			mux.Handle(path+"/", ingestProxy)
 		}
 	}
+	mux.Handle("/v1/auth/", authProxy)
 
 	handler := middleware.APIKey(cfg.APIKey, mux)
 	handler = middleware.Logger(logger, handler)

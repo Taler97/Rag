@@ -11,6 +11,7 @@ type Config struct {
 	Addr      string
 	QueryURL  string
 	IngestURL string
+	AuthURL   string
 	APIKey    string
 }
 
@@ -19,6 +20,7 @@ func Load() Config {
 		Addr:      getenv("GATEWAY_ADDR", ":8080"),
 		QueryURL:  getenv("QUERY_URL", "http://127.0.0.1:8081"),
 		IngestURL: getenv("INGEST_URL", "http://127.0.0.1:8082"),
+		AuthURL:   getenv("AUTH_URL", "http://127.0.0.1:8084"),
 		APIKey:    os.Getenv("GATEWAY_API_KEY"),
 	}
 }
@@ -30,6 +32,7 @@ func (c Config) Validate() error {
 	for name, raw := range map[string]string{
 		"QUERY_URL":  c.QueryURL,
 		"INGEST_URL": c.IngestURL,
+		"AUTH_URL":   c.AuthURL,
 	} {
 		u, err := url.Parse(raw)
 		if err != nil || u.Scheme == "" || u.Host == "" {

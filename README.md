@@ -29,11 +29,13 @@
 - **变更安全**：shadow、canary、成本/p95/回答率护栏、自动回滚；
 - **语料增长**：探针、×3 演练、`rag rebuild` 蓝绿重建；
 - **运营面板**：trace、gate、实验、失败类型、配置版本、探针。
+- **认证中心**：邮箱验证码注册、图形验证码登录、JWT/刷新令牌签发。
 
 ## 架构
 
 ```text
 Client → Go Gateway :8080
+          ├── Auth Service :8084 → PostgreSQL
           ├── Query Service :8081 → PostgreSQL / 模型服务
           └── Ingest Service :8082 → PostgreSQL / 模型服务
 Eval API :8083 + Worker → PostgreSQL
@@ -79,6 +81,7 @@ curl -X POST http://127.0.0.1:8081/v1/query \
 | [docs/architecture.md](docs/architecture.md) | 服务边界、请求链路、数据模型 |
 | [docs/evaluation.md](docs/evaluation.md) | 指标、benchmark、探针、报告 |
 | [docs/operations.md](docs/operations.md) | 部署、24/7、升级、排障 |
+| [docs/auth.md](docs/auth.md) | 注册、登录、图形/邮箱验证码、JWT 签发 |
 | [docs/status.md](docs/status.md) | Roadmap、限制、FAQ |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 分支、提交、评测要求 |
 | [SECURITY.md](SECURITY.md) | 漏洞报告 |
@@ -89,7 +92,7 @@ curl -X POST http://127.0.0.1:8081/v1/query \
 - **M3**：代码完成，legacy/RGB 蓝绿演练通过，24h 长跑待观察；
 - **M4-A**：Eval 服务已 24/7 容器化，5 分钟部署 soak 通过；外部告警与真实流量验收待做。
 
-测试基线：**91 passed / 4 skipped**；集成环境 **95 passed**。
+测试基线：**96 passed / 5 skipped**（无 DB）；带 PostgreSQL 集成 **101 passed**。
 
 ## 限制
 
