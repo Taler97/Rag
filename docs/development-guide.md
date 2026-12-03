@@ -1791,6 +1791,8 @@ rag rebuild --target-dsn <green_dsn> --rgb rgb_zh_fact.jsonl `
 
 实际演练（2026-12-03）：在 A 上建空 `rag_green`，用 legacy 33 文档重建，结果 33 文档 / 1001 chunk；探针 hit@1 0.6333、hit@5 0.9000、p95 1566ms，对比 baseline hit_drop=0、p95_ratio=1.149，`promote=true`。目标库保留，未切线上。报告：[bluegreen_legacy_33.json](../bench/reports/bluegreen_legacy_33.json)。
 
+RGB 演练（2026-12-03）：从 `rag_rgb` 反推 100 条 passage 记录与 30 条 RGB 探针，写入空 `rag_green_rgb`；结果 100 文档 / 1366 chunk，hit@1 0.4333、hit@5 0.9333、p95 314ms，对比 baseline hit_drop=0、p95_ratio=0.879，`promote=true`。注意这是 reconstructed 输入，不是原始 RGB 文件。报告：[bluegreen_rgb_30.json](../bench/reports/bluegreen_rgb_30.json)。
+
 冷变更升级：
 
 ```powershell

@@ -1,0 +1,499 @@
+{
+  "n": 30,
+  "hit@1": 0.4333,
+  "hit@5": 0.9333,
+  "p95_ms": 314.16,
+  "corpus": {
+    "documents": 100,
+    "chunks": 1366
+  },
+  "cases": [
+    {
+      "query": "香港第六届立法会选举有多少个议席？",
+      "gold": [
+        "rgb_zh_fact_000:v1:00000",
+        "rgb_zh_fact_000:v1:00001",
+        "rgb_zh_fact_000:v1:00002"
+      ],
+      "top": [
+        "rgb_zh_fact_000:v1:00005",
+        "rgb_zh_fact_000:v1:00004",
+        "rgb_zh_fact_000:v1:00001",
+        "rgb_zh_fact_000:v1:00002",
+        "rgb_zh_fact_000:v1:00003"
+      ]
+    },
+    {
+      "query": "2018年中国城镇新增就业了多少人",
+      "gold": [
+        "rgb_zh_fact_001:v1:00000",
+        "rgb_zh_fact_001:v1:00001"
+      ],
+      "top": [
+        "rgb_zh_fact_001:v1:00001",
+        "rgb_zh_fact_001:v1:00003",
+        "rgb_zh_fact_001:v1:00005",
+        "rgb_zh_fact_001:v1:00000",
+        "rgb_zh_fact_001:v1:00011"
+      ]
+    },
+    {
+      "query": "2019年军运会在哪中国哪个城市举办",
+      "gold": [
+        "rgb_zh_fact_002:v1:00000",
+        "rgb_zh_fact_002:v1:00001",
+        "rgb_zh_fact_002:v1:00002",
+        "rgb_zh_fact_002:v1:00003",
+        "rgb_zh_fact_002:v1:00004",
+        "rgb_zh_fact_002:v1:00005",
+        "rgb_zh_fact_002:v1:00006"
+      ],
+      "top": [
+        "rgb_zh_fact_002:v1:00008",
+        "rgb_zh_fact_002:v1:00001",
+        "rgb_zh_fact_002:v1:00012",
+        "rgb_zh_fact_002:v1:00005",
+        "rgb_zh_fact_002:v1:00010"
+      ]
+    },
+    {
+      "query": "2020赛季中超冠军是谁",
+      "gold": [
+        "rgb_zh_fact_003:v1:00000"
+      ],
+      "top": [
+        "rgb_zh_fact_003:v1:00000",
+        "rgb_zh_fact_003:v1:00001",
+        "rgb_zh_fact_003:v1:00002",
+        "rgb_zh_fact_003:v1:00004",
+        "rgb_zh_fact_003:v1:00005"
+      ]
+    },
+    {
+      "query": "2015赛季中超冠军是谁",
+      "gold": [
+        "rgb_zh_fact_004:v1:00000",
+        "rgb_zh_fact_004:v1:00001",
+        "rgb_zh_fact_004:v1:00002",
+        "rgb_zh_fact_004:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_004:v1:00013",
+        "rgb_zh_fact_004:v1:00009",
+        "rgb_zh_fact_004:v1:00011",
+        "rgb_zh_fact_004:v1:00000",
+        "rgb_zh_fact_004:v1:00003"
+      ]
+    },
+    {
+      "query": "中国2019年人口出生率",
+      "gold": [
+        "rgb_zh_fact_005:v1:00000",
+        "rgb_zh_fact_005:v1:00001",
+        "rgb_zh_fact_005:v1:00002",
+        "rgb_zh_fact_005:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_005:v1:00000",
+        "rgb_zh_fact_005:v1:00004",
+        "rgb_zh_fact_005:v1:00002",
+        "rgb_zh_fact_005:v1:00006",
+        "rgb_zh_fact_006:v1:00010"
+      ]
+    },
+    {
+      "query": "中国2018年人口出生率",
+      "gold": [
+        "rgb_zh_fact_006:v1:00000",
+        "rgb_zh_fact_006:v1:00001",
+        "rgb_zh_fact_006:v1:00002"
+      ],
+      "top": [
+        "rgb_zh_fact_006:v1:00004",
+        "rgb_zh_fact_006:v1:00001",
+        "rgb_zh_fact_006:v1:00012",
+        "rgb_zh_fact_006:v1:00003",
+        "rgb_zh_fact_006:v1:00000"
+      ]
+    },
+    {
+      "query": "2020年中国经济增长了多少？",
+      "gold": [
+        "rgb_zh_fact_007:v1:00000",
+        "rgb_zh_fact_007:v1:00001",
+        "rgb_zh_fact_007:v1:00002",
+        "rgb_zh_fact_007:v1:00003",
+        "rgb_zh_fact_007:v1:00004"
+      ],
+      "top": [
+        "rgb_zh_fact_007:v1:00009",
+        "rgb_zh_fact_007:v1:00004",
+        "rgb_zh_fact_090:v1:00005",
+        "rgb_zh_fact_090:v1:00002",
+        "rgb_zh_fact_007:v1:00006"
+      ]
+    },
+    {
+      "query": "2019年中国经济增长了多少？",
+      "gold": [
+        "rgb_zh_fact_008:v1:00000"
+      ],
+      "top": [
+        "rgb_zh_fact_008:v1:00005",
+        "rgb_zh_fact_008:v1:00001",
+        "rgb_zh_fact_008:v1:00000",
+        "rgb_zh_fact_008:v1:00002",
+        "rgb_zh_fact_008:v1:00006"
+      ]
+    },
+    {
+      "query": "电影《头号玩家》的导演是谁",
+      "gold": [
+        "rgb_zh_fact_009:v1:00000",
+        "rgb_zh_fact_009:v1:00001",
+        "rgb_zh_fact_009:v1:00002",
+        "rgb_zh_fact_009:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_009:v1:00003",
+        "rgb_zh_fact_009:v1:00007",
+        "rgb_zh_fact_009:v1:00012",
+        "rgb_zh_fact_009:v1:00001",
+        "rgb_zh_fact_009:v1:00000"
+      ]
+    },
+    {
+      "query": "电影《波西米亚狂想曲》的导演是谁",
+      "gold": [
+        "rgb_zh_fact_010:v1:00000",
+        "rgb_zh_fact_010:v1:00001",
+        "rgb_zh_fact_010:v1:00002",
+        "rgb_zh_fact_010:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_010:v1:00004",
+        "rgb_zh_fact_010:v1:00000",
+        "rgb_zh_fact_010:v1:00005",
+        "rgb_zh_fact_010:v1:00006",
+        "rgb_zh_fact_010:v1:00001"
+      ]
+    },
+    {
+      "query": "《小时代》的作者是谁？",
+      "gold": [
+        "rgb_zh_fact_011:v1:00000",
+        "rgb_zh_fact_011:v1:00001",
+        "rgb_zh_fact_011:v1:00002",
+        "rgb_zh_fact_011:v1:00003",
+        "rgb_zh_fact_011:v1:00004"
+      ],
+      "top": [
+        "rgb_zh_fact_011:v1:00003",
+        "rgb_zh_fact_011:v1:00008",
+        "rgb_zh_fact_011:v1:00002",
+        "rgb_zh_fact_011:v1:00007",
+        "rgb_zh_fact_011:v1:00009"
+      ]
+    },
+    {
+      "query": "《唐人街探案3》的上映时间？",
+      "gold": [
+        "rgb_zh_fact_012:v1:00000"
+      ],
+      "top": [
+        "rgb_zh_fact_012:v1:00002",
+        "rgb_zh_fact_012:v1:00004",
+        "rgb_zh_fact_012:v1:00007",
+        "rgb_zh_fact_012:v1:00009",
+        "rgb_zh_fact_012:v1:00006"
+      ]
+    },
+    {
+      "query": "2000年奥运会在哪举办",
+      "gold": [
+        "rgb_zh_fact_013:v1:00000"
+      ],
+      "top": [
+        "rgb_zh_fact_013:v1:00000",
+        "rgb_zh_fact_013:v1:00002",
+        "rgb_zh_fact_013:v1:00001",
+        "rgb_zh_fact_099:v1:00014",
+        "rgb_zh_fact_099:v1:00006"
+      ]
+    },
+    {
+      "query": "东京奥运会开幕日期是什么时候",
+      "gold": [
+        "rgb_zh_fact_014:v1:00000",
+        "rgb_zh_fact_014:v1:00001",
+        "rgb_zh_fact_014:v1:00002",
+        "rgb_zh_fact_014:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_014:v1:00007",
+        "rgb_zh_fact_014:v1:00003",
+        "rgb_zh_fact_014:v1:00002",
+        "rgb_zh_fact_014:v1:00006",
+        "rgb_zh_fact_016:v1:00007"
+      ]
+    },
+    {
+      "query": "里约奥运会开幕日期是什么时候",
+      "gold": [
+        "rgb_zh_fact_015:v1:00000"
+      ],
+      "top": [
+        "rgb_zh_fact_015:v1:00009",
+        "rgb_zh_fact_013:v1:00001",
+        "rgb_zh_fact_015:v1:00003",
+        "rgb_zh_fact_015:v1:00008",
+        "rgb_zh_fact_013:v1:00000"
+      ]
+    },
+    {
+      "query": "2020奥运会在哪举办",
+      "gold": [
+        "rgb_zh_fact_016:v1:00000",
+        "rgb_zh_fact_016:v1:00001",
+        "rgb_zh_fact_016:v1:00002",
+        "rgb_zh_fact_016:v1:00003",
+        "rgb_zh_fact_016:v1:00004",
+        "rgb_zh_fact_016:v1:00005",
+        "rgb_zh_fact_016:v1:00006",
+        "rgb_zh_fact_016:v1:00007",
+        "rgb_zh_fact_016:v1:00008",
+        "rgb_zh_fact_016:v1:00009"
+      ],
+      "top": [
+        "rgb_zh_fact_016:v1:00000",
+        "rgb_zh_fact_016:v1:00007",
+        "rgb_zh_fact_016:v1:00010",
+        "rgb_zh_fact_016:v1:00017",
+        "rgb_zh_fact_016:v1:00005"
+      ]
+    },
+    {
+      "query": "Minecraft是什么类型的游戏？",
+      "gold": [
+        "rgb_zh_fact_017:v1:00000",
+        "rgb_zh_fact_017:v1:00001",
+        "rgb_zh_fact_017:v1:00002",
+        "rgb_zh_fact_017:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_017:v1:00002",
+        "rgb_zh_fact_017:v1:00006",
+        "rgb_zh_fact_017:v1:00003",
+        "rgb_zh_fact_017:v1:00001",
+        "rgb_zh_fact_017:v1:00007"
+      ]
+    },
+    {
+      "query": "《泰坦尼克号》的编剧是谁",
+      "gold": [
+        "rgb_zh_fact_018:v1:00000",
+        "rgb_zh_fact_018:v1:00001"
+      ],
+      "top": [
+        "rgb_zh_fact_018:v1:00003",
+        "rgb_zh_fact_018:v1:00001",
+        "rgb_zh_fact_018:v1:00008",
+        "rgb_zh_fact_018:v1:00006",
+        "rgb_zh_fact_018:v1:00011"
+      ]
+    },
+    {
+      "query": "《当幸福来敲门》的编剧是谁",
+      "gold": [
+        "rgb_zh_fact_019:v1:00000"
+      ],
+      "top": [
+        "rgb_zh_fact_019:v1:00004",
+        "rgb_zh_fact_019:v1:00000",
+        "rgb_zh_fact_019:v1:00001",
+        "rgb_zh_fact_019:v1:00007",
+        "rgb_zh_fact_019:v1:00006"
+      ]
+    },
+    {
+      "query": "2020-2021赛季欧冠冠军",
+      "gold": [
+        "rgb_zh_fact_020:v1:00000",
+        "rgb_zh_fact_020:v1:00001",
+        "rgb_zh_fact_020:v1:00002",
+        "rgb_zh_fact_020:v1:00003",
+        "rgb_zh_fact_020:v1:00004",
+        "rgb_zh_fact_020:v1:00005"
+      ],
+      "top": [
+        "rgb_zh_fact_020:v1:00009",
+        "rgb_zh_fact_020:v1:00011",
+        "rgb_zh_fact_020:v1:00003",
+        "rgb_zh_fact_020:v1:00010",
+        "rgb_zh_fact_020:v1:00005"
+      ]
+    },
+    {
+      "query": "2019-2020赛季欧冠冠军",
+      "gold": [
+        "rgb_zh_fact_021:v1:00000",
+        "rgb_zh_fact_021:v1:00001",
+        "rgb_zh_fact_021:v1:00002",
+        "rgb_zh_fact_021:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_021:v1:00002",
+        "rgb_zh_fact_021:v1:00006",
+        "rgb_zh_fact_021:v1:00000",
+        "rgb_zh_fact_021:v1:00004",
+        "rgb_zh_fact_021:v1:00005"
+      ]
+    },
+    {
+      "query": "2018-2019赛季欧冠冠军",
+      "gold": [
+        "rgb_zh_fact_022:v1:00000",
+        "rgb_zh_fact_022:v1:00001",
+        "rgb_zh_fact_022:v1:00002",
+        "rgb_zh_fact_022:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_022:v1:00005",
+        "rgb_zh_fact_022:v1:00001",
+        "rgb_zh_fact_022:v1:00006",
+        "rgb_zh_fact_022:v1:00002",
+        "rgb_zh_fact_021:v1:00006"
+      ]
+    },
+    {
+      "query": "香港第五任行政长官？",
+      "gold": [
+        "rgb_zh_fact_023:v1:00000",
+        "rgb_zh_fact_023:v1:00001",
+        "rgb_zh_fact_023:v1:00002",
+        "rgb_zh_fact_023:v1:00003",
+        "rgb_zh_fact_023:v1:00004",
+        "rgb_zh_fact_023:v1:00005",
+        "rgb_zh_fact_023:v1:00006"
+      ],
+      "top": [
+        "rgb_zh_fact_023:v1:00000",
+        "rgb_zh_fact_023:v1:00007",
+        "rgb_zh_fact_023:v1:00014",
+        "rgb_zh_fact_023:v1:00006",
+        "rgb_zh_fact_023:v1:00013"
+      ]
+    },
+    {
+      "query": "香港第四任行政长官？",
+      "gold": [
+        "rgb_zh_fact_024:v1:00000",
+        "rgb_zh_fact_024:v1:00001",
+        "rgb_zh_fact_024:v1:00002",
+        "rgb_zh_fact_024:v1:00003",
+        "rgb_zh_fact_024:v1:00004"
+      ],
+      "top": [
+        "rgb_zh_fact_024:v1:00005",
+        "rgb_zh_fact_024:v1:00009",
+        "rgb_zh_fact_024:v1:00004",
+        "rgb_zh_fact_024:v1:00000",
+        "rgb_zh_fact_024:v1:00002"
+      ]
+    },
+    {
+      "query": "CBA2019-2020赛季总冠军",
+      "gold": [
+        "rgb_zh_fact_025:v1:00000",
+        "rgb_zh_fact_025:v1:00001",
+        "rgb_zh_fact_025:v1:00002"
+      ],
+      "top": [
+        "rgb_zh_fact_025:v1:00002",
+        "rgb_zh_fact_025:v1:00005",
+        "rgb_zh_fact_025:v1:00001",
+        "rgb_zh_fact_025:v1:00004",
+        "rgb_zh_fact_025:v1:00009"
+      ]
+    },
+    {
+      "query": "2010年世界杯的举办国在哪",
+      "gold": [
+        "rgb_zh_fact_026:v1:00000",
+        "rgb_zh_fact_026:v1:00001",
+        "rgb_zh_fact_026:v1:00002",
+        "rgb_zh_fact_026:v1:00003",
+        "rgb_zh_fact_026:v1:00004"
+      ],
+      "top": [
+        "rgb_zh_fact_026:v1:00002",
+        "rgb_zh_fact_026:v1:00004",
+        "rgb_zh_fact_047:v1:00009",
+        "rgb_zh_fact_026:v1:00007",
+        "rgb_zh_fact_026:v1:00012"
+      ]
+    },
+    {
+      "query": "2016欧洲杯的举办国在哪",
+      "gold": [
+        "rgb_zh_fact_027:v1:00000",
+        "rgb_zh_fact_027:v1:00001",
+        "rgb_zh_fact_027:v1:00002",
+        "rgb_zh_fact_027:v1:00003",
+        "rgb_zh_fact_027:v1:00004",
+        "rgb_zh_fact_027:v1:00005",
+        "rgb_zh_fact_027:v1:00006"
+      ],
+      "top": [
+        "rgb_zh_fact_027:v1:00010",
+        "rgb_zh_fact_027:v1:00003",
+        "rgb_zh_fact_027:v1:00012",
+        "rgb_zh_fact_027:v1:00005",
+        "rgb_zh_fact_027:v1:00006"
+      ]
+    },
+    {
+      "query": "《流浪地球》的导演",
+      "gold": [
+        "rgb_zh_fact_028:v1:00000",
+        "rgb_zh_fact_028:v1:00001",
+        "rgb_zh_fact_028:v1:00002",
+        "rgb_zh_fact_028:v1:00003",
+        "rgb_zh_fact_028:v1:00004",
+        "rgb_zh_fact_028:v1:00005",
+        "rgb_zh_fact_028:v1:00006",
+        "rgb_zh_fact_028:v1:00007",
+        "rgb_zh_fact_028:v1:00008"
+      ],
+      "top": [
+        "rgb_zh_fact_028:v1:00002",
+        "rgb_zh_fact_028:v1:00011",
+        "rgb_zh_fact_028:v1:00000",
+        "rgb_zh_fact_028:v1:00009",
+        "rgb_zh_fact_028:v1:00010"
+      ]
+    },
+    {
+      "query": "《霸王别姬》的导演",
+      "gold": [
+        "rgb_zh_fact_029:v1:00000",
+        "rgb_zh_fact_029:v1:00001",
+        "rgb_zh_fact_029:v1:00002",
+        "rgb_zh_fact_029:v1:00003"
+      ],
+      "top": [
+        "rgb_zh_fact_029:v1:00010",
+        "rgb_zh_fact_029:v1:00006",
+        "rgb_zh_fact_029:v1:00000",
+        "rgb_zh_fact_029:v1:00004",
+        "rgb_zh_fact_029:v1:00002"
+      ]
+    }
+  ],
+  "compare": {
+    "degraded": false,
+    "hit_drop": 0.0,
+    "p95_ratio": 0.879,
+    "reasons": []
+  }
+}
