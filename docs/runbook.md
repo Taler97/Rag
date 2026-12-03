@@ -189,6 +189,14 @@ $env:RAG_MODELS__RERANK__MODEL = "qwen3-rerank"
 Query API 端点：`POST /v1/query`、`POST /v1/feedback`、`GET /v1/traces/{request_id}`、`GET /health`。
 Eval API 面板：`GET /v1/dashboard`（HTML，按 `dashboard.refresh_seconds` 自动刷新）、`GET /v1/dashboard/data`（JSON）。
 
+生产 Eval（API + Worker，24/7 容器）：
+
+```bash
+bash deploy/run-eval.sh
+```
+
+DSN 放 `/opt/rag-eval/.env`，容器与 `rag-postgres` 同 bridge 时用容器 IP；详见 [deploy/README.md](../deploy/README.md)。
+
 Compose 里 Ingest 的 embedding 指向 `http://host.docker.internal:8770`，容器内访问宿主机服务需要这个地址；Linux 下要自行配置等效网关地址。
 
 ## 7. 入库与评测
