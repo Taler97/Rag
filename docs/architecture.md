@@ -9,10 +9,12 @@ flowchart LR
   Client[Client / Web] --> Gateway[Go Gateway :8080]
   Gateway --> Query[Query Service :8081]
   Gateway --> Ingest[Ingest Service :8082]
+  Gateway --> Auth[Auth Service :8084]
   Query --> PG[(PostgreSQL 16 + pgvector)]
   Ingest --> PG
   EvalAPI[Eval API :8083] --> PG
   EvalWorker[Eval Worker] --> PG
+  Auth --> PG
   Query --> Models[Embedding / Rerank / LLM]
   Ingest --> Models
 ```
@@ -23,6 +25,7 @@ flowchart LR
 | Query | 检索、闸门、生成、引用校验、trace |
 | Ingest | 解析、切分、向量化、入库、蓝绿重建 |
 | Eval | 评测、shadow、canary、护栏、控制器、探针、面板 |
+| Auth | 注册、登录、验证码、JWT / 刷新令牌 |
 | PostgreSQL | 文档、chunk、embedding、trace、实验、配置版本 |
 | 模型服务 | embedding / rerank / LLM，可本地可云端 |
 
