@@ -2,29 +2,29 @@
 
 ## CLI
 
-安装后命令为 `rag`；也可以 `python -m rag.cli`。
+安装后命令为 `rag`；也可以 `tracerag`。
 
 | 命令 | 作用 |
 |---|---|
-| `rag migrate` | 应用数据库迁移 |
-| `rag ingest-ir --ir <file> --activate` | 导入解析产物 |
-| `rag ingest-legacy --runs ... --storage ...` | 导入旧项目 IR |
-| `rag search <query>` | 命令行检索 |
-| `rag probe --queries <jsonl>` | 跑固定探针，和 baseline 对比 |
-| `rag shadow --limit 300` | 回放 trace，比较排序策略 |
-| `rag canary start` / `rag canary tick` | 创建 / 检查 canary |
-| `rag params seed` / `rag params list` | 参数注册表 |
-| `rag config show` / `create` / `activate` / `list` | 配置版本 |
-| `rag autopilot propose` | 热参数建议 |
-| `rag autopilot escalate` | 冷变更 campaign 建议 |
-| `rag dashboard --out dashboard.html` | 导出静态面板 |
-| `rag rebuild --target-dsn <dsn> ...` | 蓝绿重建目标库 |
+| `tracerag migrate` | 应用数据库迁移 |
+| `tracerag ingest-ir --ir <file> --activate` | 导入解析产物 |
+| `tracerag ingest-legacy --runs ... --storage ...` | 导入旧项目 IR |
+| `tracerag search <query>` | 命令行检索 |
+| `tracerag probe --queries <jsonl>` | 跑固定探针，和 baseline 对比 |
+| `tracerag shadow --limit 300` | 回放 trace，比较排序策略 |
+| `tracerag canary start` / `tracerag canary tick` | 创建 / 检查 canary |
+| `tracerag params seed` / `tracerag params list` | 参数注册表 |
+| `tracerag config show` / `create` / `activate` / `list` | 配置版本 |
+| `tracerag autopilot propose` | 热参数建议 |
+| `tracerag autopilot escalate` | 冷变更 campaign 建议 |
+| `tracerag dashboard --out dashboard.html` | 导出静态面板 |
+| `tracerag rebuild --target-dsn <dsn> ...` | 蓝绿重建目标库 |
 
 查看帮助：
 
 ```bash
 rag --help
-rag rebuild --help
+tracerag rebuild --help
 ```
 
 ## HTTP API
@@ -76,7 +76,7 @@ python -m uvicorn rag.eval.api:app --host 127.0.0.1 --port 8083
 静态导出：
 
 ```bash
-rag dashboard --out bench/reports/dashboard.html
+tracerag dashboard --out bench/reports/dashboard.html
 ```
 
 ## 常见流程
@@ -84,8 +84,8 @@ rag dashboard --out bench/reports/dashboard.html
 ### 导入后跑探针
 
 ```bash
-rag ingest-ir --ir <file> --activate
-rag probe --queries bench/datasets/probes_30.jsonl \
+tracerag ingest-ir --ir <file> --activate
+tracerag probe --queries bench/datasets/probes_30.jsonl \
   --baseline bench/reports/probe_baseline_30.json \
   --out bench/reports/probe_latest.json
 ```
@@ -95,14 +95,14 @@ rag probe --queries bench/datasets/probes_30.jsonl \
 ### 评估排序策略
 
 ```bash
-rag shadow --limit 300 --out bench/reports/shadow.json
+tracerag shadow --limit 300 --out bench/reports/shadow.json
 ```
 
 ### 创建 canary
 
 ```bash
-rag canary start
-rag canary tick
+tracerag canary start
+tracerag canary tick
 ```
 
 canary 默认关闭；打开前先确认参数已注册、实验有对照流量。
@@ -110,9 +110,9 @@ canary 默认关闭；打开前先确认参数已注册、实验有对照流量�
 ### 蓝绿重建
 
 ```bash
-rag rebuild --target-dsn <green_dsn> --rgb <rgb.jsonl> \
+tracerag rebuild --target-dsn <green_dsn> --rgb <rgb.jsonl> \
   --probe-queries <probes.jsonl> \
   --probe-baseline <baseline.json>
 ```
 
-`promote=true` 只表示建议切换；真正切换在部署层改 `RAG_DATABASE__DSN`。
+`promote=true` 只表示建议切换；真正切换在部署层改 `TRACERAG_DATABASE__DSN`。

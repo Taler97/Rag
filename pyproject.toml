@@ -1,5 +1,5 @@
 [project]
-name = "rag-core"
+name = "tracerag"
 version = "0.1.0"
 description = "traceRag: retrieval, answer, evaluation, autopilot"
 requires-python = ">=3.12"
@@ -28,7 +28,7 @@ ingest = ["docling>=2.151.1"]
 eval = ["scikit-learn>=1.5", "ranx>=0.3"]
 
 [project.scripts]
-rag = "rag.cli:main"
+tracerag = "rag.cli:main"
 
 [build-system]
 requires = ["hatchling"]

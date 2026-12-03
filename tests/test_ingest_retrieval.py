@@ -13,8 +13,8 @@ from rag.retrieval import retrieve
 from rag.store.db import connect
 from rag.store.migrate import migrate
 
-DSN = os.environ.get("RAG_TEST_DSN")
-pytestmark = pytest.mark.skipif(not DSN, reason="需要 RAG_TEST_DSN 指向可写测试库")
+DSN = os.environ.get("TRACERAG_TEST_DSN")
+pytestmark = pytest.mark.skipif(not DSN, reason="需要 TRACERAG_TEST_DSN 指向可写测试库")
 
 
 def _make_ir() -> DocumentIR:

@@ -7,15 +7,15 @@
 在仓库根目录：
 
 ```bash
-docker build --network=host -f deploy/Dockerfile.eval -t rag-eval:local .
+docker build --network=host -f deploy/Dockerfile.eval -t tracerag-eval:local .
 ```
 
 ## 2. 准备 DB 环境
 
-`/opt/rag-eval/.env`，权限 `600`：
+`/opt/tracerag-eval/.env`，权限 `600`：
 
 ```text
-RAG_DATABASE__DSN=postgresql://rag_app:<password>@<postgres-host>:5432/rag
+TRACERAG_DATABASE__DSN=postgresql://rag_app:<password>@<postgres-host>:5432/rag
 ```
 
 容器与 `rag-postgres` 同在默认 bridge 时，用容器 IP（例如 `172.17.0.2:5432`），不要用宿主 `127.0.0.1:15432`。
@@ -47,25 +47,25 @@ bash deploy/run-eval.sh
 ```bash
 curl -s http://127.0.0.1:8083/health
 curl -s http://127.0.0.1:8083/v1/dashboard | head
-docker logs --tail 50 rag-eval
-docker inspect --format '{{.State.Health.Status}}' rag-eval
+docker logs --tail 50 tracerag-eval
+docker inspect --format '{{.State.Health.Status}}' tracerag-eval
 ```
 
 ## 5. 升级 / 回滚
 
 ```bash
 # 升级
-docker build --network=host -f deploy/Dockerfile.eval -t rag-eval:local .
+docker build --network=host -f deploy/Dockerfile.eval -t tracerag-eval:local .
 bash deploy/run-eval.sh
 
 # 回滚镜像
-docker run ... rag-eval:<old-tag>
+docker run ... tracerag-eval:<old-tag>
 ```
 
 数据库迁移：
 
 ```bash
-docker exec rag-eval python -m rag.cli migrate --dir /app/migrations
+docker exec tracerag-eval tracerag migrate --dir /app/migrations
 ```
 
 注意：`rag_app` 没有 DDL 权限；迁移要用 `rag` 超级用户或在发布前执行。
@@ -75,9 +75,9 @@ docker exec rag-eval python -m rag.cli migrate --dir /app/migrations
 A 服务器：
 
 ```text
-container: rag-eval
+container: tracerag-eval
 port:      127.0.0.1:8083
-image:     rag-eval:local
+image:     tracerag-eval:local
 health:    healthy
 restart:   unless-stopped
 ```

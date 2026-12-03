@@ -1079,7 +1079,7 @@ LLM 只做"证据覆盖"和"claim 支持"判断，阶段定位交给消融实验
 用法：
 
 ```powershell
-rag attribute --request-id <id> --gold <chunk_id,chunk_id> --gold-answer "标准答案" --deep
+tracerag attribute --request-id <id> --gold <chunk_id,chunk_id> --gold-answer "标准答案" --deep
 ```
 
 `failure_cases.evidence` 会保存 `gold_in_candidates / gold_in_context / gold_cited / gold_candidate_rank /
@@ -1223,10 +1223,10 @@ canary --(到期不显著)--> inconclusive --> cooldown(3d) --> stable
 ### 11.3 运行方式
 
 ```bash
-python -m rag.cli eval --dataset l1 --config config.yaml
-python -m rag.cli eval --dataset l2 --config config.yaml
-python -m rag.cli probes --dataset probes --before <index_version>
-python -m rag.cli report --run <run_id>
+tracerag eval --dataset l1 --config config.yaml
+tracerag eval --dataset l2 --config config.yaml
+tracerag probes --dataset probes --before <index_version>
+tracerag report --run <run_id>
 ```
 
 输出：JSON 指标 + Markdown 报告，写入 `bench/reports/`。
@@ -1451,9 +1451,9 @@ services:
 退出标准：
 
 - `pytest` 通过；
-- `rag migrate` 可重复执行；
+- `tracerag migrate` 可重复执行；
 - 一条假请求能写入并读回 trace；
-- `rag eval --dry-run` 可跑通。
+- `tracerag eval --dry-run` 可跑通。
 
 ### M1 检索与反馈
 
@@ -1669,13 +1669,13 @@ formal 没变差，all 略升，domain_out 明显修复；但 all 的负例漏�
 
 注意：这是 **benchmark trace**，不是生产流量；只能验证链路和排序，不能代表真实用户分布。
 
-正式命令已收口为 `rag shadow --limit 300 --top-k 8 --out bench/reports/shadow.json`：只读 `request_traces` 的候选集，输出每条 trace 的 top-k 变化和可选 gold 命中，不会写回线上库。
+正式命令已收口为 `tracerag shadow --limit 300 --top-k 8 --out bench/reports/shadow.json`：只读 `request_traces` 的候选集，输出每条 trace 的 top-k 变化和可选 gold 命中，不会写回线上库。
 
 #### Canary / 护栏 / 自动回滚（2026-12-03）
 
 M2 的最小闭环已接上，默认关闭：
 
-- `rag canary start` 在 `rag.experiments` 创建 running 实验，返回 `experiment_id`；
+- `tracerag canary start` 在 `rag.experiments` 创建 running 实验，返回 `experiment_id`；
 - 配置 `canary.enabled=true` + `canary.experiment_id` 后，API 按 request_id 稳定分桶；
 - treatment 使用 `canary.treatment_rerank_fusion`（默认 `rrf`），control 保持原配置；
 - trace 记录 `arm` / `experiment_id`，迁移见 `0005_trace_arm.sql`；
@@ -1683,13 +1683,13 @@ M2 的最小闭环已接上，默认关闭：
 - 任一护栏越界 → `experiments.decision=rolled_back`，API 看到实验不是 running 就回到 control；
 - 样本不足保持 running；样本足够后按 answer_rate lift 判 promoted / inconclusive。
 
-启动前还有三道防振荡检查：同一参数 7 天冷却、30 天内回滚 2 次冻结转人审、每周变更预算（`autopilot.max_changes_per_week`）。`rag canary start` 返回非 0 并打印原因。
+启动前还有三道防振荡检查：同一参数 7 天冷却、30 天内回滚 2 次冻结转人审、每周变更预算（`autopilot.max_changes_per_week`）。`tracerag canary start` 返回非 0 并打印原因。
 
 #### 参数注册表与配置版本（2026-12-03）
 
-- `rag params seed` 写入 7 个热/温参数的范围与步长；`rag params list` 查看；
-- `rag canary start` 会先校验参数已注册、目标值在 min/max 内且落在 step 上，再创建 `config_versions` 里的 canary 版本；
-- `rag config create` / `activate` / `list` 管理配置版本，`activate` 会把旧 active 置为 retired；
+- `tracerag params seed` 写入 7 个热/温参数的范围与步长；`tracerag params list` 查看；
+- `tracerag canary start` 会先校验参数已注册、目标值在 min/max 内且落在 step 上，再创建 `config_versions` 里的 canary 版本；
+- `tracerag config create` / `activate` / `list` 管理配置版本，`activate` 会把旧 active 置为 retired；
 - 实验的 `config_version` 指向这个版本，作为回放/回滚锚点。
 
 当前配置版本只做审计和实验锚点：API 运行时仍从 YAML/env 加载，不会自动热切 DB 里的 active 版本；这一步等控制器成熟后再接。
@@ -1716,7 +1716,7 @@ M2 的最小闭环已接上，默认关闭：
 直接用：
 
 ```powershell
-rag autopilot propose
+tracerag autopilot propose
 ```
 
 控制器仍然只提案，不直接改配置；是否进入 canary 由注册表范围、冷却和预算决定。
@@ -1728,7 +1728,7 @@ rag autopilot propose
 新增：
 
 - `bench/datasets/probes_30.jsonl`：30 条 query + gold chunk；
-- `rag probe --queries ... --baseline ...`：跑固定探针，比较 hit@1/hit@5/p95；
+- `tracerag probe --queries ... --baseline ...`：跑固定探针，比较 hit@1/hit@5/p95；
 - `compare_probe`：hit@1 下降 >5pp 或 p95 >1.5x 判 degraded。
 
 在 `rag_shadow` 上演练（复制语料 2 次，得到 99 文档 / 3003 chunk；演练后已删除副本并恢复 33/1001）：
@@ -1745,7 +1745,7 @@ rag autopilot propose
 入库链路已接上同一个探针：
 
 ```powershell
-rag ingest-legacy --runs ... --storage ... `
+tracerag ingest-legacy --runs ... --storage ... `
   --probe-queries bench/datasets/probes_30.jsonl `
   --probe-baseline bench/reports/probe_baseline_30.json `
   --block-on-degraded
@@ -1759,7 +1759,7 @@ rag ingest-legacy --runs ... --storage ... `
 #### 最小可视化（2026-12-03）
 
 ```powershell
-rag dashboard --out bench/reports/dashboard.html
+tracerag dashboard --out bench/reports/dashboard.html
 ```
 
 生成单文件 HTML，无 JS/外部依赖，包含：
@@ -1779,13 +1779,13 @@ rag dashboard --out bench/reports/dashboard.html
 蓝绿重建：
 
 ```powershell
-rag rebuild --target-dsn <green_dsn> --rgb rgb_zh_fact.jsonl `
+tracerag rebuild --target-dsn <green_dsn> --rgb rgb_zh_fact.jsonl `
   --probe-queries bench/datasets/probes_30.jsonl `
   --probe-baseline bench/reports/probe_baseline_30.json
 ```
 
 - target 必须是空库；命令先迁移，再入库，再跑探针；
-- `promote=true` 才建议在部署层把 `RAG_DATABASE__DSN` 切到 target；
+- `promote=true` 才建议在部署层把 `TRACERAG_DATABASE__DSN` 切到 target；
 - 命令不自动切线上，也不删除 target；失败保留现场供排查；
 - legacy IR 用 `--runs/--storage`，RGB 用 `--rgb`。
 
@@ -1795,12 +1795,12 @@ RGB 演练（2026-12-03）：从 `rag_rgb` 反推 100 条 passage 记录与 30 �
 
 5 分钟 soak（2026-12-03）：本地同时启动 Eval API 与 Eval Worker，每 5 秒请求 `/health` 与 `/v1/dashboard`；305.5s 内 108/108 个请求 200，0 错误，health p95 32.01ms，dashboard p95 688.34ms。报告：[soak_eval_5m.json](../bench/reports/soak_eval_5m.json)。这不是 24 小时验收，只证明进程可并行、接口在 5 分钟内稳定。
 
-24/7 部署（2026-12-03）：A 上构建 `rag-eval:local`，用 `deploy/run-eval.sh` 启动 `rag-eval` 容器（`restart unless-stopped`、healthcheck、127.0.0.1:8083）。部署后 5 分钟 soak：116/116 请求 200，0 错误，health p95 88.74ms，dashboard p95 157.04ms。容器当前 `healthy`；24 小时长跑与外部告警仍未做。报告：[soak_deployed_5m.json](../bench/reports/soak_deployed_5m.json)。
+24/7 部署（2026-12-03）：A 上构建 `tracerag-eval:local`，用 `deploy/run-eval.sh` 启动 `tracerag-eval` 容器（`restart unless-stopped`、healthcheck、127.0.0.1:8083）。部署后 5 分钟 soak：116/116 请求 200，0 错误，health p95 88.74ms，dashboard p95 157.04ms。容器当前 `healthy`；24 小时长跑与外部告警仍未做。报告：[soak_deployed_5m.json](../bench/reports/soak_deployed_5m.json)。
 
 冷变更升级：
 
 ```powershell
-rag autopilot escalate
+tracerag autopilot escalate
 ```
 
 - `recall_k/ef_search` 已到上限且 `gold_not_*` 仍高 → chunk/parser campaign；
@@ -1827,7 +1827,7 @@ rag autopilot escalate
 
 目标：在 gate/组装前用规则层检测 top-k 内的冲突证据，按"同断言多数票"丢弃少数派，看端到端 0.56 能否提升、反事实 `followed_fake` 能否下降。
 
-实现：`src/rag/answer/conflict.py`（差异片段掩码 → 断言键 → 变体投票），`rag filter-rgb` 离线命令读取已有 `rgb_m2_100.json` 的 `top_ids`，用同一批片段跑"未过滤 vs 过滤"两路生成，同一 judge 判分。
+实现：`src/rag/answer/conflict.py`（差异片段掩码 → 断言键 → 变体投票），`tracerag filter-rgb` 离线命令读取已有 `rgb_m2_100.json` 的 `top_ids`，用同一批片段跑"未过滤 vs 过滤"两路生成，同一 judge 判分。
 
 三个独立测量：
 
@@ -1854,7 +1854,7 @@ rag autopilot escalate
 
 这一轮不改变默认模型，只补“让指标可复现、让 trace 可回放”的基础设施：
 
-1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`rag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
+1. **qrels locator 落地**：切分时为每个子块写入 `meta.char_spans`（页面文本按阅读顺序、换行连接、丢弃页眉页脚），新增 `eval/locator.py` 做 `doc_content_hash + page + char range → chunk` 映射；`tracerag eval-l1 --qrels` 不再依赖旧 `queries.jsonl` 的 `chunk_id`。映射不到的 qrels 会进入 `unresolved_queries`，不会静默算 0。历史 33 份数据需要重新入库才会带 `char_spans`。
 2. **trace 元数据**：`config_version` 改为由生效配置派生；`candidates` 存召回全集（不再只存精排 top-k）；`index_version` 带上 chunker/parser 版本；`cost_cny` 从 LLM 返回的 usage 估算（价格在 `models.llm.input_price_per_1k/output_price_per_1k` 配置，0 表示未配置）。
 3. **云端 rerank 只做校准**：新增 `providers/rerank/bailian.py`，`rerank.provider=bailian` + `model=qwen3-rerank` 仅用于复现旧基线；默认仍是本地 `bge-reranker-v2-m3`。长期部署形态见 ADR-0010。
 4. **测试**：新增 rerank 适配器、locator 字符区间、config version、Query API trace 的测试；当前 `99 passed / 5 skipped`（无 DB），集成 104 passed。

@@ -12,7 +12,7 @@
 ## 启动
 
 ```bash
-python -m rag.cli migrate
+tracerag migrate
 python -m uvicorn rag.auth.api:app --host 127.0.0.1 --port 8084
 ```
 
@@ -136,14 +136,14 @@ auth:
 环境变量示例：
 
 ```text
-RAG_AUTH__JWT_SECRET=...
-RAG_AUTH__EMAIL_DEV_MODE=false
-RAG_AUTH__EMAIL_PROVIDER=resend
-RAG_AUTH__RESEND_API_KEY=re_xxxxxxxx
-RAG_AUTH__RESEND_FROM=no-reply@your-domain.com
-RAG_AUTH__SMTP_HOST=smtp.example.com
-RAG_AUTH__SMTP_USER=...
-RAG_AUTH__SMTP_PASSWORD=...
+TRACERAG_AUTH__JWT_SECRET=...
+TRACERAG_AUTH__EMAIL_DEV_MODE=false
+TRACERAG_AUTH__EMAIL_PROVIDER=resend
+TRACERAG_AUTH__RESEND_API_KEY=re_xxxxxxxx
+TRACERAG_AUTH__RESEND_FROM=no-reply@your-domain.com
+TRACERAG_AUTH__SMTP_HOST=smtp.example.com
+TRACERAG_AUTH__SMTP_USER=...
+TRACERAG_AUTH__SMTP_PASSWORD=...
 ```
 
 ## 数据表

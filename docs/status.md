@@ -41,7 +41,7 @@
 
 ### 面板返回 503
 
-检查数据库 DSN、`rag migrate` 是否执行、`request_traces` 是否有 `arm` 列（迁移 0005）。
+检查数据库 DSN、`tracerag migrate` 是否执行、`request_traces` 是否有 `arm` 列（迁移 0005）。
 
 ### 查询时报模型连接失败
 
@@ -53,7 +53,7 @@ Linux 增加 `extra_hosts: ["host.docker.internal:host-gateway"]`；生产环境
 
 ### 为什么测试有 skipped
 
-没有设置 `RAG_TEST_DSN` 时，需要 PostgreSQL 的集成测试会跳过；设置后应全部通过。
+没有设置 `TRACERAG_TEST_DSN` 时，需要 PostgreSQL 的集成测试会跳过；设置后应全部通过。
 
 ### 支持多少文档 / 多少 QPS
 
