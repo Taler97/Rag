@@ -1721,7 +1721,7 @@ rag autopilot propose
 
 控制器仍然只提案，不直接改配置；是否进入 canary 由注册表范围、冷却和预算决定。
 
-尚未做：服务器 24/7 部署与 p95 验收。
+尚未做：24 小时长跑与外部告警；A 上容器已 healthy。
 
 #### 语料 ×3 探针演练（2026-12-03）
 
@@ -1794,6 +1794,8 @@ rag rebuild --target-dsn <green_dsn> --rgb rgb_zh_fact.jsonl `
 RGB 演练（2026-12-03）：从 `rag_rgb` 反推 100 条 passage 记录与 30 条 RGB 探针，写入空 `rag_green_rgb`；结果 100 文档 / 1366 chunk，hit@1 0.4333、hit@5 0.9333、p95 314ms，对比 baseline hit_drop=0、p95_ratio=0.879，`promote=true`。注意这是 reconstructed 输入，不是原始 RGB 文件。报告：[bluegreen_rgb_30.json](../bench/reports/bluegreen_rgb_30.json)。
 
 5 分钟 soak（2026-12-03）：本地同时启动 Eval API 与 Eval Worker，每 5 秒请求 `/health` 与 `/v1/dashboard`；305.5s 内 108/108 个请求 200，0 错误，health p95 32.01ms，dashboard p95 688.34ms。报告：[soak_eval_5m.json](../bench/reports/soak_eval_5m.json)。这不是 24 小时验收，只证明进程可并行、接口在 5 分钟内稳定。
+
+24/7 部署（2026-12-03）：A 上构建 `rag-eval:local`，用 `deploy/run-eval.sh` 启动 `rag-eval` 容器（`restart unless-stopped`、healthcheck、127.0.0.1:8083）。部署后 5 分钟 soak：116/116 请求 200，0 错误，health p95 88.74ms，dashboard p95 157.04ms。容器当前 `healthy`；24 小时长跑与外部告警仍未做。报告：[soak_deployed_5m.json](../bench/reports/soak_deployed_5m.json)。
 
 冷变更升级：
 
