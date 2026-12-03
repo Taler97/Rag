@@ -58,6 +58,15 @@ curl -X POST http://127.0.0.1:8084/v1/auth/register \
 
 开发模式（`auth.email_dev_mode=true`）会在响应里返回 `debug_code`，同时把验证码写日志；生产必须关闭。
 
+生产发信用 Resend：
+
+```text
+POST https://api.resend.com/emails
+Authorization: Bearer <RESEND_API_KEY>
+```
+
+服务端调用，前端不接触 key。
+
 ## 登录流程
 
 ```text
@@ -94,7 +103,7 @@ POST /v1/auth/login          {email,password,captcha_id,captcha_code}
 - 登录失败：15 分钟内 10 次后 429；
 - 注册验证码：同邮箱 1 小时最多 5 次，60 秒内不可重发；
 - 刷新令牌：SHA-256 存库，轮换撤销；
-- 生产必须替换 `auth.jwt_secret`，关闭 `email_dev_mode`，配置 SMTP。
+- 生产必须替换 `auth.jwt_secret`，关闭 `email_dev_mode`，配置 `email_provider=resend` 与 Resend API key。
 
 ## 配置
 
@@ -108,11 +117,16 @@ auth:
   captcha_ttl_seconds: 300
   email_code_ttl_seconds: 600
   email_code_resend_seconds: 60
+  email_provider: resend
   email_dev_mode: false
-  smtp_host: smtp.example.com
+  resend_api_key: re_xxxxxxxx
+  resend_from: no-reply@your-domain.com
+  resend_base_url: https://api.resend.com
+  # 可选：不用 Resend 时才配 SMTP
+  smtp_host: ""
   smtp_port: 587
-  smtp_user: ...
-  smtp_password: ...
+  smtp_user: ""
+  smtp_password: ""
   smtp_from: no-reply@example.com
   smtp_starttls: true
   cors_origins:
@@ -124,6 +138,9 @@ auth:
 ```text
 RAG_AUTH__JWT_SECRET=...
 RAG_AUTH__EMAIL_DEV_MODE=false
+RAG_AUTH__EMAIL_PROVIDER=resend
+RAG_AUTH__RESEND_API_KEY=re_xxxxxxxx
+RAG_AUTH__RESEND_FROM=no-reply@your-domain.com
 RAG_AUTH__SMTP_HOST=smtp.example.com
 RAG_AUTH__SMTP_USER=...
 RAG_AUTH__SMTP_PASSWORD=...
@@ -144,5 +161,5 @@ RAG_AUTH__SMTP_PASSWORD=...
 - 前端只调用认证中心的公开接口；
 - 登录后把 access token 放 `Authorization: Bearer`；
 - access 过期用 refresh 换新；
-- 不要在前端保存 `jwt_secret` 或 SMTP 密码；
+- 不要在前端保存 `jwt_secret`、Resend key 或 SMTP 密码；
 - 公开 Demo 仍需在 Gateway 做 IP/日配额限流。

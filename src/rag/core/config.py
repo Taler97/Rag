@@ -135,7 +135,12 @@ class AuthConfig(BaseModel):
     captcha_ttl_seconds: int = Field(default=300, ge=30, le=1800)
     email_code_ttl_seconds: int = Field(default=600, ge=60, le=3600)
     email_code_resend_seconds: int = Field(default=60, ge=10, le=600)
+    # resend | smtp | log；空字符串表示按已配置的 key/host 自动选择。
+    email_provider: str = "log"
     email_dev_mode: bool = True
+    resend_api_key: str = ""
+    resend_from: str = "no-reply@example.com"
+    resend_base_url: str = "https://api.resend.com"
     smtp_host: str = ""
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_user: str = ""

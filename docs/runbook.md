@@ -166,7 +166,7 @@ $env:RAG_MODELS__RERANK__MODEL = "qwen3-rerank"
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-- 没有 `RAG_TEST_DSN`：**96 passed / 5 skipped**；有 DB：**101 passed**。
+- 没有 `RAG_TEST_DSN`：**99 passed / 5 skipped**；有 DB：**104 passed**。
 - 有 `RAG_TEST_DSN`：集成测试会自己跑迁移，使用 `HashEmbedder`，**不需要模型服务**。
 
 静态检查：

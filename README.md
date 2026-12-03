@@ -92,7 +92,7 @@ curl -X POST http://127.0.0.1:8081/v1/query \
 - **M3**：代码完成，legacy/RGB 蓝绿演练通过，24h 长跑待观察；
 - **M4-A**：Eval 服务已 24/7 容器化，5 分钟部署 soak 通过；外部告警与真实流量验收待做。
 
-测试基线：**96 passed / 5 skipped**（无 DB）；带 PostgreSQL 集成 **101 passed**。
+测试基线：**99 passed / 5 skipped**（无 DB）；带 PostgreSQL 集成 **104 passed**。
 
 ## 限制
 

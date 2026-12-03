@@ -49,7 +49,10 @@ services:
     environment:
       RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
       RAG_AUTH__JWT_SECRET: ${AUTH_JWT_SECRET:-dev-only-change-me-please}
+      RAG_AUTH__EMAIL_PROVIDER: ${AUTH_EMAIL_PROVIDER:-log}
       RAG_AUTH__EMAIL_DEV_MODE: ${AUTH_EMAIL_DEV_MODE:-true}
+      RAG_AUTH__RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RAG_AUTH__RESEND_FROM: ${RESEND_FROM:-no-reply@example.com}
       RAG_AUTH__SMTP_HOST: ${SMTP_HOST:-}
       RAG_AUTH__SMTP_PORT: ${SMTP_PORT:-587}
       RAG_AUTH__SMTP_USER: ${SMTP_USER:-}
