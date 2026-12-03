@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir .
 COPY migrations ./migrations
 COPY config.example.yaml ./
 EXPOSE 8081
-CMD ["uvicorn", "rag.api.app:app", "--host", "0.0.0.0", "--port", "8081"]
+CMD ["uvicorn", "tracerag.api.app:app", "--host", "0.0.0.0", "--port", "8081"]

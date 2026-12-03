@@ -24,7 +24,7 @@
 ## 后果
 
 - 正面：故障隔离、可独立发布、资源限额清晰（`mem_limit`）。
-- 负面：跨服务调试成本上升；共享代码需要 monorepo（同一 `src/rag` 包，不同 entrypoint）。
+- 负面：跨服务调试成本上升；共享代码需要 monorepo（同一 `src/tracerag` 包，不同 entrypoint）。
 - 约束：Gateway 不碰数据库，避免把业务逻辑漏进网关。
 
 ## 备选方案

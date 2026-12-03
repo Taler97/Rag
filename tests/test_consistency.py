@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from rag.analysis.consistency import Relation, pair_relation
+from tracerag.analysis.consistency import Relation, pair_relation
 
 
 def test_numeric_conflict() -> None:

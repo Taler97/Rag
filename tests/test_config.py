@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag.core.config import Settings, load_settings
+from tracerag.core.config import Settings, load_settings
 
 
 def test_defaults_when_yaml_missing(monkeypatch, tmp_path: Path) -> None:

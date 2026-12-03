@@ -4,14 +4,14 @@ import os
 
 import pytest
 
-from rag.core.config import Settings
-from rag.core.contracts import EmbeddingSpec
-from rag.ingestion.pipeline import ingest_ir
-from rag.ir.models import Block, BlockType, DocumentIR, Page, Provenance, Role
-from rag.providers.embedding import HashEmbedder
-from rag.retrieval import retrieve
-from rag.store.db import connect
-from rag.store.migrate import migrate
+from tracerag.core.config import Settings
+from tracerag.core.contracts import EmbeddingSpec
+from tracerag.ingestion.pipeline import ingest_ir
+from tracerag.ir.models import Block, BlockType, DocumentIR, Page, Provenance, Role
+from tracerag.providers.embedding import HashEmbedder
+from tracerag.retrieval import retrieve
+from tracerag.store.db import connect
+from tracerag.store.migrate import migrate
 
 DSN = os.environ.get("TRACERAG_TEST_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="需要 TRACERAG_TEST_DSN 指向可写测试库")

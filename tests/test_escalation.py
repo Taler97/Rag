@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from rag.core.config import Settings
-from rag.eval.escalation import recommend_campaigns
+from tracerag.core.config import Settings
+from tracerag.eval.escalation import recommend_campaigns
 
 
 def test_recall_at_limit_escalates_to_chunk_parser() -> None:

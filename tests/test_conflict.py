@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from rag.answer.conflict import find_claim_groups, resolve_conflicts
+from tracerag.answer.conflict import find_claim_groups, resolve_conflicts
 
 GOLD_A = "第六届立法会共有70个议席，经2016年9月4日的选举产生。"
 GOLD_B = "第六届立法会共有70个议席，经2016年9月4日的选举产生。"

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from rag.chunking import ChunkerConfig, chunk_document
-from rag.eval.datasets import Qrel
-from rag.eval.locator import resolve_qrels, span_overlaps
-from rag.ir.models import Block, BlockType, DocumentIR, Page, Provenance, Role
+from tracerag.chunking import ChunkerConfig, chunk_document
+from tracerag.eval.datasets import Qrel
+from tracerag.eval.locator import resolve_qrels, span_overlaps
+from tracerag.ir.models import Block, BlockType, DocumentIR, Page, Provenance, Role
 
 
 def _doc() -> DocumentIR:

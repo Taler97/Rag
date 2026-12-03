@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir .
 COPY migrations ./migrations
 COPY config.example.yaml ./
 EXPOSE 8082
-CMD ["python", "-m", "rag.ingestion.worker"]
+CMD ["python", "-m", "tracerag.ingestion.worker"]

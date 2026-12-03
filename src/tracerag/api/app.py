@@ -1,0 +1,304 @@
+"""Query Service：检索 → 可答性闸门 → 生成 → 引用校验。"""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from time import perf_counter
+from uuid import UUID, uuid4
+
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from tracerag.answer import (
+    REJECT_MESSAGE,
+    assemble,
+    check_answer_support,
+    check_citations,
+    generate_answer,
+    judge_answerability,
+)
+from tracerag.core.config import Settings, get_settings
+from tracerag.core.contracts import AnswerSupport, Citation, Evidence, GateDecision, TraceRecord
+from tracerag.core.control import assign_arm
+from tracerag.eval.experiments import get_experiment
+from tracerag.providers.embedding import build_embedder
+from tracerag.providers.llm import build_generator
+from tracerag.providers.nli import build_nli
+from tracerag.providers.rerank import build_reranker
+from tracerag.retrieval import retrieve
+from tracerag.store.db import connect
+from tracerag.store.documents import get_active_index_version, get_active_spec
+from tracerag.store.traces import get_trace, write_feedback, write_trace
+
+
+def _cost_cny(settings: Settings, *usages: dict[str, int]) -> float:
+    prompt = sum(int(usage.get("prompt_tokens", usage.get("input_tokens", 0))) for usage in usages)
+    completion = sum(
+        int(usage.get("completion_tokens", usage.get("output_tokens", 0))) for usage in usages
+    )
+    cost = (
+        prompt / 1000 * settings.models.llm.input_price_per_1k
+        + completion / 1000 * settings.models.llm.output_price_per_1k
+    )
+    return round(cost, 6)
+
+
+class QueryRequest(BaseModel):
+    query: str = Field(min_length=1)
+    top_k: int | None = Field(default=None, ge=1, le=50)
+    session_id: str | None = None
+
+
+class CitationCheckOut(BaseModel):
+    used: list[int]
+    unknown: list[int]
+    unused: list[int]
+    ok: bool
+
+
+class QueryResponse(BaseModel):
+    request_id: UUID
+    arm: str = "control"
+    experiment_id: str | None = None
+    config_version: str
+    answer: str
+    gate: GateDecision
+    citations: list[Citation]
+    citation_check: CitationCheckOut
+    support: AnswerSupport | None = None
+    evidence: list[Evidence]
+    latency_ms: dict[str, float]
+
+
+class FeedbackRequest(BaseModel):
+    request_id: UUID
+    type: str
+    value: str
+    reason: str | None = None
+    comment: str | None = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    app.state.settings = settings
+    app.state.embedder = build_embedder(settings)
+    app.state.reranker = build_reranker(settings)
+    app.state.generator = build_generator(settings)
+    app.state.nli = build_nli(settings)
+    yield
+
+
+app = FastAPI(title="traceRag Query", version="0.2.0", lifespan=lifespan)
+
+
+def _settings() -> Settings:
+    return get_settings()
+
+
+@app.get("/health")
+def health() -> dict[str, object]:
+    settings = _settings()
+    return {
+        "status": "ok",
+        "service": "query",
+        "embedding": settings.models.embedding.model,
+        "rerank": settings.models.rerank.model,
+        "llm": settings.models.llm.model,
+    }
+
+
+@app.post("/v1/query", response_model=QueryResponse)
+def query(
+    body: QueryRequest,
+    x_request_id: str | None = Header(default=None, alias="X-Request-ID"),
+) -> QueryResponse:
+    settings = _settings()
+    request_id = UUID(x_request_id) if x_request_id else uuid4()
+    embedder = app.state.embedder
+    reranker = app.state.reranker
+    generator = app.state.generator
+    nli = getattr(app.state, "nli", None)
+
+    try:
+        conn = connect(settings.database.dsn)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"database unavailable: {exc}") from exc
+
+    try:
+        arm = "control"
+        experiment_id = None
+        if settings.canary.enabled and settings.canary.experiment_id:
+            experiment = get_experiment(conn, settings.canary.experiment_id)
+            if experiment is not None and experiment.get("decision") == "running":
+                experiment_id = settings.canary.experiment_id
+                arm = assign_arm(str(request_id), experiment_id, settings.canary.ratio)
+                if arm == "treatment":
+                    settings = settings.model_copy(deep=True)
+                    settings.retrieval.rerank_fusion = (
+                        settings.canary.treatment_rerank_fusion
+                    )
+        started = perf_counter()
+        retrieval = retrieve(
+            conn,
+            query=body.query,
+            embedder=embedder,
+            reranker=reranker,
+            settings=settings,
+            top_k=body.top_k,
+        )
+        evidence = retrieval.evidence
+        retrieval_latency = retrieval.latency_ms
+        gate = judge_answerability(
+            generator,
+            body.query,
+            evidence,
+            threshold=settings.gate.threshold,
+        )
+        gate_usage = dict(getattr(generator, "last_usage", {}) or {})
+        gated = perf_counter()
+
+        if gate.verdict.value == "none":
+            answer = REJECT_MESSAGE
+            citations: list[Citation] = []
+            assembled_text = ""
+            answer_usage: dict[str, int] = {}
+        else:
+            assembled = assemble(
+                evidence,
+                budget_tokens=settings.retrieval.context_budget,
+                max_items=settings.retrieval.max_items,
+            )
+            citations = assembled.citations
+            assembled_text = assembled.text
+            answer = generate_answer(
+                generator,
+                body.query,
+                assembled_text,
+                partial=gate.verdict.value == "partial",
+            )
+            answer_usage = dict(getattr(generator, "last_usage", {}) or {})
+        generated = perf_counter()
+        check = check_citations(answer, citations)
+        support = None
+        support_started = perf_counter()
+        if nli is not None and settings.nli.online and answer and citations:
+            try:
+                support = check_answer_support(
+                    nli,
+                    answer,
+                    citations,
+                    evidence,
+                    threshold=settings.nli.support_threshold,
+                )
+            except Exception:
+                support = None
+        support_ended = perf_counter()
+
+        spec_id = get_active_spec(conn) or embedder.spec.spec_id
+        index_version = get_active_index_version(conn, spec_id)
+        latency = {
+            **retrieval_latency,
+            "gate_ms": round((gated - started - retrieval_latency["total_ms"] / 1000) * 1000, 2),
+            "generate_ms": round((generated - gated) * 1000, 2),
+            "support_ms": round((support_ended - support_started) * 1000, 2),
+            "total_ms": round((support_ended - started) * 1000, 2),
+        }
+        trace = TraceRecord(
+            request_id=request_id,
+            session_id=body.session_id,
+            arm=arm,
+            experiment_id=experiment_id,
+            query=body.query,
+            config_version=settings.config_version,
+            index_version=index_version,
+            candidates=[
+                {
+                    "chunk_id": item.chunk_id,
+                    "doc_id": item.doc_id,
+                    "idx": item.idx,
+                    "page_from": item.page_from,
+                    "page_to": item.page_to,
+                    "vec_score": item.vec_score,
+                    "rerank_score": next(
+                        (
+                            selected.rerank_score
+                            for selected in retrieval.evidence
+                            if selected.chunk_id == item.chunk_id
+                        ),
+                        None,
+                    ),
+                }
+                for item in retrieval.candidates
+            ],
+            gate=gate,
+            context=[
+                {
+                    "chunk_id": item.chunk_id,
+                    "rank": index,
+                    "page_from": item.page_from,
+                    "parent_id": item.parent_id,
+                }
+                for index, item in enumerate(evidence, start=1)
+            ],
+            answer=answer,
+            citations=citations,
+            support=support,
+            latency_ms=latency,
+            cost_cny=_cost_cny(settings, gate_usage, answer_usage),
+        )
+        write_trace(conn, trace)
+        conn.commit()
+    except RuntimeError as exc:
+        conn.rollback()
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        conn.rollback()
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        conn.close()
+
+    return QueryResponse(
+        request_id=request_id,
+        arm=arm,
+        experiment_id=experiment_id,
+        config_version=settings.config_version,
+        answer=answer,
+        gate=gate,
+        citations=citations,
+        citation_check=CitationCheckOut(
+            used=check.used,
+            unknown=check.unknown,
+            unused=check.unused,
+            ok=check.ok,
+        ),
+        support=support,
+        evidence=evidence,
+        latency_ms=latency,
+    )
+
+
+@app.post("/v1/feedback")
+def feedback(body: FeedbackRequest) -> dict[str, int]:
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        feedback_id = write_feedback(
+            conn,
+            body.request_id,
+            type=body.type,
+            value=body.value,
+            reason=body.reason,
+            comment=body.comment,
+        )
+        conn.commit()
+    return {"feedback_id": feedback_id}
+
+
+@app.get("/v1/traces/{request_id}", response_model=TraceRecord)
+def trace(request_id: UUID) -> TraceRecord:
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        record = get_trace(conn, request_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="trace not found")
+    return record

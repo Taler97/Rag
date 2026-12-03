@@ -24,7 +24,7 @@ services:
 
   ingest:
     build: { context: ., dockerfile: deploy/Dockerfile.ingest }
-    command: ["sh", "-c", "uvicorn rag.ingestion.api:app --host 0.0.0.0 --port 8082 & python -m rag.ingestion.worker"]
+    command: ["sh", "-c", "uvicorn tracerag.ingestion.api:app --host 0.0.0.0 --port 8082 & python -m tracerag.ingestion.worker"]
     environment:
       TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
       TRACERAG_MODELS__EMBEDDING__PROVIDER: local
@@ -35,7 +35,7 @@ services:
 
   eval:
     build: { context: ., dockerfile: deploy/Dockerfile.eval }
-    command: ["sh", "-c", "uvicorn rag.eval.api:app --host 0.0.0.0 --port 8083 & python -m rag.eval.worker"]
+    command: ["sh", "-c", "uvicorn tracerag.eval.api:app --host 0.0.0.0 --port 8083 & python -m tracerag.eval.worker"]
     environment:
       TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
       TRACERAG_MODELS__LLM__PROVIDER: dashscope

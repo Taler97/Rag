@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from rag.eval.datasets import EvalQuery, Qrel
-from rag.eval.runner import run_retrieval_eval
+from tracerag.eval.datasets import EvalQuery, Qrel
+from tracerag.eval.runner import run_retrieval_eval
 
 
 def test_retrieval_eval_metrics() -> None:

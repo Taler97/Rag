@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from rag.auth.security import (
+from tracerag.auth.security import (
     TokenError,
     captcha_svg,
     create_access_token,
@@ -16,7 +16,7 @@ from rag.auth.security import (
     normalize_email,
     verify_password,
 )
-from rag.core.config import AuthConfig
+from tracerag.core.config import AuthConfig
 
 
 def test_password_roundtrip_and_reject() -> None:

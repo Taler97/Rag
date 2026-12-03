@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from rag.api import app as api_module
-from rag.core.config import Settings
-from rag.core.contracts import AnswerSupport, Evidence, GateDecision, GateVerdict
-from rag.retrieval import RetrievalResult
+from tracerag.api import app as api_module
+from tracerag.core.config import Settings
+from tracerag.core.contracts import AnswerSupport, Evidence, GateDecision, GateVerdict
+from tracerag.retrieval import RetrievalResult
 
 
 class _FakeConn:

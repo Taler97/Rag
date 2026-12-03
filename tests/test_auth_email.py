@@ -4,8 +4,8 @@ import httpx
 import pytest
 import respx
 
-from rag.auth.email import ResendEmailSender, build_email_sender
-from rag.core.config import AuthConfig
+from tracerag.auth.email import ResendEmailSender, build_email_sender
+from tracerag.core.config import AuthConfig
 
 
 @respx.mock

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from rag.core.config import AutopilotConfig, GuardrailConfig
-from rag.core.contracts import TraceRecord
-from rag.eval.controller import decide_canary
-from rag.eval.guardrails import evaluate_guardrails
+from tracerag.core.config import AutopilotConfig, GuardrailConfig
+from tracerag.core.contracts import TraceRecord
+from tracerag.eval.controller import decide_canary
+from tracerag.eval.guardrails import evaluate_guardrails
 
 
 def _trace(*, arm: str, answer: str = "答案", latency: float = 100.0) -> TraceRecord:

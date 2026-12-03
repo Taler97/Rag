@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from rag.eval.rgb import answer_matches
+from tracerag.eval.rgb import answer_matches
 
 
 def test_numeric_answer_boundary() -> None:

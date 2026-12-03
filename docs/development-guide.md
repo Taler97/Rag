@@ -8,7 +8,7 @@
 
 > 变更记录：
 > - v1.4（2026-11-30）：补 qrels locator、trace 元数据、云端 rerank 校准适配器与本地优先 ADR；补 Query API 测试。
-> - v1.3（2026-11-29）：补充 RGB NLI 验证结论；记录 NLI 服务（`127.0.0.1:8773`）与 `rag.analysis` 模块；脱敏服务器地址、SSH 凭据与本地路径。
+> - v1.3（2026-11-29）：补充 RGB NLI 验证结论；记录 NLI 服务（`127.0.0.1:8773`）与 `tracerag.analysis` 模块；脱敏服务器地址、SSH 凭据与本地路径。
 > - v1.2（2026-11-25）：补充 M1 实测结果；记录本地 Qwen3 与云端 v4 的检索差距，以及百炼账户额度受限导致的模型供给阻塞。
 > - v1.1（2026-11-25）：确定 4 服务拆分（Go Gateway + Query + Ingest + Eval）；v1 不引入消息队列，保留 `JobQueue` 端口，后续可换 RabbitMQ。
 > - v1.0（2026-11-25）：初版，单进程 + worker。
@@ -636,7 +636,7 @@ CREATE INDEX ON rag.job_runs (kind, created_at DESC);
 │  ├─ 0001_init.sql
 │  ├─ 0002_eval.sql
 │  └─ 0003_feedback.sql
-├─ src/rag/
+├─ src/tracerag/
 │  ├─ core/
 │  │  ├─ config.py
 │  │  ├─ contracts.py
@@ -700,7 +700,7 @@ CREATE INDEX ON rag.job_runs (kind, created_at DESC);
 └─ tests/
 ```
 
-> Query / Ingest / Eval 共用 `src/rag`，通过不同 entrypoint 部署为三个容器；Gateway 是独立 Go 模块。这样既保留服务边界，又避免复制共享代码。
+> Query / Ingest / Eval 共用 `src/tracerag`，通过不同 entrypoint 部署为三个容器；Gateway 是独立 Go 模块。这样既保留服务边界，又避免复制共享代码。
 
 ### 7.2 端口与适配器
 
@@ -1344,7 +1344,7 @@ services:
 
   query:
     build: { context: ., dockerfile: deploy/Dockerfile.query }
-    command: uvicorn rag.api.app:app --host 0.0.0.0 --port 8081
+    command: uvicorn tracerag.api.app:app --host 0.0.0.0 --port 8081
     env_file: .env
     depends_on: [rag-postgres]
     mem_limit: 640m
@@ -1352,7 +1352,7 @@ services:
 
   ingest:
     build: { context: ., dockerfile: deploy/Dockerfile.ingest }
-    command: python -m rag.ingestion.worker
+    command: python -m tracerag.ingestion.worker
     env_file: .env
     depends_on: [rag-postgres]
     mem_limit: 2560m
@@ -1360,7 +1360,7 @@ services:
 
   eval:
     build: { context: ., dockerfile: deploy/Dockerfile.eval }
-    command: python -m rag.eval.worker
+    command: python -m tracerag.eval.worker
     env_file: .env
     depends_on: [rag-postgres]
     mem_limit: 640m
@@ -1772,7 +1772,7 @@ tracerag dashboard --out bench/reports/dashboard.html
 
 数据来自 `request_traces / experiments / failure_cases / config_versions / param_registry` 和 `bench/reports`，只读，不改库。
 
-动态版：`uvicorn rag.eval.api:app --port 8083`，`GET /v1/dashboard` 每次请求重新读库，按 `dashboard.refresh_seconds` 自动刷新；`GET /v1/dashboard/data` 返回 JSON。
+动态版：`uvicorn tracerag.eval.api:app --port 8083`，`GET /v1/dashboard` 每次请求重新读库，按 `dashboard.refresh_seconds` 自动刷新；`GET /v1/dashboard/data` 返回 JSON。
 
 #### 蓝绿重建与冷变更升级（2026-12-03）
 
@@ -1827,7 +1827,7 @@ tracerag autopilot escalate
 
 目标：在 gate/组装前用规则层检测 top-k 内的冲突证据，按"同断言多数票"丢弃少数派，看端到端 0.56 能否提升、反事实 `followed_fake` 能否下降。
 
-实现：`src/rag/answer/conflict.py`（差异片段掩码 → 断言键 → 变体投票），`tracerag filter-rgb` 离线命令读取已有 `rgb_m2_100.json` 的 `top_ids`，用同一批片段跑"未过滤 vs 过滤"两路生成，同一 judge 判分。
+实现：`src/tracerag/answer/conflict.py`（差异片段掩码 → 断言键 → 变体投票），`tracerag filter-rgb` 离线命令读取已有 `rgb_m2_100.json` 的 `top_ids`，用同一批片段跑"未过滤 vs 过滤"两路生成，同一 judge 判分。
 
 三个独立测量：
 

@@ -13,7 +13,7 @@
 
 ```bash
 tracerag migrate
-python -m uvicorn rag.auth.api:app --host 127.0.0.1 --port 8084
+python -m uvicorn tracerag.auth.api:app --host 127.0.0.1 --port 8084
 ```
 
 或 Docker Compose：

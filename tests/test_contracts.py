@@ -5,7 +5,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from rag.core.contracts import (
+from tracerag.core.contracts import (
     Citation,
     EmbeddingSpec,
     Evidence,

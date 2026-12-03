@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from rag.eval.dashboard import render_dashboard
+from tracerag.eval.dashboard import render_dashboard
 
 
 def test_render_dashboard_escapes_and_contains_sections() -> None:

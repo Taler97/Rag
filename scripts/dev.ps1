@@ -44,13 +44,13 @@ switch ($Task) {
         & $py -m mypy
     }
     'migrate' {
-        & $py -m rag.cli migrate
+        & $py -m tracerag.cli migrate
     }
     'config' {
-        & $py -m rag.cli config show
+        & $py -m tracerag.cli config show
     }
     'report' {
-        & $py -m rag.cli report daily
+        & $py -m tracerag.cli report daily
     }
     default {
         Write-Host '用法: .\scripts\dev.ps1 <setup|test|lint|migrate|config|report>'

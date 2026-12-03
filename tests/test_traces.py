@@ -5,10 +5,10 @@ from uuid import uuid4
 
 import pytest
 
-from rag.core.contracts import Citation, GateDecision, GateVerdict, TraceRecord
-from rag.store.db import connect
-from rag.store.migrate import migrate
-from rag.store.traces import get_trace, write_feedback, write_trace
+from tracerag.core.contracts import Citation, GateDecision, GateVerdict, TraceRecord
+from tracerag.store.db import connect
+from tracerag.store.migrate import migrate
+from tracerag.store.traces import get_trace, write_feedback, write_trace
 
 DSN = os.environ.get("TRACERAG_TEST_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="需要 TRACERAG_TEST_DSN 指向可写测试库")
