@@ -1,7 +1,7 @@
 """配置加载：YAML + 环境变量。
 
-优先级：显式入参 > 环境变量（RAG_ 前缀，嵌套用 __）> YAML > 默认值。
-示例：RAG_RETRIEVAL__RECALL_K=80 覆盖 retrieval.recall_k。
+优先级：显式入参 > 环境变量（TRACERAG_ 前缀，嵌套用 __）> YAML > 默认值。
+示例：TRACERAG_RETRIEVAL__RECALL_K=80 覆盖 retrieval.recall_k。
 """
 
 from __future__ import annotations
@@ -163,7 +163,7 @@ class Settings(BaseSettings):
     auth: AuthConfig = Field(default_factory=AuthConfig)
 
     model_config = SettingsConfigDict(
-        env_prefix="RAG_",
+        env_prefix="TRACERAG_",
         env_nested_delimiter="__",
         extra="ignore",
     )
@@ -179,7 +179,7 @@ class Settings(BaseSettings):
     ):
         """YAML 只作为 env 之后的来源；文件不存在时直接跳过。"""
         sources = [init_settings, env_settings]
-        yaml_file = Path(os.environ.get("RAG_CONFIG", "config.yaml"))
+        yaml_file = Path(os.environ.get("TRACERAG_CONFIG", "config.yaml"))
         if yaml_file.is_file():
             sources.append(
                 YamlConfigSettingsSource(
@@ -197,19 +197,19 @@ class Settings(BaseSettings):
 
 
 def load_settings(path: str | Path | None = None) -> Settings:
-    """读取配置；path 为空时依次看 RAG_CONFIG / config.yaml / 默认值。"""
+    """读取配置；path 为空时依次看 TRACERAG_CONFIG / config.yaml / 默认值。"""
     if path is None:
         return Settings()
-    previous = os.environ.get("RAG_CONFIG")
-    os.environ["RAG_CONFIG"] = str(path)
+    previous = os.environ.get("TRACERAG_CONFIG")
+    os.environ["TRACERAG_CONFIG"] = str(path)
     try:
         return Settings()
     finally:
         # 不把一次显式加载永久写进进程环境，否则后续 Settings() 会被污染。
         if previous is None:
-            os.environ.pop("RAG_CONFIG", None)
+            os.environ.pop("TRACERAG_CONFIG", None)
         else:
-            os.environ["RAG_CONFIG"] = previous
+            os.environ["TRACERAG_CONFIG"] = previous
 
 
 @lru_cache(maxsize=1)

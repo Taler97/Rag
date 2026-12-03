@@ -15,8 +15,8 @@ services:
   query:
     build: { context: ., dockerfile: deploy/Dockerfile.query }
     environment:
-      RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
-      RAG_MODELS__LLM__PROVIDER: dashscope
+      TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      TRACERAG_MODELS__LLM__PROVIDER: dashscope
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
     depends_on: [rag-postgres]
     mem_limit: 640m
@@ -26,9 +26,9 @@ services:
     build: { context: ., dockerfile: deploy/Dockerfile.ingest }
     command: ["sh", "-c", "uvicorn rag.ingestion.api:app --host 0.0.0.0 --port 8082 & python -m rag.ingestion.worker"]
     environment:
-      RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
-      RAG_MODELS__EMBEDDING__PROVIDER: local
-      RAG_MODELS__EMBEDDING__BASE_URL: http://host.docker.internal:8770
+      TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      TRACERAG_MODELS__EMBEDDING__PROVIDER: local
+      TRACERAG_MODELS__EMBEDDING__BASE_URL: http://host.docker.internal:8770
     depends_on: [rag-postgres]
     mem_limit: 2560m
     restart: unless-stopped
@@ -37,8 +37,8 @@ services:
     build: { context: ., dockerfile: deploy/Dockerfile.eval }
     command: ["sh", "-c", "uvicorn rag.eval.api:app --host 0.0.0.0 --port 8083 & python -m rag.eval.worker"]
     environment:
-      RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
-      RAG_MODELS__LLM__PROVIDER: dashscope
+      TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      TRACERAG_MODELS__LLM__PROVIDER: dashscope
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
     depends_on: [rag-postgres]
     mem_limit: 640m
@@ -47,18 +47,18 @@ services:
   auth:
     build: { context: ., dockerfile: deploy/Dockerfile.auth }
     environment:
-      RAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
-      RAG_AUTH__JWT_SECRET: ${AUTH_JWT_SECRET:-dev-only-change-me-please}
-      RAG_AUTH__EMAIL_PROVIDER: ${AUTH_EMAIL_PROVIDER:-log}
-      RAG_AUTH__EMAIL_DEV_MODE: ${AUTH_EMAIL_DEV_MODE:-true}
-      RAG_AUTH__RESEND_API_KEY: ${RESEND_API_KEY:-}
-      RAG_AUTH__RESEND_FROM: ${RESEND_FROM:-no-reply@example.com}
-      RAG_AUTH__SMTP_HOST: ${SMTP_HOST:-}
-      RAG_AUTH__SMTP_PORT: ${SMTP_PORT:-587}
-      RAG_AUTH__SMTP_USER: ${SMTP_USER:-}
-      RAG_AUTH__SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      RAG_AUTH__SMTP_FROM: ${SMTP_FROM:-no-reply@example.com}
-      RAG_AUTH__CORS_ORIGINS: '["http://127.0.0.1:3000","http://127.0.0.1:8080"]'
+      TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      TRACERAG_AUTH__JWT_SECRET: ${AUTH_JWT_SECRET:-dev-only-change-me-please}
+      TRACERAG_AUTH__EMAIL_PROVIDER: ${AUTH_EMAIL_PROVIDER:-log}
+      TRACERAG_AUTH__EMAIL_DEV_MODE: ${AUTH_EMAIL_DEV_MODE:-true}
+      TRACERAG_AUTH__RESEND_API_KEY: ${RESEND_API_KEY:-}
+      TRACERAG_AUTH__RESEND_FROM: ${RESEND_FROM:-no-reply@example.com}
+      TRACERAG_AUTH__SMTP_HOST: ${SMTP_HOST:-}
+      TRACERAG_AUTH__SMTP_PORT: ${SMTP_PORT:-587}
+      TRACERAG_AUTH__SMTP_USER: ${SMTP_USER:-}
+      TRACERAG_AUTH__SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      TRACERAG_AUTH__SMTP_FROM: ${SMTP_FROM:-no-reply@example.com}
+      TRACERAG_AUTH__CORS_ORIGINS: '["http://127.0.0.1:3000","http://127.0.0.1:8080"]'
     ports: ["127.0.0.1:8084:8084"]
     depends_on: [rag-postgres]
     mem_limit: 256m

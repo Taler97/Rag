@@ -42,7 +42,7 @@
 ### 固定探针
 
 ```bash
-rag probe --queries bench/datasets/probes_30.jsonl \
+tracerag probe --queries bench/datasets/probes_30.jsonl \
   --baseline bench/reports/probe_baseline_30.json \
   --out bench/reports/probe_latest.json
 ```
@@ -50,13 +50,13 @@ rag probe --queries bench/datasets/probes_30.jsonl \
 ### 排序策略回放
 
 ```bash
-rag shadow --limit 300 --out bench/reports/shadow.json
+tracerag shadow --limit 300 --out bench/reports/shadow.json
 ```
 
 ### RGB 引文/反事实
 
 ```bash
-rag eval-rgb --path bench/datasets/rgb_zh_fact_reconstructed.jsonl --out bench/reports/rgb_eval.json
+tracerag eval-rgb --path bench/datasets/rgb_zh_fact_reconstructed.jsonl --out bench/reports/rgb_eval.json
 ```
 
 ### 报告要求

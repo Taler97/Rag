@@ -30,7 +30,7 @@ cp config.example.yaml config.yaml
 
 ```bash
 docker compose up -d rag-postgres
-python -m rag.cli migrate
+tracerag migrate
 ```
 
 确认模型服务可用：
@@ -42,7 +42,7 @@ curl http://127.0.0.1:8770/health
 导入一份 IR（解析产物）：
 
 ```bash
-python -m rag.cli ingest-ir --ir <your.ir.json> --activate
+tracerag ingest-ir --ir <your.ir.json> --activate
 ```
 
 启动 Query API：

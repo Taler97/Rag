@@ -103,7 +103,7 @@ def get_param(conn: Connection[dict], param: str) -> dict[str, Any] | None:
 
 def validate_param_change(param: dict[str, Any] | None, to_value: float) -> str | None:
     if param is None:
-        return "参数未注册，先执行 rag params seed"
+        return "参数未注册，先执行 tracerag params seed"
     low = param.get("min_value")
     high = param.get("max_value")
     step = param.get("step")

@@ -10,8 +10,8 @@ from rag.store.db import connect
 from rag.store.migrate import migrate
 from rag.store.traces import get_trace, write_feedback, write_trace
 
-DSN = os.environ.get("RAG_TEST_DSN")
-pytestmark = pytest.mark.skipif(not DSN, reason="需要 RAG_TEST_DSN 指向可写测试库")
+DSN = os.environ.get("TRACERAG_TEST_DSN")
+pytestmark = pytest.mark.skipif(not DSN, reason="需要 TRACERAG_TEST_DSN 指向可写测试库")
 
 
 def test_trace_and_feedback_roundtrip() -> None:

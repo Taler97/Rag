@@ -122,7 +122,7 @@ JSONL，每行一条：
 没有历史资产时，用 3 份自造 IR 也能验证链路：
 
 1. **造 IR**：以 `tests/test_ingest_retrieval.py` 里的 `_make_ir()` 为模板，改成自己的 `doc_id` 和正文，存成 `ir.json`。
-2. **入库**：`rag ingest-ir --ir ir.json --activate`。
+2. **入库**：`tracerag ingest-ir --ir ir.json --activate`。
 3. **取金标**：从入库输出或数据库拿到子块 id：
 
    ```sql
@@ -130,7 +130,7 @@ JSONL，每行一条：
    ```
 
 4. **写查询集**：按 3.1 的格式写 5–10 条 `queries.jsonl`。
-5. **评测**：`rag eval-l1 --queries queries.jsonl`。
+5. **评测**：`tracerag eval-l1 --queries queries.jsonl`。
 
 这条路径只验证"能跑通"，不代表真实质量；正式指标必须用冻结数据集。
 

@@ -28,7 +28,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      RAG_TEST_DSN: postgresql://rag@127.0.0.1:5432/rag_test
+      TRACERAG_TEST_DSN: postgresql://rag@127.0.0.1:5432/rag_test
       PYTHONPATH: src
     steps:
       - uses: actions/checkout@v4

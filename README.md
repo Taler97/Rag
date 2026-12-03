@@ -11,7 +11,9 @@
 
 **English**: A private RAG engine with answerability gating, citation checks, trace attribution, canary rollback, and corpus-growth probes.
 
-> 项目展示名为 **traceRag**；内部 Python 包仍为 `rag`，环境变量前缀仍为 `RAG_`，避免破坏已有部署。
+> 项目名为 **traceRag**；CLI 为 `tracerag`，环境变量前缀为 `TRACERAG_`；内部 Python 包仍为 `rag`。
+
+> 不兼容变更：旧的 `rag` 命令和 `RAG_` 环境变量前缀已移除；升级时请更新命令与 `.env`。
 
 ![Architecture](docs/architecture-v1.png)
 
@@ -29,7 +31,7 @@
 - **引用校验**：引用是否存在、是否被使用、可选 NLI 支持检查；
 - **评测闭环**：L1/L2/L3 指标、失败归因、反馈写回；
 - **变更安全**：shadow、canary、成本/p95/回答率护栏、自动回滚；
-- **语料增长**：探针、×3 演练、`rag rebuild` 蓝绿重建；
+- **语料增长**：探针、×3 演练、`tracerag rebuild` 蓝绿重建；
 - **运营面板**：trace、gate、实验、失败类型、配置版本、探针。
 - **认证中心**：邮箱验证码注册、图形验证码登录、JWT/刷新令牌签发。
 
@@ -58,8 +60,8 @@ pip install -e ".[dev]"
 cp .env.example .env
 cp config.example.yaml config.yaml
 docker compose up -d rag-postgres
-python -m rag.cli migrate
-python -m rag.cli ingest-ir --ir <your.ir.json> --activate
+tracerag migrate
+tracerag ingest-ir --ir <your.ir.json> --activate
 python -m uvicorn rag.api.app:app --port 8081
 ```
 
