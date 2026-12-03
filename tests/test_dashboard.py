@@ -23,7 +23,7 @@ def test_render_dashboard_escapes_and_contains_sections() -> None:
         },
     }
     page = render_dashboard(data)
-    assert "RAG M2/M3 面板" in page
+    assert "traceRag 质量面板" in page
     assert "gate" in page.lower() or "Gate" in page
     assert "&lt;script&gt;" in page
     assert "probe_baseline_30" in page

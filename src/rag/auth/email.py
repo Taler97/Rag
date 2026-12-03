@@ -32,7 +32,7 @@ class SmtpEmailSender:
 
     def send_code(self, to: str, code: str, ttl_seconds: int) -> None:
         message = EmailMessage()
-        message["Subject"] = "RAG 知识库注册验证码"
+        message["Subject"] = "traceRag 注册验证码"
         message["From"] = self._cfg.smtp_from
         message["To"] = to
         message.set_content(
@@ -79,7 +79,7 @@ class ResendEmailSender:
         payload = {
             "from": self._from,
             "to": [to],
-            "subject": "RAG 知识库注册验证码",
+            "subject": "traceRag 注册验证码",
             "text": (
                 f"你的注册验证码是：{code}\n\n"
                 f"{ttl_seconds // 60} 分钟内有效。若不是你本人操作，请忽略这封邮件。"

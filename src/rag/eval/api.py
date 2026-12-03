@@ -9,7 +9,7 @@ from rag.core.config import get_settings
 from rag.eval.dashboard import collect_dashboard, render_dashboard
 from rag.store.db import connect
 
-app = FastAPI(title="rag-eval", version="0.1.0")
+app = FastAPI(title="traceRag Eval", version="0.1.0")
 
 
 @app.get("/health")
