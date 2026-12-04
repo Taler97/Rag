@@ -20,3 +20,7 @@ bench/datasets/*
 !bench/datasets/l1_sample.jsonl
 .screenshots/
 *.log
+
+# 演示前端本地部署，不入库
+demo/
+space/

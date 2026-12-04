@@ -328,3 +328,31 @@ def documents() -> list[dict[str, object]]:
             """
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+@app.get("/v1/documents/{doc_id}")
+def document(doc_id: str) -> dict[str, object]:
+    """演示用：返回单份文档的 chunk 文本，供网页阅读。"""
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        doc = conn.execute(
+            """
+            SELECT doc_id, source_uri, source_original_uri, page_count, mime,
+                   parser_id, parser_version, created_at
+              FROM rag.documents
+             WHERE doc_id = %s
+            """,
+            (doc_id,),
+        ).fetchone()
+        if doc is None:
+            raise HTTPException(status_code=404, detail="document not found")
+        chunks = conn.execute(
+            """
+            SELECT chunk_id, idx, text, page_from, page_to, section_path, is_parent
+              FROM rag.chunks
+             WHERE doc_id = %s
+             ORDER BY idx
+            """,
+            (doc_id,),
+        ).fetchall()
+    return {"document": dict(doc), "chunks": [dict(row) for row in chunks]}
