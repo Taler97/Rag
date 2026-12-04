@@ -92,6 +92,95 @@ async function loadCaptcha() {
   }
 }
 
+function docTitle(doc) {
+  const raw = String(doc.source_original_uri || doc.source_uri || doc.doc_id || "document");
+  const clean = raw.split(/[\\/]/).pop() || raw;
+  return decodeURIComponent(clean);
+}
+
+async function loadDocuments() {
+  const list = $("docList");
+  try {
+    const res = await fetch("/api/documents");
+    if (!res.ok) throw new Error("documents");
+    const docs = await res.json();
+    $("docCount").textContent = docs.length + " 份";
+    list.innerHTML = "";
+    docs.forEach((doc) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "docItem";
+      const title = document.createElement("span");
+      title.className = "docTitle";
+      title.textContent = docTitle(doc);
+      const meta = document.createElement("span");
+      meta.className = "docMeta";
+      meta.textContent = (doc.chunks || 0) + " chunks · " + (doc.page_count || 0) + " pages";
+      const preview = document.createElement("span");
+      preview.className = "docPreview";
+      preview.textContent = doc.preview || "";
+      button.appendChild(title);
+      button.appendChild(meta);
+      button.appendChild(preview);
+      button.addEventListener("click", () => {
+        const question = "请概述《" + docTitle(doc) + "》的主要内容，并给出引用。";
+        $("question").value = question;
+        if (state.access) {
+          $("chatPanel").hidden = false;
+          $("question").focus();
+          $("chatPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          setMsg("loginMsg", "登录后可提问：" + question);
+          $("authPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+      list.appendChild(button);
+    });
+  } catch (e) {
+    list.textContent = "文档列表加载失败";
+    $("docCount").textContent = "不可用";
+  }
+}
+
+let progressTimer = null;
+
+function setProgress(pct, label) {
+  $("progressBar").style.width = pct + "%";
+  $("progressPct").textContent = Math.round(pct) + "%";
+  if (label) $("progressLabel").textContent = label;
+  let active = 0;
+  if (pct >= 25) active = 1;
+  if (pct >= 50) active = 2;
+  if (pct >= 75) active = 3;
+  document.querySelectorAll("#progressStages span").forEach((span, i) => {
+    span.className = i <= active ? "active" : "";
+  });
+}
+
+function startProgress() {
+  $("progressWrap").hidden = false;
+  setProgress(6, "正在检索证据");
+  let pct = 6;
+  progressTimer = setInterval(() => {
+    pct = Math.min(90, pct + (pct < 40 ? 7 : 3));
+    const label = pct < 30 ? "正在检索证据" : pct < 55 ? "正在精排" : pct < 80 ? "正在生成答案" : "正在校验引用";
+    setProgress(pct, label);
+  }, 700);
+}
+
+function finishProgress() {
+  if (progressTimer) clearInterval(progressTimer);
+  progressTimer = null;
+  setProgress(100, "完成");
+  setTimeout(() => { $("progressWrap").hidden = true; }, 550);
+}
+
+function stopProgress() {
+  if (progressTimer) clearInterval(progressTimer);
+  progressTimer = null;
+  $("progressWrap").hidden = true;
+}
+
 async function loadMe() {
   if (!state.access) return false;
   const res = await authedFetch("/api/me");
@@ -193,6 +282,7 @@ $("askForm").addEventListener("submit", async (event) => {
   if (!question) return;
   setMsg("askMsg", "检索、生成、引用校验中…");
   $("answerBox").hidden = true;
+  startProgress();
   const button = event.submitter;
   if (button) button.disabled = true;
   try {
@@ -203,12 +293,15 @@ $("askForm").addEventListener("submit", async (event) => {
     });
     if (!res.ok) {
       setMsg("askMsg", await parseDetail(res), true);
+      stopProgress();
       return;
     }
     renderAnswer(await res.json());
+    finishProgress();
     setMsg("askMsg", "");
   } catch (e) {
     setMsg("askMsg", "请求失败，请稍后重试", true);
+    stopProgress();
   } finally {
     if (button) button.disabled = false;
   }
@@ -250,6 +343,44 @@ function renderAnswer(data) {
     }
     list.appendChild(li);
   });
+
+  const latency = data.latency_ms || {};
+  const entries = Object.entries(latency).filter(([key, value]) => key !== "total_ms" && typeof value === "number");
+  const labels = {
+    retrieval_ms: "retrieval",
+    rerank_ms: "rerank",
+    gate_ms: "gate",
+    generate_ms: "generate",
+    support_ms: "support",
+  };
+  $("traceMeta").textContent =
+    "request " + (data.request_id || "-") +
+    " · arm " + (data.arm || "-") +
+    " · config " + (data.config_version || "-") +
+    " · evidence " + (data.evidence || []).length;
+  const grid = $("traceGrid");
+  grid.innerHTML = "";
+  const max = Math.max(1, ...entries.map(([, value]) => Number(value)));
+  entries.forEach(([key, value]) => {
+    const row = document.createElement("div");
+    row.className = "traceRow";
+    const name = document.createElement("span");
+    name.className = "traceName";
+    name.textContent = labels[key] || key.replace(/_ms$/, "");
+    const track = document.createElement("span");
+    track.className = "traceTrack";
+    const fill = document.createElement("span");
+    fill.className = "traceFill";
+    fill.style.width = Math.max(2, Math.round((Number(value) / max) * 100)) + "%";
+    track.appendChild(fill);
+    const ms = document.createElement("span");
+    ms.className = "traceMs";
+    ms.textContent = Math.round(Number(value)) + "ms";
+    row.appendChild(name);
+    row.appendChild(track);
+    row.appendChild(ms);
+    grid.appendChild(row);
+  });
 }
 
 document.querySelectorAll(".tab").forEach((tab) => {
@@ -272,6 +403,7 @@ document.querySelectorAll("#samples button").forEach((button) => {
 });
 
 (async function init() {
+  loadDocuments();
   await loadCaptcha();
   if (state.access && (await loadMe())) {
     return;

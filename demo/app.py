@@ -96,6 +96,17 @@ async def me(request: Request) -> Response:
     )
 
 
+@app.get("/api/documents")
+async def documents() -> Response:
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        upstream = await client.get(f"{QUERY_URL}/v1/documents")
+    return Response(
+        content=upstream.content,
+        status_code=upstream.status_code,
+        media_type=upstream.headers.get("content-type", "application/json"),
+    )
+
+
 @app.post("/api/ask")
 async def ask(request: Request) -> JSONResponse:
     auth = request.headers.get("authorization", "")

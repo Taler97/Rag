@@ -214,10 +214,95 @@ details summary { color: var(--black); cursor: pointer; font-size: 12px; font-we
 .citations li { color: var(--muted); font-size: 12px; line-height: 1.65; }
 .citations strong { color: var(--ink); }
 .citations li::marker { color: var(--black); }
+.docs { padding: 24px; margin-bottom: 18px; }
+.docsHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.docsHead h2 { font-size: 21px; }
+.docCount {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: var(--muted);
+  font-size: 11px;
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+.docsHint { margin: 10px 0 16px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.docList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 280px;
+  overflow: auto;
+  padding-right: 4px;
+}
+.docItem {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #fbfbfa;
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.docItem:hover { background: var(--paper); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.docTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.docMeta { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+.docPreview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.progress {
+  border: 1px solid var(--line);
+  background: #fbfbfa;
+  border-radius: 3px;
+  padding: 13px 14px;
+  margin: 0 0 18px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .04);
+}
+.progressTop { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; }
+.progressTop span:last-child { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+.progressTrack { height: 6px; margin: 10px 0 9px; background: #e4e3de; border-radius: 999px; overflow: hidden; }
+.progressBar {
+  height: 100%;
+  width: 0;
+  background: var(--black);
+  border-radius: inherit;
+  transition: width .35s ease;
+}
+.progressStages { display: flex; flex-wrap: wrap; gap: 10px; color: #a3a39d; font-size: 10px; letter-spacing: .03em; }
+.progressStages span.active { color: var(--black); font-weight: 800; }
+.traceBlock { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.traceMeta { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 12px; color: var(--muted); font-size: 11px; }
+.traceMeta code { color: var(--ink); font-size: 10px; }
+.traceGrid { display: grid; gap: 7px; }
+.traceRow { display: grid; grid-template-columns: 100px 1fr 70px; gap: 10px; align-items: center; color: var(--muted); font-size: 10px; }
+.traceRow .traceName { letter-spacing: .04em; text-transform: uppercase; }
+.traceRow .traceTrack { height: 5px; background: #e4e3de; border-radius: 999px; overflow: hidden; }
+.traceRow .traceFill { height: 100%; background: var(--black); border-radius: inherit; }
+.traceRow .traceMs { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   .shell { padding-top: 30px; }
   .top { padding: 16px 5vw; flex-wrap: wrap; }
   .account { margin-left: 0; }
   .askForm { flex-direction: column; }
   .auth, .chat { padding: 20px; }
+  .docList { grid-template-columns: 1fr; }
 }

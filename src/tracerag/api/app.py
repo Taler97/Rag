@@ -302,3 +302,29 @@ def trace(request_id: UUID) -> TraceRecord:
     if record is None:
         raise HTTPException(status_code=404, detail="trace not found")
     return record
+
+
+@app.get("/v1/documents")
+def documents() -> list[dict[str, object]]:
+    """演示用：返回当前语料库的文档清单，不含私密正文。"""
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        rows = conn.execute(
+            """
+            SELECT d.doc_id,
+                   d.source_uri,
+                   d.source_original_uri,
+                   d.page_count,
+                   count(c.chunk_id)::int AS chunks,
+                   (SELECT left(c2.text, 180)
+                      FROM rag.chunks c2
+                     WHERE c2.doc_id = d.doc_id
+                     ORDER BY c2.idx
+                     LIMIT 1) AS preview
+              FROM rag.documents d
+              LEFT JOIN rag.chunks c ON c.doc_id = d.doc_id
+             GROUP BY d.doc_id, d.source_uri, d.source_original_uri, d.page_count
+             ORDER BY d.source_uri
+            """
+        ).fetchall()
+    return [dict(row) for row in rows]
