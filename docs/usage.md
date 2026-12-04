@@ -55,6 +55,16 @@ curl -X POST http://127.0.0.1:8081/v1/feedback \
 curl http://127.0.0.1:8081/v1/traces/<request_id>
 ```
 
+### 文档与归因（演示）
+
+```bash
+curl http://127.0.0.1:8081/v1/documents
+curl http://127.0.0.1:8081/v1/documents/<doc_id>
+curl "http://127.0.0.1:8081/v1/traces/<request_id>/attribution?gold=<chunk_id>"
+```
+
+不带 `gold` 时只能做 trace 层归因；带 gold 后可判断候选、上下文、引用位置。
+
 ### 健康检查
 
 ```bash
