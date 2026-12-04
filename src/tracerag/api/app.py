@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from time import perf_counter
+from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from tracerag.answer import (
@@ -20,6 +22,7 @@ from tracerag.answer import (
 from tracerag.core.config import Settings, get_settings
 from tracerag.core.contracts import AnswerSupport, Citation, Evidence, GateDecision, TraceRecord
 from tracerag.core.control import assign_arm
+from tracerag.eval.attribution import attribute_trace
 from tracerag.eval.experiments import get_experiment
 from tracerag.providers.embedding import build_embedder
 from tracerag.providers.llm import build_generator
@@ -302,6 +305,19 @@ def trace(request_id: UUID) -> TraceRecord:
     if record is None:
         raise HTTPException(status_code=404, detail="trace not found")
     return record
+
+
+@app.get("/v1/traces/{request_id}/attribution")
+def trace_attribution(
+    request_id: UUID,
+    gold: Annotated[list[str] | None, Query()] = None,
+) -> dict[str, object]:
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        record = get_trace(conn, request_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="trace not found")
+    return asdict(attribute_trace(record, gold_chunk_ids=gold or []))
 
 
 @app.get("/v1/documents")
