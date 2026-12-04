@@ -65,6 +65,14 @@ curl "http://127.0.0.1:8081/v1/traces/<request_id>/attribution?gold=<chunk_id>"
 
 不带 `gold` 时只能做 trace 层归因；带 gold 后可判断候选、上下文、引用位置。
 
+完整归因（会调用 LLM 做判分/反事实，约 10–30 秒）：
+
+```bash
+curl -X POST http://127.0.0.1:8081/v1/traces/<request_id>/attribution/deep \
+  -H "Content-Type: application/json" \
+  -d '{"gold_chunk_ids":["<chunk_id>"],"gold_answer":"<gold answer>"}'
+```
+
 ### 健康检查
 
 ```bash
