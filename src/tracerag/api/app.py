@@ -23,6 +23,7 @@ from tracerag.core.config import Settings, get_settings
 from tracerag.core.contracts import AnswerSupport, Citation, Evidence, GateDecision, TraceRecord
 from tracerag.core.control import assign_arm
 from tracerag.eval.attribution import attribute_trace
+from tracerag.eval.attribution_deep import attribute_trace_deep
 from tracerag.eval.experiments import get_experiment
 from tracerag.providers.embedding import build_embedder
 from tracerag.providers.llm import build_generator
@@ -79,6 +80,11 @@ class FeedbackRequest(BaseModel):
     value: str
     reason: str | None = None
     comment: str | None = None
+
+
+class DeepAttributionRequest(BaseModel):
+    gold_chunk_ids: list[str] = Field(min_length=1)
+    gold_answer: str | None = None
 
 
 @asynccontextmanager
@@ -318,6 +324,28 @@ def trace_attribution(
     if record is None:
         raise HTTPException(status_code=404, detail="trace not found")
     return asdict(attribute_trace(record, gold_chunk_ids=gold or []))
+
+
+@app.post("/v1/traces/{request_id}/attribution/deep")
+def trace_attribution_deep(
+    request_id: UUID, body: DeepAttributionRequest
+) -> dict[str, object]:
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        record = get_trace(conn, request_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="trace not found")
+        result = attribute_trace_deep(
+            conn,
+            record,
+            generator=app.state.generator,
+            gold_chunk_ids=body.gold_chunk_ids,
+            gold_answer=body.gold_answer,
+            gate_threshold=settings.gate.threshold,
+            max_items=settings.retrieval.max_items,
+            budget_tokens=settings.retrieval.context_budget,
+        )
+    return asdict(result)
 
 
 @app.get("/v1/documents")
