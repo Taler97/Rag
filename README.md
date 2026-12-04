@@ -87,8 +87,6 @@ curl -X POST http://127.0.0.1:8081/v1/query \
 | [docs/operations.md](docs/operations.md) | 部署、24/7、升级、排障 |
 | [docs/auth.md](docs/auth.md) | 注册、登录、图形/邮箱验证码、JWT 签发 |
 | [docs/status.md](docs/status.md) | Roadmap、限制、FAQ |
-| [demo/README.md](demo/README.md) | 演示站：注册、登录、提问、引用 |
-| [space/README.md](space/README.md) | Hugging Face Space 静态回放 Demo |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 分支、提交、评测要求 |
 | [SECURITY.md](SECURITY.md) | 漏洞报告 |
 
