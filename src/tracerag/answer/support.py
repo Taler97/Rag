@@ -10,6 +10,11 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from tracerag.answer.citations import (
+    CITATION_PATTERN,
+    extract_citation_indices,
+    strip_citations,
+)
 from tracerag.core.contracts import (
     AnswerSupport,
     Citation,
@@ -18,8 +23,9 @@ from tracerag.core.contracts import (
 )
 from tracerag.providers.nli import NliClient, NliLabel
 
-_CITATION_RE = re.compile(r"\[(\d+)\]")
-_CLAIM_RE = re.compile(r"[^。！？；!?;\n]+[。！？；!?;]?[ \t]*(?:\[\d+\][ \t]*)*")
+_CLAIM_RE = re.compile(
+    rf"[^。！？；!?;\n]+[。！？；!?;]?[ \t]*(?:{CITATION_PATTERN}[ \t]*)*"
+)
 
 
 def split_claims(answer: str, *, max_claims: int = 20) -> list[str]:
@@ -30,7 +36,7 @@ def split_claims(answer: str, *, max_claims: int = 20) -> list[str]:
         claim = match.group(0).strip()
         if len(claim) < 4 or not re.search(r"[\w\u4e00-\u9fff]", claim):
             continue
-        cleaned = _CITATION_RE.sub("", claim).strip()
+        cleaned = strip_citations(claim).strip()
         if len(cleaned) < 4 or cleaned in seen:
             continue
         seen.add(cleaned)
@@ -41,7 +47,7 @@ def split_claims(answer: str, *, max_claims: int = 20) -> list[str]:
 
 
 def _citation_indices(claim: str) -> list[int]:
-    return [int(match.group(1)) for match in _CITATION_RE.finditer(claim)]
+    return extract_citation_indices(claim)
 
 
 def check_answer_support(
@@ -80,7 +86,7 @@ def check_answer_support(
         if not texts:
             continue
         premise = "\n".join(texts)[:2000]
-        hypothesis = _CITATION_RE.sub("", claim).strip()[:500]
+        hypothesis = strip_citations(claim).strip()[:500]
         pairs.append((premise, hypothesis))
         pair_positions.append(position)
 
@@ -92,7 +98,7 @@ def check_answer_support(
 
     claim_results: list[ClaimSupport] = []
     for position, (claim, indices, chunk_ids) in enumerate(pending):
-        hypothesis = _CITATION_RE.sub("", claim).strip()[:500]
+        hypothesis = strip_citations(claim).strip()[:500]
         result = by_position.get(position)
         if result is None:
             claim_results.append(
