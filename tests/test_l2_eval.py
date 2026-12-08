@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from tracerag.eval.l2 import auc, load_items, summarize
+from tracerag.answer.gate import GatePolicy
+from tracerag.eval.l2 import auc, load_items, replay, summarize
 
 
 def _record(qid: str, group: str, label: str, decision: str, error: str | None = None) -> dict:
@@ -52,3 +53,43 @@ def test_load_items_deduplicates_and_validates(tmp_path: Path) -> None:
     )
     items = load_items(path)
     assert [item["qid"] for item in items] == ["a", "b"]
+
+
+def test_replay_applies_coverage_policy() -> None:
+    records = [
+        {
+            "qid": "a",
+            "query": "q",
+            "group": "formal",
+            "answerability": "partial",
+            "raw_decision": "partial",
+            "required": ["甲", "乙"],
+            "covered": ["甲"],
+            "raw_missing": ["乙"],
+            "conflict": False,
+            "degraded": False,
+        }
+    ]
+    keep = replay(records, GatePolicy(partial_min_coverage=0.5))
+    assert keep[0]["decision"] == "partial"
+    drop = replay(records, GatePolicy(partial_min_coverage=0.6))
+    assert drop[0]["decision"] == "none"
+
+
+def test_replay_does_not_borrow_final_missing() -> None:
+    records = [
+        {
+            "qid": "a",
+            "query": "q",
+            "group": "formal",
+            "answerability": "partial",
+            "raw_decision": "partial",
+            "required": ["甲"],
+            "covered": ["甲"],
+            "raw_missing": [],
+            "missing": ["final-policy-reason"],
+            "conflict": False,
+            "degraded": False,
+        }
+    ]
+    assert replay(records, GatePolicy(partial_min_coverage=0.0))[0]["decision"] == "none"

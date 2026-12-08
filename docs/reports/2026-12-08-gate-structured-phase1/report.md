@@ -6,7 +6,7 @@
 
 ## 0. 一句话
 
-把闸门从“full/partial/none + confidence 阈值”改成“要素核对 + decision + 策略层”，并跑了 315 条 L2。结构化判定让 AUC 从 **0.8866 升到 0.9305**，但漏过从 **14.2% 升到 17.7%**；加覆盖率过滤后漏过降到 **8.5%**，但 formal 接受率从 **66.7% 掉到 33.3%**。目前没有一版全面胜出。
+把闸门从“full/partial/none + confidence 阈值”改成“要素核对 + decision + 策略层”，并跑了 315 条 L2。当前代码（收紧 partial、覆盖率过滤关闭）是 **AUC 0.8951 / 接受 0.8333 / 漏过 0.0851**；formal 只有 **0.4444 接受 / 0.1429 漏过**。离线 sweep 到覆盖率 0.6 能把漏过压到 **0.0567**，但 formal 接受率仍是 **0.4444**——没有一版同时满足“formal 接受不降 + 漏过下降”。
 
 ## 1. 改了什么
 
@@ -76,43 +76,54 @@
 | 旧闸门（baseline） | 0.8866 | 0.8506 | **0.1418** | **0.6667** | 0.0952 |
 | 结构化 + balanced（v2） | **0.9305** | **0.9195** | 0.1773 | 0.6667 | 0.2381 |
 | 结构化 + 收紧 partial + 覆盖 0.5（v3） | 0.8833 | 0.8103 | **0.0851** | 0.3333 | 0.1429 |
+| **当前代码 v5（raw，过滤 0）** | 0.8951 | 0.8333 | 0.0851 | 0.4444 | 0.1429 |
+| v5 + 覆盖率 0.6（离线重放） | 0.8965 | 0.8276 | **0.0567** | 0.4444 | 0.0476 |
 
-分桶（v3）：
+分桶（当前 v5）：
 
 | 子集 | AUC | 接受 | 漏过 |
 |---|---:|---:|---:|
-| all | 0.8833 | 0.8103 | 0.0851 |
-| formal | 0.5952 | 0.3333 | 0.1429 |
+| all | 0.8951 | 0.8333 | 0.0851 |
+| formal | 0.6587 | 0.4444 | 0.1429 |
 | domain_out | 0.9310 | 1.000 | 0.1034 |
 | synth_neg_easy | — | 0.000 | 0.0714 |
 | synth_neg_hard | — | 0.000 | 0.000 |
 
 ## 3. 怎么读
 
-1. **结构化判定本身是有效的**：AUC 从 0.8866 到 0.9305，说明“拆要素再核对”比“直接给三分类”更能区分。
-2. **但它更愿意答**：balanced 下接受率 91.95%，漏过 17.73%；比旧闸门更“敢答”。
-3. **收紧 partial 能降漏过**：覆盖 0.5 + 更严格的 partial 定义，漏过降到 8.51%，但 formal 接受率崩到 33.33%。
-4. **formal 仍是洼地**：9 条能答题里只有 3 条被回答；21 条不能答题里还有 3 条被回答。两边都不够。
-5. **没有免费午餐**：目前没有一版同时做到“formal 接受 ≥66.7% + leak ≤9.5%”。要选工作点，需要产品定误拒/误答的相对成本。
+1. **结构化判定能提升区分度**：v2 的 AUC 到 0.9305，但代价是更愿意答（leak 17.73%）。
+2. **收紧 partial 能压漏过**：v5 当前代码 leak 8.51%，覆盖率 0.6 时 5.67%；但 formal 接受率一直只有 44.44%。
+3. **formal 洼地不是策略能单独修的**：9 条能答题里，5 条被 raw judge 判成 none（例如“正极材料能量密度提升的主要技术路线与瓶颈”）；这些题的标签本身可能偏乐观，或者需要跨段推理。
+4. **没有免费午餐**：目前没有一版同时做到“formal 接受 ≥66.7% + leak ≤9.5%”。要选工作点，需要先确认 formal 的 9 条正例是否真的可答。
 
-## 4. 没完成的部分
+## 4. 离线 sweep（`eval-gate`）
 
-原本要跑“raw decision + 离线策略 sweep”（不重跑 LLM，只改 `partial_min_coverage`/strict），但阿里云账户再次欠费：
+新增 `eval-gate`：用已有 raw decision 重放策略，不重跑 LLM。
 
-```text
-HTTP 400 Arrearage / overdue-payment
+```powershell
+python -m tracerag.cli eval-gate `
+  --report .local/baseline-v2/cloud/l2_315_v5_raw.json `
+  --sweep `
+  --out .local/baseline-v2/cloud/gate_sweep_v5.json
 ```
 
-315 条里 293 条失败，`l2_315_v4_raw.json` 不可用。因此：
+| 覆盖率阈值 | all AUC | all 接受 | all 漏过 | formal 接受 | formal 漏过 |
+|---:|---:|---:|---:|---:|---:|
+| 0.0 | 0.8951 | 0.8333 | 0.0851 | 0.4444 | 0.1429 |
+| 0.2 | 0.8923 | 0.8276 | 0.0851 | 0.4444 | 0.1429 |
+| 0.3 | 0.8923 | 0.8276 | 0.0851 | 0.4444 | 0.1429 |
+| 0.4 | 0.8933 | 0.8276 | 0.0780 | 0.4444 | 0.1429 |
+| 0.5 | 0.8933 | 0.8276 | 0.0780 | 0.4444 | 0.1429 |
+| 0.6 | **0.8965** | 0.8276 | **0.0567** | 0.4444 | **0.0476** |
 
-- 没有完成 0 / 0.2 / 0.3 / 0.4 / 0.5 / strict 的完整 sweep；
-- 没有把 `partial_min_coverage` 设成 0.5 作为默认；
-- 默认仍是 `partial_min_coverage=0.0`（关闭覆盖率过滤），等额度恢复后重跑。
+覆盖率阈值主要压的是负例里的 partial；formal 的 5 条正例 raw decision 已经是 none，策略层救不回来。所以下一步不是继续扫阈值，而是复核这 5 条到底该不该算“能答”。
+
+> v4 raw 跑批曾因阿里云 `Arrearage` 中断（293/315 失败）；v5 在额度恢复后重跑成功。
 
 ## 5. 验证
 
 ```text
-pytest（全量）  131 passed, 5 skipped
+pytest（全量）  133 passed, 5 skipped
 ruff            All checks passed
 mypy            Success: no issues found
 ```
@@ -121,15 +132,16 @@ mypy            Success: no issues found
 
 - v2（结构化 + balanced）：`.local/baseline-v2/cloud/l2_315_v2.json`
 - v3（收紧 partial + 覆盖 0.5）：`.local/baseline-v2/cloud/l2_315_v3.json`
-- v4（raw，失败）：`.local/baseline-v2/cloud/l2_315_v4_raw.json`
+- v5（raw，当前代码）：`.local/baseline-v2/cloud/l2_315_v5_raw.json`
+- sweep：`.local/baseline-v2/cloud/gate_sweep_v5.json`
 - 代码：`src/tracerag/answer/gate.py`、`core/contracts.py`、`core/config.py`、`api/app.py`、`cli.py`
 - 测试：`tests/test_answer.py`、`tests/test_l2_eval.py`
 
 ## 7. 下一步
 
-1. 恢复阿里云额度，重跑一次 315 条，保留 `raw_decision`；
-2. 离线 sweep `partial_min_coverage` 与 strict/balanced，选一个 formal 可接受的工作点；
-3. 把 sweep 做成 `eval-gate` 命令，不重跑 LLM；
-4. 选好策略后再跑 L3，看答案质量和冲突处理是否退化。
+1. **人工复核 formal 的 9 条正例**：5 条被 raw judge 判 none，先确认标签和证据是否真的支持；
+2. 复核后再决定 `partial_min_coverage`：目前 0.6 只在负例上有效，formal 没改善；
+3. 选好策略后跑 L3，看答案质量和冲突处理是否退化；
+4. 如果 formal 标签确实不合理，先修考卷，不要为了 9 条题调 prompt。
 
-**当前状态：Phase 1 代码完成，但策略未定稿；不把 v2/v3 的数字当最终方案，也不合并到 `main`。**
+**当前状态：Phase 1 代码完成，`eval-gate` 已可用；策略未定稿，不合并到 `main`。**

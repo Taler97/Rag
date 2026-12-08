@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from tracerag.answer.gate import GatePolicy
+from tracerag.core.contracts import GateDecision, GateVerdict
 from tracerag.eval.reporting import bootstrap_ci
 
 POSITIVE = frozenset({"answerable", "partial"})
@@ -92,12 +94,39 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def replay(records: list[dict[str, Any]], policy: GatePolicy) -> list[dict[str, Any]]:
+    """用已有 raw decision 重放策略，不重跑 LLM。
+
+    旧报告没有 ``raw_decision`` 时退回 ``decision``，只能做“近似重放”，
+    不能恢复已被策略降级的 partial。
+    """
+    replayed: list[dict[str, Any]] = []
+    for record in records:
+        raw = str(record.get("raw_decision") or record["decision"])
+        if "raw_missing" in record:
+            missing = list(record.get("raw_missing") or [])
+        else:
+            missing = list(record.get("missing") or [])
+        decision = GateDecision(
+            verdict=GateVerdict(raw),
+            required_facts=list(record.get("required") or []),
+            covered_facts=list(record.get("covered") or []),
+            missing_facts=missing,
+            conflict=bool(record.get("conflict", False)),
+            degraded=bool(record.get("degraded", False)),
+        )
+        final = policy.apply(decision)
+        replayed.append({**record, "decision": final.verdict.value})
+    return replayed
+
+
 __all__ = [
     "DECISION_SCORE",
     "NEGATIVE",
     "POSITIVE",
     "auc",
     "load_items",
+    "replay",
     "summarize",
     "summarize_block",
 ]

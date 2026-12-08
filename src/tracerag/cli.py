@@ -37,6 +37,7 @@ from tracerag.eval.escalation import recommend_campaigns
 from tracerag.eval.experiments import canary_start_decision, create_experiment
 from tracerag.eval.judge import judge_answer_correct
 from tracerag.eval.l2 import load_items as load_l2_items
+from tracerag.eval.l2 import replay as replay_l2
 from tracerag.eval.l2 import summarize as summarize_l2
 from tracerag.eval.locator import resolve_qrels
 from tracerag.eval.metrics import hit_at_k, mean, reciprocal_rank
@@ -567,6 +568,54 @@ def _cmd_eval_l2(args: argparse.Namespace) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(_dump(report), encoding="utf-8")
     print(_dump({key: value for key, value in report.items() if key != "records"}))
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_eval_gate(args: argparse.Namespace) -> int:
+    """用已有 L2 raw decision 重放 gate 策略，不重跑 LLM。"""
+    report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+    records = report.get("records") or []
+    values = (
+        [0.0, 0.2, 0.3, 0.4, 0.5, 0.6]
+        if args.sweep
+        else [args.partial_min_coverage]
+    )
+    policies: list[dict[str, Any]] = []
+    for value in values:
+        policy = GatePolicy(
+            response_mode=args.response_mode,
+            refuse_on_conflict=args.refuse_on_conflict,
+            degraded_action=args.degraded_action,
+            partial_min_coverage=value,
+        )
+        summary = summarize_l2(replay_l2(records, policy))
+        policies.append(
+            {
+                "partial_min_coverage": value,
+                "response_mode": args.response_mode,
+                "refuse_on_conflict": args.refuse_on_conflict,
+                "all": summary["all"],
+                "formal": summary.get("formal"),
+                "domain_out": summary.get("domain_out"),
+            }
+        )
+    output = {
+        "schema": SCHEMA,
+        "level": "gate-sweep",
+        "created_at": now_iso(),
+        "config": {
+            "source": str(args.report),
+            "n": len(records),
+            "response_mode": args.response_mode,
+            "refuse_on_conflict": args.refuse_on_conflict,
+        },
+        "policies": policies,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(output), encoding="utf-8")
+    print(_dump(policies))
     print(f"report: {out}")
     return 0
 
@@ -1895,6 +1944,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval_l2.add_argument("--no-rerank", action="store_true")
     p_eval_l2.add_argument("--dsn", default=None)
     p_eval_l2.set_defaults(func=_cmd_eval_l2)
+
+    p_eval_gate = sub.add_parser(
+        "eval-gate",
+        help="用已有 L2 raw decision 重放 gate 策略（不调用 LLM）",
+    )
+    p_eval_gate.add_argument("--report", required=True)
+    p_eval_gate.add_argument("--out", default="bench/reports/gate_sweep.json")
+    p_eval_gate.add_argument("--sweep", action="store_true")
+    p_eval_gate.add_argument("--partial-min-coverage", type=float, default=0.0)
+    p_eval_gate.add_argument("--response-mode", default="balanced")
+    p_eval_gate.add_argument("--refuse-on-conflict", action="store_true")
+    p_eval_gate.add_argument("--degraded-action", default="answer")
+    p_eval_gate.set_defaults(func=_cmd_eval_gate)
 
     p_eval_rgb = sub.add_parser("eval-rgb", help="在 RGB zh_fact 上评测检索与答案")
     p_eval_rgb.add_argument("--path", required=True)
