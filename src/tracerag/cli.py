@@ -17,6 +17,7 @@ from tracerag.analysis.consistency import find_conflicts, is_conflict, pair_rela
 from tracerag.analysis.nli import find_hybrid_conflicts, find_nli_conflicts, hybrid_pair
 from tracerag.answer import (
     REJECT_MESSAGE,
+    GatePolicy,
     assemble,
     check_answer_support,
     check_citations,
@@ -505,16 +506,24 @@ def _cmd_eval_l2(args: argparse.Namespace) -> int:
                     recall_k=args.recall_k,
                     rerank_top_n=args.rerank_top_n,
                 ).evidence
-                gate = judge_answerability(
+                raw_gate = judge_answerability(
                     generator,
                     item["query"],
                     evidence,
-                    threshold=settings.gate.threshold,
+                    max_items=settings.gate.evidence_max_items,
+                    budget_tokens=settings.gate.evidence_budget_tokens,
                 )
+                gate = GatePolicy.from_config(settings.gate).apply(raw_gate)
                 row.update(
                     decision=gate.verdict.value,
+                    raw_decision=raw_gate.verdict.value,
+                    raw_missing=raw_gate.missing_facts[:3],
+                    required=raw_gate.required_facts[:5],
+                    covered=raw_gate.covered_facts[:5],
                     confidence=round(gate.confidence, 4),
                     missing=gate.missing_facts[:3],
+                    conflict=gate.conflict,
+                    degraded=gate.degraded,
                     top1=evidence[0].chunk_id if evidence else None,
                 )
             except Exception as exc:  # noqa: BLE001 - 记录失败样本，不让它退出分母
@@ -544,6 +553,11 @@ def _cmd_eval_l2(args: argparse.Namespace) -> int:
             "embedding": embedder.spec.spec_id,
             "judge": settings.models.llm.model,
             "threshold": settings.gate.threshold,
+            "gate_mode": settings.gate.response_mode,
+            "refuse_on_conflict": settings.gate.refuse_on_conflict,
+            "partial_min_coverage": settings.gate.partial_min_coverage,
+            "evidence_max_items": settings.gate.evidence_max_items,
+            "evidence_budget_tokens": settings.gate.evidence_budget_tokens,
             "index_version": index_version,
         },
         **summarize_l2(records),
@@ -913,7 +927,9 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
                     generator,
                     record.query,
                     evidence,
-                    threshold=settings.gate.threshold,
+                    policy=GatePolicy.from_config(settings.gate),
+                    max_items=settings.gate.evidence_max_items,
+                    budget_tokens=settings.gate.evidence_budget_tokens,
                 )
                 gate_ended = perf_counter()
                 answer, citations, check, support = _generate_rgb_answer(

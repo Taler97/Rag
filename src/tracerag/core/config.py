@@ -82,7 +82,15 @@ class RetrievalConfig(BaseModel):
 
 class GateConfig(BaseModel):
     mode: str = "llm_judge"
+    #: 已废弃：置信度分档不可比，Phase 1 起不再用 threshold 控制拒答。
     threshold: float = Field(default=0.55, ge=0.0, le=1.0)
+    #: strict: partial 也拒答；balanced: partial 回答并标注；helpful: 保留给退避回答。
+    response_mode: str = "balanced"
+    refuse_on_conflict: bool = False
+    degraded_action: str = "answer"
+    partial_min_coverage: float = Field(default=0.0, ge=0.0, le=1.0)
+    evidence_max_items: int = Field(default=8, ge=1)
+    evidence_budget_tokens: int = Field(default=3000, ge=200)
 
 
 class NliConfig(BaseModel):

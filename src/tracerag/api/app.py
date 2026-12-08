@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from tracerag.answer import (
     REJECT_MESSAGE,
+    GatePolicy,
     assemble,
     check_answer_support,
     check_citations,
@@ -162,7 +163,9 @@ def query(
             generator,
             body.query,
             evidence,
-            threshold=settings.gate.threshold,
+            policy=GatePolicy.from_config(settings.gate),
+            max_items=settings.gate.evidence_max_items,
+            budget_tokens=settings.gate.evidence_budget_tokens,
         )
         gate_usage = dict(getattr(generator, "last_usage", {}) or {})
         gated = perf_counter()

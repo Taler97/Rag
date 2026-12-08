@@ -57,8 +57,13 @@ class GateVerdict(StrEnum):
 class GateDecision(BaseModel):
     verdict: GateVerdict
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    required_facts: list[str] = Field(default_factory=list)
     covered_facts: list[str] = Field(default_factory=list)
     missing_facts: list[str] = Field(default_factory=list)
+    conflict: bool = False
+    conflict_pairs: list[list[int]] = Field(default_factory=list)
+    #: 判定器失败/不可用；这是“无意见”，不是“不可答”。
+    degraded: bool = False
 
 
 class Citation(BaseModel):

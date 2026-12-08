@@ -78,6 +78,8 @@ def summarize_block(records: list[dict[str, Any]]) -> dict[str, Any]:
         "leak_rate": round(sum(leak_values) / len(neg), 4) if neg else 0.0,
         "leak_rate_ci": bootstrap_ci(leak_values) if neg else [0.0, 0.0],
         "errors": sum(1 for r in records if r.get("error")),
+        "degraded": sum(1 for r in records if r.get("degraded")),
+        "conflict": sum(1 for r in records if r.get("conflict")),
         "decisions": decisions,
     }
 
