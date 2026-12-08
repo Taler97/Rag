@@ -35,6 +35,8 @@ from tracerag.eval.datasets import load_qrels, load_queries
 from tracerag.eval.escalation import recommend_campaigns
 from tracerag.eval.experiments import canary_start_decision, create_experiment
 from tracerag.eval.judge import judge_answer_correct
+from tracerag.eval.l2 import load_items as load_l2_items
+from tracerag.eval.l2 import summarize as summarize_l2
 from tracerag.eval.locator import resolve_qrels
 from tracerag.eval.metrics import hit_at_k, mean, reciprocal_rank
 from tracerag.eval.probes import compare_probe, load_probes, run_probes
@@ -467,6 +469,92 @@ def _cmd_eval_compare(args: argparse.Namespace) -> int:
         Path(args.new),
         tolerance=args.tolerance,
     )
+
+
+def _cmd_eval_l2(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    items = load_l2_items(args.dataset)
+    if args.limit:
+        items = items[: args.limit]
+    embedder = build_embedder(settings)
+    reranker = None if args.no_rerank else build_reranker(settings)
+    generator = build_generator(settings)
+    records: list[dict[str, Any]] = []
+    index_version = "unknown"
+    conn = connect(dsn)
+    try:
+        active_spec = get_active_spec(conn) or embedder.spec.spec_id
+        index_version = get_active_index_version(conn, active_spec)
+        for item in items:
+            row: dict[str, Any] = {
+                "qid": item["qid"],
+                "query": item["query"],
+                "group": item["group"],
+                "answerability": item["answerability"],
+            }
+            started = perf_counter()
+            try:
+                evidence = retrieve(
+                    conn,
+                    query=item["query"],
+                    embedder=embedder,
+                    reranker=reranker,
+                    settings=settings,
+                    top_k=args.top_k,
+                    recall_k=args.recall_k,
+                    rerank_top_n=args.rerank_top_n,
+                ).evidence
+                gate = judge_answerability(
+                    generator,
+                    item["query"],
+                    evidence,
+                    threshold=settings.gate.threshold,
+                )
+                row.update(
+                    decision=gate.verdict.value,
+                    confidence=round(gate.confidence, 4),
+                    missing=gate.missing_facts[:3],
+                    top1=evidence[0].chunk_id if evidence else None,
+                )
+            except Exception as exc:  # noqa: BLE001 - 记录失败样本，不让它退出分母
+                row.update(
+                    decision="error",
+                    confidence=0.0,
+                    error=f"{type(exc).__name__}: {exc}"[:200],
+                )
+            row["latency_ms"] = round((perf_counter() - started) * 1000, 1)
+            records.append(row)
+            if len(records) % 20 == 0:
+                print(f"[{len(records)}/{len(items)}]", flush=True)
+    finally:
+        conn.close()
+
+    report = {
+        "schema": SCHEMA,
+        "level": "l2",
+        "created_at": now_iso(),
+        "config": {
+            "n": len(records),
+            "sample_sha1": sample_fingerprint(item["qid"] for item in items),
+            "top_k": args.top_k,
+            "recall_k": args.recall_k,
+            "rerank_top_n": args.rerank_top_n,
+            "rerank": reranker is not None,
+            "embedding": embedder.spec.spec_id,
+            "judge": settings.models.llm.model,
+            "threshold": settings.gate.threshold,
+            "index_version": index_version,
+        },
+        **summarize_l2(records),
+        "records": records,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(_dump({key: value for key, value in report.items() if key != "records"}))
+    print(f"report: {out}")
+    return 0
 
 
 def _conflict_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -1780,6 +1868,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval_compare.add_argument("new")
     p_eval_compare.add_argument("--tolerance", type=float, default=0.02)
     p_eval_compare.set_defaults(func=_cmd_eval_compare)
+
+    p_eval_l2 = sub.add_parser("eval-l2", help="可答性闸门评测")
+    p_eval_l2.add_argument("--dataset", required=True)
+    p_eval_l2.add_argument("--out", default="bench/reports/l2.json")
+    p_eval_l2.add_argument("--limit", type=int, default=None)
+    p_eval_l2.add_argument("--top-k", type=int, default=8)
+    p_eval_l2.add_argument("--recall-k", type=int, default=50)
+    p_eval_l2.add_argument("--rerank-top-n", type=int, default=30)
+    p_eval_l2.add_argument("--no-rerank", action="store_true")
+    p_eval_l2.add_argument("--dsn", default=None)
+    p_eval_l2.set_defaults(func=_cmd_eval_l2)
 
     p_eval_rgb = sub.add_parser("eval-rgb", help="在 RGB zh_fact 上评测检索与答案")
     p_eval_rgb.add_argument("--path", required=True)
