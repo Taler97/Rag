@@ -212,6 +212,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 
 | 文档 | 内容 |
 |---|---|
+| **[docs/quickstart-15min.md](docs/quickstart-15min.md)** | **主线：15 分钟从一份 PDF 到一次可核对的问答** |
 | [docs/getting-started.md](docs/getting-started.md) | 安装、Docker、配置、第一次查询 |
 | [docs/configuration.md](docs/configuration.md) | 环境变量、YAML、模型 provider |
 | [docs/usage.md](docs/usage.md) | CLI、HTTP API、面板、常用流程 |

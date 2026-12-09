@@ -80,7 +80,15 @@ from tracerag.providers.nli import build_nli
 from tracerag.providers.rerank import build_reranker
 from tracerag.retrieval import retrieve
 from tracerag.store.db import connect
-from tracerag.store.documents import get_active_index_version, get_active_spec, set_active_spec
+from tracerag.store.documents import (
+    get_active_index_version,
+    get_active_spec,
+    get_document,
+    list_documents,
+    restore_documents,
+    set_active_spec,
+    soft_delete_documents,
+)
 from tracerag.store.failures import write_failure_case
 from tracerag.store.jobs import PgJobQueue
 from tracerag.store.migrate import MigrationError, migrate
@@ -349,7 +357,8 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
                     conn,
                     ir=ir,
                     embedder=embedder,
-                    source_path=path,
+                    # 存绝对路径：reindex 可能从别的 cwd 调用，相对路径会失效
+                    source_path=path.resolve(),
                     storage_root=storage_root,
                     chunker_cfg=chunker_cfg,
                 )
@@ -400,6 +409,76 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         )
     )
     return 0 if not errors else 1
+
+
+def _cmd_documents(args: argparse.Namespace) -> int:
+    """文档列表 / 软删 / 恢复 / 单份重建。"""
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    command = args.documents_command
+
+    if command == "reindex":
+        return _reindex_document(args, settings, dsn)
+
+    conn = connect(dsn)
+    try:
+        if command == "list":
+            rows = list_documents(conn, limit=args.limit, include_deleted=args.all)
+            print(_dump({"count": len(rows), "documents": rows}))
+            return 0
+
+        if command == "delete":
+            deleted = soft_delete_documents(conn, args.doc_ids)
+            conn.commit()
+            missing = [doc_id for doc_id in args.doc_ids if doc_id not in deleted]
+            print(_dump({"deleted": deleted, "not_found_or_already_deleted": missing}))
+            return 0 if deleted else 1
+
+        if command == "restore":
+            restored = restore_documents(conn, args.doc_ids)
+            conn.commit()
+            missing = [doc_id for doc_id in args.doc_ids if doc_id not in restored]
+            print(_dump({"restored": restored, "not_found_or_not_deleted": missing}))
+            return 0 if restored else 1
+
+        raise ValueError(f"未知的 documents 子命令: {command}")
+    finally:
+        conn.close()
+    return 0
+
+
+def _reindex_document(args: argparse.Namespace, settings: Settings, dsn: str) -> int:
+    """用归档原件按当前配置重跑一份文档；找不到原件时明确报错，不猜路径。"""
+    conn = connect(dsn)
+    try:
+        doc = get_document(conn, args.doc_id)
+        if doc is None:
+            print(f"文档不存在: {args.doc_id}", file=sys.stderr)
+            return 2
+        raw_path = str(doc.get("source_original_uri") or doc.get("source_uri") or "")
+        path = Path(raw_path) if raw_path else None
+        if path is None or not path.is_file():
+            print(
+                f"找不到原件（{raw_path or '未记录'}），无法重建。"
+                "请用 `tracerag ingest <原文件> --force` 重新导入。",
+                file=sys.stderr,
+            )
+            return 2
+
+        ir = parse_file(path, doc_id=args.doc_id)
+        embedder = build_embedder(settings)
+        result = ingest_ir(
+            conn,
+            ir=ir,
+            embedder=embedder,
+            source_path=path,
+            chunker_cfg=ChunkerConfig(),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    print(_dump({"reindexed": asdict(result), "source": str(path)}))
+    return 0
 
 
 def _probe_guard(
@@ -2121,6 +2200,30 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest.add_argument("--block-on-degraded", action="store_true")
     p_ingest.add_argument("--dsn", default=None)
     p_ingest.set_defaults(func=_cmd_ingest)
+
+    p_docs = sub.add_parser("documents", help="文档列表 / 软删 / 恢复 / 单份重建")
+    p_docs_sub = p_docs.add_subparsers(dest="documents_command", required=True)
+
+    p_docs_list = p_docs_sub.add_parser("list", help="列出文档（默认不含已删除）")
+    p_docs_list.add_argument("--limit", type=int, default=50)
+    p_docs_list.add_argument("--all", action="store_true", help="包含已软删的文档")
+    p_docs_list.add_argument("--dsn", default=None)
+    p_docs_list.set_defaults(func=_cmd_documents)
+
+    p_docs_delete = p_docs_sub.add_parser("delete", help="软删：不再被检索，历史 trace 仍可回查")
+    p_docs_delete.add_argument("doc_ids", nargs="+")
+    p_docs_delete.add_argument("--dsn", default=None)
+    p_docs_delete.set_defaults(func=_cmd_documents)
+
+    p_docs_restore = p_docs_sub.add_parser("restore", help="撤销软删")
+    p_docs_restore.add_argument("doc_ids", nargs="+")
+    p_docs_restore.add_argument("--dsn", default=None)
+    p_docs_restore.set_defaults(func=_cmd_documents)
+
+    p_docs_reindex = p_docs_sub.add_parser("reindex", help="用归档原件按当前配置重建一份文档")
+    p_docs_reindex.add_argument("doc_id")
+    p_docs_reindex.add_argument("--dsn", default=None)
+    p_docs_reindex.set_defaults(func=_cmd_documents)
 
     p_ingest_legacy = sub.add_parser("ingest-legacy", help="批量导入旧项目 IR")
     p_ingest_legacy.add_argument("--runs", required=True)

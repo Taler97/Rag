@@ -39,7 +39,9 @@ def search_dense(
         SELECT {columns}, 1 - (e.embedding <=> %s::vector) AS vec_score
         FROM rag.chunk_embeddings e
         JOIN rag.chunks c ON c.chunk_id = e.chunk_id
+        JOIN rag.documents d ON d.doc_id = c.doc_id
         WHERE e.spec_id = %s AND c.is_parent = false
+          AND d.status <> 'deleted'
         {extra}
         ORDER BY e.embedding <=> %s::vector
         LIMIT %s

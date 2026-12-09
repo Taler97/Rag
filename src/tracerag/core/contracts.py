@@ -10,7 +10,7 @@ from enum import StrEnum
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class EmbeddingSpec(BaseModel):
@@ -64,6 +64,26 @@ class GateDecision(BaseModel):
     conflict_pairs: list[list[int]] = Field(default_factory=list)
     #: 判定器失败/不可用；这是“无意见”，不是“不可答”。
     degraded: bool = False
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def explain(self) -> str:
+        """把判决翻译成一句人话；只做表述，不改变判决本身。
+
+        调用方拿到的 JSON 里因此既有结构化字段（机器用），也有这句（前端与日志用），
+        不用再各自维护一份"为什么这次是 partial"的文案。
+        """
+        missing = "；".join(item for item in self.missing_facts[:3] if item)
+        if self.degraded:
+            reason = missing or "判定器不可用"
+            return f"判定器不可用（{reason}），本次按部分可答处理，可信度下降。"
+        if self.verdict is GateVerdict.NONE:
+            if missing:
+                return f"证据不足，按拒答处理（缺：{missing}）。"
+            return "证据不足，按拒答处理。"
+        if self.verdict is GateVerdict.PARTIAL:
+            return f"证据只覆盖一部分（缺：{missing}）。" if missing else "证据只覆盖一部分。"
+        return "证据覆盖了问题所需的关键事实。"
 
 
 class Citation(BaseModel):

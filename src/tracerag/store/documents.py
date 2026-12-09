@@ -40,6 +40,71 @@ def get_active_spec(conn: Connection[dict]) -> str | None:
     return str(row["spec_id"]) if row else None
 
 
+def list_documents(
+    conn: Connection[dict], *, limit: int = 50, include_deleted: bool = False
+) -> list[dict[str, Any]]:
+    """列出文档（默认不含已删除）；子块数用于判断"这份到底进没进索引"。"""
+    where = "" if include_deleted else "WHERE d.status <> 'deleted'"
+    rows = conn.execute(
+        f"""
+        SELECT d.doc_id, d.title, d.status, d.page_count, d.mime, d.source_uri,
+               d.parser_id, d.created_at,
+               (
+                   SELECT count(*) FROM rag.chunks c
+                   WHERE c.doc_id = d.doc_id AND NOT c.is_parent
+               ) AS chunk_count
+        FROM rag.documents d
+        {where}
+        ORDER BY d.created_at DESC, d.doc_id
+        LIMIT %s
+        """,
+        (limit,),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_document(conn: Connection[dict], doc_id: str) -> dict[str, Any] | None:
+    row = conn.execute(
+        """
+        SELECT doc_id, title, status, source_uri, source_original_uri, mime,
+               page_count, parser_id, content_hash
+        FROM rag.documents WHERE doc_id = %s
+        """,
+        (doc_id,),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def soft_delete_documents(conn: Connection[dict], doc_ids: Sequence[str]) -> list[str]:
+    """软删：只改 status，chunk 与向量保留，历史 trace 的引用仍可解析。"""
+    if not doc_ids:
+        return []
+    rows = conn.execute(
+        """
+        UPDATE rag.documents SET status = 'deleted'
+        WHERE doc_id = ANY(%s) AND status <> 'deleted'
+        RETURNING doc_id
+        """,
+        (list(doc_ids),),
+    ).fetchall()
+    return [str(row["doc_id"]) for row in rows]
+
+
+def restore_documents(conn: Connection[dict], doc_ids: Sequence[str]) -> list[str]:
+    """撤销软删（回滚用；也用于把误删的文档放回来）。"""
+    if not doc_ids:
+        return []
+    rows = conn.execute(
+        """
+        UPDATE rag.documents SET status = 'indexed'
+        WHERE doc_id = ANY(%s) AND status = 'deleted'
+        RETURNING doc_id
+        """,
+        (list(doc_ids),),
+    ).fetchall()
+    return [str(row["doc_id"]) for row in rows]
+
+
 def set_active_spec(conn: Connection[dict], spec_id: str) -> None:
     conn.execute(
         """

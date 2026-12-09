@@ -4,6 +4,7 @@ README 只保留项目概览和最短上手路径；细节按主题拆分：
 
 | 文档 | 适合谁 | 内容 |
 |---|---|---|
+| **[quickstart-15min.md](quickstart-15min.md)** | **第一次上手** | **主线：15 分钟从 PDF 到一次可核对的问答** |
 | [getting-started.md](getting-started.md) | 第一次运行 | 安装、Docker、配置、导入、验证 |
 | [configuration.md](configuration.md) | 部署/调参 | 环境变量、YAML、模型 provider |
 | [usage.md](usage.md) | 日常使用 | CLI、HTTP API、面板、实验流程 |
@@ -15,7 +16,7 @@ README 只保留项目概览和最短上手路径；细节按主题拆分：
 | [operations.md](operations.md) | 运维 | 部署、24/7、升级、排障 |
 | [auth.md](auth.md) | 认证/前端 | 注册、登录、验证码、JWT |
 | [status.md](status.md) | 所有人 | Roadmap、限制、FAQ |
-| [development-guide.md](development-guide.md) | 深度开发 | 设计决策、历史实验、实现细节 |
+| [development-guide.md](development-guide.md) | 贡献者（不是上手材料） | 设计决策、历史实验、实现细节；90 KB，按需检索 |
 | [runbook.md](runbook.md) | 运维 | 命令速查与故障处理 |
 | [data.md](data.md) | 数据/评测 | 数据集格式与资产 |
 

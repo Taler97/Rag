@@ -1,5 +1,27 @@
 # Changelog
 
+## 未发布
+
+### 文档生命周期
+
+- 新增 `tracerag documents list / delete / restore / reindex`：删一份、改一份、重建一份
+  不再需要整批重来。删除是**软删**（`status='deleted'`），chunk 与向量保留，
+  历史 trace 里的 `chunk_id` 仍能回查到正文；`reindex` 用归档原件按当前配置重建。
+- 检索侧（`search_dense`）改为 join `documents` 并排除 `status='deleted'`。
+- `tracerag ingest` 现在记录**绝对路径**，因此 `reindex` 可以从任意工作目录调用。
+
+### 闸门可解释
+
+- `GateDecision` 新增 `explain` 字段（`computed_field`，随响应序列化）：
+  把 `full/partial/none` 与 `degraded` 翻译成一句人话并列出缺失要点。
+  只做表述，**不改变判决**，因此不需要评测报告。
+
+### 上手引导
+
+- 新增 `docs/quickstart-15min.md`：一条主线走完"起全栈 → 导入 → 提问 → 核对可信 → 改删重建 → 换真实模型"，
+  每一步都写清"该看哪个字段确认它成立"。
+- `docs/README.md` 把 `development-guide.md` 标注为"贡献者材料"，并置顶 15 分钟主线。
+
 ## 0.1.0 — 2026-12-09
 
 首个可安装版本。目标不是加功能，而是把"从一堆 PDF 到一个可信答案"这条路径补成任何一台干净机器都能走完。
