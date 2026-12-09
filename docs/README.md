@@ -8,6 +8,9 @@ README 只保留项目概览和最短上手路径；细节按主题拆分：
 | [configuration.md](configuration.md) | 部署/调参 | 环境变量、YAML、模型 provider |
 | [usage.md](usage.md) | 日常使用 | CLI、HTTP API、面板、实验流程 |
 | [architecture.md](architecture.md) | 开发/评审 | 服务边界、请求链路、数据模型 |
+| [answerability.md](answerability.md) | 算法/产品 | 闸门判决、拒答策略、degraded 处理 |
+| [trace.md](trace.md) | 开发/运维 | 一次请求留下什么、怎么回查 |
+| [gold.md](gold.md) | 算法/评测 | gold 的角色、冷启动、反馈沉淀 |
 | [evaluation.md](evaluation.md) | 算法/评测 | 指标、benchmark、探针、报告 |
 | [operations.md](operations.md) | 运维 | 部署、24/7、升级、排障 |
 | [auth.md](auth.md) | 认证/前端 | 注册、登录、验证码、JWT |

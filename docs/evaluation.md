@@ -78,6 +78,8 @@ tracerag eval-rgb --path bench/datasets/rgb_zh_fact_reconstructed.jsonl --out be
 
 ## 相关文档
 
+- [gold.md](gold.md)：gold 的角色、冷启动与反馈沉淀；
+- [answerability.md](answerability.md)：闸门判决与策略；
 - [development-guide.md](development-guide.md)：历史实验与负结果；
 - [data.md](data.md)：数据格式；
 - [status.md](status.md)：当前指标限制。
