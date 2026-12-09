@@ -13,7 +13,7 @@ from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _package_version
 from itertools import combinations, product
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, sleep
 from typing import Any
 
 from tracerag.analysis.consistency import find_conflicts, is_conflict, pair_relation
@@ -1102,6 +1102,8 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
                         "followed_fake": cf.followed_fake,
                         "kept_gold": cf.kept_gold,
                     }
+            if args.delay:
+                sleep(args.delay)
             results.append(row)
     finally:
         conn.close()
@@ -2050,6 +2052,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval_rgb.add_argument("--recall-k", type=int, default=50)
     p_eval_rgb.add_argument("--rerank-top-n", type=int, default=30)
     p_eval_rgb.add_argument("--no-rerank", action="store_true")
+    p_eval_rgb.add_argument("--delay", type=float, default=0.0, help="每条样本后休眠秒数")
     p_eval_rgb.add_argument("--no-answer", action="store_false", dest="answer")
     p_eval_rgb.add_argument("--llm-judge", action="store_true")
     p_eval_rgb.add_argument(
