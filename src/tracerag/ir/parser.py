@@ -158,6 +158,8 @@ def parse_file(
     doc_id: str,
     parser: str = "auto",
     require: frozenset[str] | None = None,
+    ocr: bool = False,
+    ocr_provider: str = "rapidocr",
 ) -> DocumentIR:
     """按扩展名分派解析器。
 
@@ -167,7 +169,7 @@ def parse_file(
     """
     validate_doc_id(doc_id)
     suffix = path.suffix.lower()
-    instance = _build_parser(path, parser=parser, suffix=suffix)
+    instance = _build_parser(path, parser=parser, suffix=suffix, ocr=ocr, ocr_provider=ocr_provider)
     missing = (require or frozenset()) - instance.capabilities
     if missing:
         raise ParseError(
@@ -178,20 +180,32 @@ def parse_file(
     return instance.parse(path, doc_id=doc_id)
 
 
-def _build_parser(path: Path, *, parser: str, suffix: str) -> Parser:
+def _build_parser(
+    path: Path, *, parser: str, suffix: str, ocr: bool = False, ocr_provider: str = "rapidocr"
+) -> Parser:
     if parser == "text" or (parser == "auto" and suffix in TEXT_SUFFIXES):
         return PlainTextParser()
 
     if parser == "docling":
+        if ocr_provider != "rapidocr":
+            raise ParseError(
+                "unsupported_capability",
+                "docling 的内置 OCR 只支持 rapidocr；云 OCR 目前只接在 PDF 解析器上。",
+            )
         from tracerag.ir.docling_parser import DoclingParser
 
-        return DoclingParser()
+        return DoclingParser(ocr=ocr)
 
     if parser == "pdf" or (parser == "auto" and suffix in PDF_SUFFIXES):
         # 懒加载：没装 extra 的用户不该因为 import 失败而用不了其他命令。
         from tracerag.ir.pdf import PdfParser
 
-        return PdfParser()
+        engine = None
+        if ocr:
+            from tracerag.ir.ocr import build_ocr_engine
+
+            engine = build_ocr_engine(ocr_provider)
+        return PdfParser(ocr=ocr, ocr_engine=engine)
 
     raise ParseError(
         "unsupported_type",

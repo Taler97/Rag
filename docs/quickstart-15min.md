@@ -113,7 +113,7 @@ TRACERAG_MODELS__LLM__PROVIDER=deepseek
 | 返回 401 | 没带 `X-API-Key`，或 key 抄错（`.env` 里有且仅有一份） |
 | 返回 429 | 触发限流；`GATEWAY_RATE_LIMIT_RPS/BURST` 可调，设 0 关闭 |
 | 引用为空、`verdict=none` | 语料里确实没有；先确认文档已 `activate`，再用 `tracerag search <词>` 交叉验证 |
-| PDF 解析出乱码/无内容 | 扫描件需要 OCR（未支持）；双栏与页眉页脚已处理，可试 `--parser pdf` 强制 |
+| PDF 解析出乱码/无内容 | 扫描件加 `--ocr`（本地 RapidOCR，约 30 秒/页）；双栏与页眉页脚已处理，可试 `--parser pdf` 强制 |
 
 ---
 

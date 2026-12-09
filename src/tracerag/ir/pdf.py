@@ -416,6 +416,53 @@ class PdfParser:
     parser_version = "2"
     capabilities = PDFPLUMBER_CAPABILITIES
 
+    def __init__(
+        self,
+        *,
+        ocr: bool = False,
+        ocr_engine: object | None = None,
+        ocr_scale: float = 2.0,
+    ) -> None:
+        """``ocr=True`` 时，对**没有文本层的页面**补一次 OCR。
+
+        只补空页：有文本层的页面仍走 pdfplumber（更快更准），
+        避免 OCR 把本来正确的文字覆盖成识别错误。
+        """
+        self.ocr = ocr
+        self._ocr_engine = ocr_engine
+        self.ocr_scale = ocr_scale
+        if ocr:
+            self.parser_id = "pdfplumber+ocr"
+            self.capabilities = PDFPLUMBER_CAPABILITIES | frozenset({"ocr"})
+
+    @property
+    def ocr_engine(self):
+        if self._ocr_engine is None:
+            from tracerag.ir.ocr import build_ocr_engine
+
+            self._ocr_engine = build_ocr_engine("rapidocr")
+        return self._ocr_engine
+
+    def _ocr_page(self, path: Path, page_no: int) -> str:
+        try:
+            import numpy as np
+            import pypdfium2 as pdfium
+        except ImportError as exc:  # pragma: no cover - 依赖缺失路径
+            raise ParseError(
+                "missing_dependency",
+                'OCR 需要 pypdfium2 与 rapidocr：pip install "tracerag[ocr]"',
+            ) from exc
+        with pdfium.PdfDocument(str(path)) as doc:
+            page = doc[page_no - 1]
+            image = page.render(scale=self.ocr_scale).to_pil()
+        array = np.asarray(image)
+        bgr = (
+            np.ascontiguousarray(array[:, :, ::-1])
+            if array.ndim == 3 and array.shape[2] >= 3
+            else array
+        )
+        return self.ocr_engine.recognize(bgr)
+
     def parse(self, path: Path, *, doc_id: str) -> DocumentIR:
         try:
             import pdfplumber
@@ -444,6 +491,30 @@ class PdfParser:
                     lines = group_lines(words)
                     width = float(page.width or 0.0) or 595.0
                     height = float(page.height or 0.0) or 842.0
+                    if not lines and self.ocr:
+                        # 扫描件：整页当一张图识别，落成一个 TEXT 块（bbox 取整页）
+                        ocr_text = self._ocr_page(path, number)
+                        if ocr_text.strip():
+                            pages.append(
+                                Page(
+                                    no=number,
+                                    width=width,
+                                    height=height,
+                                    blocks=[
+                                        Block(
+                                            id=f"p{number}-b0001",
+                                            type=BlockType.TEXT,
+                                            order=0,
+                                            role=Role.BODY,
+                                            content=ocr_text.strip(),
+                                            bbox=BBox(
+                                                page=number, x0=0.0, y0=0.0, x1=1.0, y1=1.0
+                                            ),
+                                        )
+                                    ],
+                                )
+                            )
+                            continue
                     pages.append(
                         Page(
                             no=number,
@@ -464,7 +535,8 @@ class PdfParser:
         if not any(page.blocks for page in pages):
             raise ParseError(
                 "empty_text_layer",
-                f"{path.name} 没有文本层（可能是扫描件；当前版本不支持 OCR）",
+                f"{path.name} 没有文本层（可能是扫描件）。"
+                "扫描件请加 --ocr（本地 RapidOCR），或改用 --parser docling --ocr。",
             )
 
         demote_repeated_margins(pages)
