@@ -120,11 +120,73 @@ def _truncate(text: str, budget: int) -> str:
     return truncate_tokens(text or "", max(1, budget))
 
 
+_SENTENCE_SPLIT = re.compile(r"(?<=[。！？；!?;\n])")
+
+
+def _query_grams(query: str) -> set[str]:
+    """查询的字符二元组，用来挑"跟问题有关"的句子；不依赖分词与语料。"""
+    compact = re.sub(r"\s+", "", query or "")
+    if len(compact) < 2:
+        return {compact} if compact else set()
+    return {compact[i : i + 2] for i in range(len(compact) - 1)}
+
+
+def _select_relevant(text: str, budget: int, query: str) -> str:
+    """把超预算的证据压到预算内，但**不是掐头**。
+
+    长块里"答案句"未必在开头。纯截断会把它整句丢掉，判定器于是判"证据不足"——
+    实测《刑法》第二十条（正当防卫）就丢在 695 字块的第 426 字处。
+
+    规则：按句切分 → 与问题的字符重叠度高的句子优先保留 → 仍有余量再用开头句子补足，
+    并保留块的第一个句子（通常含章节/条号）。纯文本统计，不看语料。
+    """
+    if estimate_tokens(text) <= budget:
+        return text
+
+    sentences = [s for s in _SENTENCE_SPLIT.split(text) if s.strip()]
+    if len(sentences) <= 1:
+        return _truncate(text, budget)
+
+    grams = _query_grams(query)
+    scored = []
+    for index, sentence in enumerate(sentences):
+        compact = re.sub(r"\s+", "", sentence)
+        overlap = sum(
+            1 for i in range(max(0, len(compact) - 1)) if compact[i : i + 2] in grams
+        )
+        scored.append((overlap, index, sentence))
+
+    kept: list[int] = [0]
+    used = estimate_tokens(sentences[0])
+    partial: str | None = None
+    for overlap, index, sentence in sorted(scored, key=lambda x: (-x[0], x[1])):
+        if index in kept or overlap <= 0:
+            continue
+        cost = estimate_tokens(sentence)
+        if used + cost > budget:
+            # 最高分的句子放不下时截断它，而不是跳过——否则会把答案句换成次相关句
+            room = budget - used
+            if partial is None and room >= 40:
+                partial = _truncate(sentence, room)
+            continue
+        kept.append(index)
+        used += cost
+    if len(kept) == 1:
+        return partial or _truncate(text, budget)
+
+    kept.sort()
+    body = "…".join(sentences[index] for index in kept)
+    if partial:
+        body = f"{body}…{partial}"
+    return body
+
+
 def _format_evidence(
     evidence: list[Evidence],
     *,
     max_items: int = 8,
     budget_tokens: int = 3000,
+    query: str = "",
 ) -> str:
     """按总 token 预算格式化全部证据；子块优先，父块只补剩余预算。"""
     items = evidence[:max_items]
@@ -138,7 +200,9 @@ def _format_evidence(
         locator = f"｜页：{item.page_from}-{item.page_to}" if item.page_to >= 1 else ""
         header = f"[{index}] 章节：{section}{locator}\n"
         body_budget = max(60, per_item - estimate_tokens(header))
-        body = _truncate(item.text.strip().replace("\n", " "), body_budget)
+        body = _select_relevant(
+            item.text.strip().replace("\n", " "), body_budget, query
+        )
         remaining = budget_tokens - used - estimate_tokens(header) - estimate_tokens(body)
         parent = (item.parent_text or "").strip().replace("\n", " ")
         if parent and remaining > 80:
@@ -244,6 +308,7 @@ def judge_answerability(
                             evidence,
                             max_items=max_items,
                             budget_tokens=budget_tokens,
+                            query=query,
                         ),
                     ),
                 },
