@@ -2,6 +2,28 @@
 
 ## 未发布
 
+### 引用可以回到原文了
+
+此前引用只能给出 `chunk_id` 和页码；无分页文档（docx/纯文本）页码恒为 1，等于没有定位；
+也没有任何命令能把一条引用还原成原文。
+
+- `Citation` 增加 `section_path`（`Evidence` 早就算好了，只是没透传），答案里能显示
+  「第二编 分则 > 第四章 侵犯公民人身权利、民主权利罪」；
+- `rag.chunks` 增加 `char_start` / `char_end`（迁移 `0011`，**页内偏移**，与 ADR-0005 的
+  locator 同一定义）；只对单页块填充，跨页块留 NULL；旧数据不回填（原始页文本未留存）；
+- 新增 `tracerag source <chunk_id> [--context N]` 与 `GET /v1/chunks/{chunk_id}`：
+  返回正文 + 章节/页码/字符区间 + 前后兄弟块；
+- `source_uri` 改存**相对路径**（不在工作目录下时只存文件名），绝对路径仍在
+  `source_original_uri`。换机器后引用仍能指向同一个逻辑位置。
+
+实测（《刑法》docx，`doc_1a768010cdecde59:v1:00158`）：
+
+```
+location.section_path: ["第二编  分 则", "第四章  侵犯公民人身权利、民主权利罪"]
+location.char_start/end: 38661 / 39232
+document.source_uri: .local\corpus-law\中华人民共和国刑法_20201226.docx
+```
+
 ### BM25 词法召回（默认关闭）
 
 `Evidence.lex_score` 一直存在但从未使用——向量召回对编号、代号、专有名词这类字面匹配

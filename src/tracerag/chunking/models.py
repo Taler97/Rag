@@ -29,6 +29,9 @@ class Chunk(BaseModel):
     )
     page_from: int
     page_to: int
+    # 页内字符区间（仅单页块）；跨页块为 None。与 ADR-0005 的 locator 同一定义。
+    char_start: int | None = None
+    char_end: int | None = None
     block_ids: list[str] = Field(default_factory=list)
     token_count: int = Field(ge=1)
     is_parent: bool = False

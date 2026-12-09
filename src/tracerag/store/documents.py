@@ -40,6 +40,77 @@ def get_active_spec(conn: Connection[dict]) -> str | None:
     return str(row["spec_id"]) if row else None
 
 
+def get_chunk_source(
+    conn: Connection[dict], chunk_id: str, *, context: int = 1
+) -> dict[str, Any] | None:
+    """把一条引用还原成"原文 + 位置 + 上下文"，供 CLI 与 API 共用。
+
+    ``context`` 是前后各取几个兄弟块（按 idx），用于在命令行里看清上下文；
+    不依赖原始文件是否还在磁盘上——正文一直在库里。
+    """
+    row = conn.execute(
+        """
+        SELECT c.chunk_id, c.doc_id, c.idx, c.chunk_type, c.text, c.section_path,
+               c.page_from, c.page_to, c.char_start, c.char_end, c.is_parent,
+               c.parent_id, d.title, d.source_uri, d.page_count, d.parser_id
+        FROM rag.chunks c
+        JOIN rag.documents d ON d.doc_id = c.doc_id
+        WHERE c.chunk_id = %s
+        """,
+        (chunk_id,),
+    ).fetchone()
+    if row is None:
+        return None
+
+    neighbours: list[dict[str, Any]] = []
+    span = max(0, int(context))
+    if span:
+        rows = conn.execute(
+            """
+            SELECT chunk_id, idx, text
+            FROM rag.chunks
+            WHERE doc_id = %s AND NOT is_parent AND idx BETWEEN %s AND %s
+              AND chunk_id <> %s
+            ORDER BY idx
+            """,
+            (
+                row["doc_id"],
+                int(row["idx"]) - span,
+                int(row["idx"]) + span,
+                chunk_id,
+            ),
+        ).fetchall()
+        neighbours = [
+            {"chunk_id": str(item["chunk_id"]), "idx": int(item["idx"]), "text": item["text"]}
+            for item in rows
+        ]
+
+    return {
+        "chunk_id": str(row["chunk_id"]),
+        "doc_id": str(row["doc_id"]),
+        "idx": int(row["idx"]),
+        "chunk_type": str(row["chunk_type"]),
+        "is_parent": bool(row["is_parent"]),
+        "parent_id": str(row["parent_id"]) if row["parent_id"] else None,
+        "text": str(row["text"]),
+        "document": {
+            "title": row["title"],
+            "source_uri": row["source_uri"],
+            "page_count": int(row["page_count"]),
+            "parser_id": row["parser_id"],
+        },
+        # 位置：section_path 对所有格式都有意义；页码与字符区间只对有分页/偏移的块存在
+        "location": {
+            "section_path": [str(x) for x in (row["section_path"] or [])],
+            "page_from": int(row["page_from"]),
+            "page_to": int(row["page_to"]),
+            "char_start": int(row["char_start"]) if row["char_start"] is not None else None,
+            "char_end": int(row["char_end"]) if row["char_end"] is not None else None,
+        },
+        "context": neighbours,
+    }
+
+
 def list_documents(
     conn: Connection[dict], *, limit: int = 50, include_deleted: bool = False
 ) -> list[dict[str, Any]]:
@@ -182,6 +253,8 @@ def replace_document(
                 chunk.section_path,
                 chunk.page_from,
                 chunk.page_to,
+                chunk.char_start,
+                chunk.char_end,
                 chunk.token_count,
                 chunk.is_parent,
                 chunk.parent_id,
@@ -196,10 +269,11 @@ def replace_document(
                 """
                 INSERT INTO rag.chunks (
                     chunk_id, doc_id, doc_version, idx, chunk_type, text, section_path,
-                    page_from, page_to, token_count, is_parent, parent_id, meta,
-                    chunker_version, chunk_params
+                    page_from, page_to, char_start, char_end, token_count, is_parent,
+                    parent_id, meta, chunker_version, chunk_params
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s)
                 """,
                 chunk_rows,
             )
@@ -255,6 +329,11 @@ __all__ = [
     "ensure_spec",
     "get_active_index_version",
     "get_active_spec",
+    "get_chunk_source",
+    "list_documents",
+    "get_document",
+    "soft_delete_documents",
+    "restore_documents",
     "replace_document",
     "set_active_spec",
 ]
