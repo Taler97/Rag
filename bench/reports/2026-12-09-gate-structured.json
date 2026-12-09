@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "date": "2026-12-09",
+  "change": "可答性闸门结构化判定 + 策略层（PR #49）",
+  "datasets": {
+    "l2": {
+      "name": "l2_combined_317_v2",
+      "file": ".local/l2_combined_317_v2.jsonl",
+      "n": 315,
+      "positives": 169,
+      "negatives": 146,
+      "sample_sha1": "ffe655fd01b9",
+      "note": "5 条 formal 标签于 2026-12-09 修正"
+    },
+    "l3": {
+      "name": "rgb_zh_fact_reconstructed",
+      "file": "bench/datasets/rgb_zh_fact_reconstructed.jsonl",
+      "n": 100,
+      "sample_sha1": "d284e1922d2c"
+    }
+  },
+  "runs": {
+    "l2_hybrid_old": {
+      "config_version": "c-ecf9b83140",
+      "index_version": "idx-qwen3-embedding-0.6b@1024@v1",
+      "auc": 0.881,
+      "accept_rate": 0.9231,
+      "leak_rate": 0.4589
+    },
+    "l2_hybrid_structured": {
+      "config_version": "c-ecf9b83140",
+      "index_version": "idx-qwen3-embedding-0.6b@1024@v1",
+      "auc": 0.9491,
+      "accept_rate": 0.9408,
+      "leak_rate": 0.1575
+    },
+    "l2_dashscope_old": {
+      "config_version": "c-1c4261a41a",
+      "index_version": "idx-text-embedding-v4@1024@v1-structure-v1-2.151.1",
+      "auc": 0.8935,
+      "accept_rate": 0.8639,
+      "leak_rate": 0.1507
+    },
+    "l2_dashscope_structured": {
+      "config_version": "c-1c4261a41a",
+      "index_version": "idx-text-embedding-v4@1024@v1-structure-v1-2.151.1",
+      "auc": 0.9088,
+      "accept_rate": 0.858,
+      "leak_rate": 0.0822,
+      "degraded": 1
+    },
+    "l3_hybrid_old": {
+      "config_version": "c-8f7fab95ba",
+      "index_version": "idx-qwen3-embedding-0.6b@1024@v1",
+      "answer_accuracy": 0.78,
+      "refused": 0
+    },
+    "l3_hybrid_before_fix": {
+      "config_version": "c-8f7fab95ba",
+      "index_version": "idx-qwen3-embedding-0.6b@1024@v1",
+      "answer_accuracy": 0.65,
+      "refused": 19
+    },
+    "l3_hybrid_after_fix": {
+      "config_version": "c-8f7fab95ba",
+      "index_version": "idx-qwen3-embedding-0.6b@1024@v1",
+      "answer_accuracy": 0.75,
+      "refused": 3
+    }
+  },
+  "paired": {
+    "l2_hybrid": {
+      "auc_delta": 0.0681,
+      "accept_delta": 0.0177,
+      "leak_delta": -0.3014
+    },
+    "l2_dashscope": {
+      "auc_delta": 0.0153,
+      "accept_delta": -0.0059,
+      "leak_delta": -0.0685
+    },
+    "l3_old_vs_before_fix": {
+      "accuracy_delta": -0.13,
+      "mcnemar_p": 0.0072
+    },
+    "l3_before_vs_after_fix": {
+      "accuracy_delta": 0.1,
+      "mcnemar_p": 0.0309
+    },
+    "l3_old_vs_after_fix": {
+      "accuracy_delta": -0.03,
+      "mcnemar_p": 0.5488
+    }
+  },
+  "conclusion": "结构化闸门在 L2 同栈显著降低漏过；L3 修复空 missing 误拒后与旧闸门持平。默认 partial_min_coverage=0，0.4/0.6 未采纳。"
+}
