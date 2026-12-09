@@ -38,6 +38,9 @@
 
 ### 部署
 
+- **迁移器加固**：并发跑迁移时用 PostgreSQL 会话级 advisory lock 串行化（等不到锁
+  在 30s 后明确报错，不硬闯）；`schema_migrations` 记录每个已应用文件的 sha256，
+  文件内容变了就报错停下——"迁移只增不改"终于有机器校验，而不只是写在 CONTRIBUTING 里。
 - **CI 新增冷启动门禁**：干净 runner 上用离线覆盖层起全栈 → 导入 `docs/` →
   断言 `/v1/query` 返回 200、引用非空。上线即抓到两个本地测不出来的 bug
   （缺 LLM key 时 `query` 启动退出、装成 wheel 后 `migrations/` 定位错误）。

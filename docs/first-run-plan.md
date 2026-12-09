@@ -19,6 +19,7 @@
 | P2 网关限流 | **完成** | 令牌桶 + `429`/`Retry-After`，鉴权先于限流 |
 | P2 离线 profile | **完成** | `docker-compose.demo.yml`（hash embedding + echo 生成器） |
 | P2 OpenAI 兼容 | **未做** | 按 D3 决定放 `examples/` 薄适配 |
+| 迁移器加固 | **完成** | 会话级 advisory lock 串行化并发迁移；记录每个已应用文件的 sha256，历史文件被改直接报错（见 `store/migrate.py`） |
 | P3 用下去 | **未开始** | 逐项提案 |
 
 ---
@@ -234,7 +235,7 @@ python -c "from openai import OpenAI; print(OpenAI(base_url='http://127.0.0.1:80
 | 项 | 做什么 | 工时 | 关键约束 |
 |---|---|---|---|
 | P3-1 文档生命周期 | `tracerag documents list / delete / reindex`；删除走软删，复用**已有** `documents.status` 列（`'deleted'`）+ 检索侧排除，不物理删（保留 trace 可回查） | 2 | 复用蓝绿机制；`status` 列已存在于 `0001_init.sql:35`，不需要新列 |
-| P3-2 闸门可解释 | 响应新增 `explain`（为什么这次是 `partial`）：`main` 上判定器抛异常/JSON 解析失败会退回 `partial` 照答（`answer/gate.py:85-90`），但响应只有 `missing_facts`，没有"判定器挂了"这个区分 | 1.5 | 改闸门行为必须附评测报告（CONTRIBUTING §5）。`degraded` 标志与 `degraded_action` 策略在未合并的 `feat/answerability-gate` 分支上，本计划不假设它已在 `main` |
+| P3-2 闸门可解释 | 结构化判定与策略层已合并（#49 + [ADR-0011](adr/0011-structured-answerability-gate.md)）：`gate.degraded`、`required/covered/missing_facts` 都在响应里。剩下两件——① 新增 `explain` 把判决翻译成人话；② 决定判定器不可用时默认照答还是默认拒答 | 1 | ② 改的是在线行为，按 CONTRIBUTING §5 必须附 L2 评测报告；① 纯表述，可先做 |
 | P3-3 成本护栏 | 把"按调用方的日预算/次数"做成 query 侧通用能力，配置默认关闭（`quota.enabled: false`），新增 `migrations/0011_quota.sql`（序号顺延，见 P1-6） | 1.5 | **不许把 `demo/` BFF 搬进仓库**（AGENTS.md 第 1 条）；`src/tracerag/demosite/quota.py` 属产品代码，可复用逻辑但不得引入 BFF |
 | P3-4 可观测 | gateway 暴露 `GET /metrics`（Prometheus 文本格式：请求数、延迟直方图、429 计数、闸门分布、`cost_cny` 累计）；`query` 暴露 `/metrics`；新增 `deploy/alerts.yml`（不含凭据） | 1.5 | 作者自认"外部告警待做"，这是补它的最小闭环 |
 | P3-5 首答引导 | 新增单文件 `docs/quickstart-15min.md` 作为唯一主线；把 `docs/development-guide.md`（90KB）明确标注为"给贡献者"，README 顶部只留主线链接 | 1 | 直接解决"19 份文档、90KB 开发指南"的信息过载 |
