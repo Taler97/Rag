@@ -41,7 +41,7 @@ dev = [
 ]
 # PDF 解析：pdfplumber 走 pdfminer.six，MIT/BSD，纯 CPU，覆盖有文本层的 PDF。
 # 表格/复杂版面/双栏更复杂时用 docling（可选，带 torch，体积大）。
-ingest = ["pdfplumber>=0.11"]
+ingest = ["pdfplumber>=0.11", "python-docx>=1.1"]
 docling = ["docling>=2.151.1"]
 # 扫描件 OCR：本地 RapidOCR（onnxruntime，无 torch）+ 页面渲染。
 ocr = ["rapidocr-onnxruntime>=1.3", "pypdfium2>=4"]

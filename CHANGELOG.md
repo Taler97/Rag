@@ -2,6 +2,24 @@
 
 ## 未发布
 
+### Word（.docx）支持
+
+企业制度、合同模板、法务文档大量是 Word，而此前只支持 `.pdf` / `.md` / `.txt`，
+目录里的 `.docx` 会被静默跳过。
+
+- 新增 `ir/docx.py`：用 `python-docx` 直接读结构——`Heading N` / `标题 N` 样式映射成
+  `TITLE` + 层级，表格保留为二维行列（`TABLE`），其余段落为 `TEXT`；
+- 阅读顺序用 `document.element.body` 的子元素顺序还原：`paragraphs` 与 `tables` 是两个
+  独立集合，分开取会把表格全排到正文后面；
+- `.docx` 加入 `SUPPORTED_SUFFIXES`，`--parser docx` 可强制指定；能力声明为
+  `text_layer` + `tables`；
+- `[ingest]` extra 增加 `python-docx`（纯 Python，无原生依赖）。
+
+docx 没有分页概念：`page_count=1`，页面尺寸取 A4 占位；图片与页眉页脚不进入 IR。
+
+实测：一份含两章、四条、一张 3×3 表格的制度文件 → 8 个块 / 5 个 chunk，
+标题层级与表格行列都正确。
+
 ### 金标冷启动（gold bootstrap）
 
 新用户注入语料后手上没有任何 qrels，而所有评测命令（`eval-l1` / `eval-l2` / `probe`）
