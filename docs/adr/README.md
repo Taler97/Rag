@@ -15,6 +15,7 @@
 | [0008](0008-four-services.md) | 4 服务：Go Gateway + Query / Ingest / Eval | 已采纳 |
 | [0009](0009-defer-message-queue.md) | 延后消息队列，保留 JobQueue 端口 | 已采纳 |
 | [0010](0010-local-first-serving.md) | 本地优先的模型部署；云端仅用于基线校准 | 已采纳 |
+| [0011](0011-structured-answerability-gate.md) | 结构化可答性判定 + 策略层 | 已采纳 |
 
 模板：
 
