@@ -222,11 +222,16 @@ def _cmd_ingest_ir(args: argparse.Namespace) -> int:
 
 def _collect_ingest_inputs(
     paths: list[str], *, pattern: str | None, limit: int | None
-) -> list[Path]:
-    """展开目录、按扩展名过滤、去重；保持稳定的输入顺序。"""
+) -> tuple[list[Path], dict[str, int]]:
+    """展开目录、按扩展名过滤、去重；保持稳定的输入顺序。
+
+    返回 ``(可入库文件, 被跳过的扩展名计数)``。跳过计数是给用户看的：
+    目录里混着 ``.doc``/``.html`` 时，静默丢弃会让人以为全都入库了。
+    """
     supported = SUPPORTED_SUFFIXES
     found: list[Path] = []
     missing: list[str] = []
+    skipped: dict[str, int] = {}
     for raw in paths:
         path = Path(raw)
         if path.is_dir():
@@ -244,13 +249,15 @@ def _collect_ingest_inputs(
     seen: set[Path] = set()
     for item in found:
         if item.suffix.lower() not in supported:
+            key = item.suffix.lower() or "(无扩展名)"
+            skipped[key] = skipped.get(key, 0) + 1
             continue
         resolved = item.resolve()
         if resolved in seen:
             continue
         seen.add(resolved)
         unique.append(item)
-    return unique[:limit] if limit else unique
+    return (unique[:limit] if limit else unique), skipped
 
 
 def _ingest_doc_id(path: Path) -> str:
@@ -267,10 +274,19 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     """端到端入库：文件/目录 → 解析 → 切块 → 向量 → 探针 → 激活。"""
     settings = _settings(args)
     try:
-        files = _collect_ingest_inputs(args.paths, pattern=args.glob, limit=args.limit)
+        files, unsupported = _collect_ingest_inputs(
+            args.paths, pattern=args.glob, limit=args.limit
+        )
     except FileNotFoundError as exc:
         print(str(exc), file=sys.stderr)
         return 2
+    if unsupported:
+        detail = ", ".join(f"{ext}×{count}" for ext, count in sorted(unsupported.items()))
+        print(
+            f"跳过 {sum(unsupported.values())} 个不支持的文件（{detail}）；"
+            f"当前支持 {sorted(SUPPORTED_SUFFIXES)}",
+            file=sys.stderr,
+        )
     if not files:
         print(
             f"没有找到可入库的文件（支持 {sorted(SUPPORTED_SUFFIXES)}）",
@@ -321,6 +337,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
                     "total": len(files),
                     "parsed": len(parsed),
                     "failed": len(errors),
+                    "skipped_unsupported": unsupported,
                     "documents": preview,
                     "errors": errors,
                 }
@@ -407,6 +424,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
                 "parsed": len(parsed),
                 "ingested": len(new_doc_ids),
                 "skipped": skipped,
+                "skipped_unsupported": unsupported,
                 "failed": len(errors),
                 "documents": documents,
                 "errors": errors,

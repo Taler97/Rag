@@ -43,6 +43,24 @@ def test_dry_run_does_not_touch_database(
     payload = json.loads(capsys.readouterr().out)
     assert payload["dry_run"] is True
     assert payload["total"] == 2
+
+
+def test_unsupported_files_are_reported_not_silent(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """目录里混着不支持的格式时，必须告诉用户被跳过了多少、都是什么。"""
+    docs = _write_corpus(tmp_path)
+    (docs / "旧格式.doc").write_bytes(b"\xd0\xcf\x11\xe0")
+    (docs / "网页.html").write_text("<p>x</p>", encoding="utf-8")
+
+    code = main(["ingest", str(docs), "--dry-run"])
+
+    assert code == 0
+    captured = capsys.readouterr()
+    payload = json.loads(captured.out)
+    assert payload["skipped_unsupported"] == {".doc": 1, ".html": 1}
+    assert "跳过 2 个" in captured.err
+    assert ".doc" in captured.err
     assert payload["parsed"] == 2
     assert payload["failed"] == 0
     assert all(item["chunks"] >= 1 for item in payload["documents"])
