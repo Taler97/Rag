@@ -19,8 +19,8 @@
 ## 2. 方式一：本地开发
 
 ```bash
-git clone https://github.com/Taler97/Rag.git
-cd Rag
+git clone https://github.com/Taler97/traceRag.git
+cd traceRag
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev,ingest]"
@@ -89,8 +89,8 @@ python -m uvicorn tracerag.eval.api:app --host 127.0.0.1 --port 8083
 ## 3. 方式二：Docker Compose（推荐）
 
 ```bash
-git clone https://github.com/Taler97/Rag.git
-cd Rag
+git clone https://github.com/Taler97/traceRag.git
+cd traceRag
 python scripts/gen_env.py          # 从 .env.example 生成 .env，填入随机密钥
 docker compose up -d --build
 ```

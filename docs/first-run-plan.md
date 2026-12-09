@@ -311,7 +311,7 @@ P0 的四个 bug 全部会被这两级抓住：**G1 抓 1（解析失败）和 2
 
 ```bash
 # 干净机器，从零到问出带引用的答案
-git clone <repo> && cd Rag
+git clone <repo> && cd traceRag
 cp .env.example .env
 printf 'GATEWAY_API_KEY=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" >> .env
 docker compose up -d --build

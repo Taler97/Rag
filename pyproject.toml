@@ -26,10 +26,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Taler97/Rag"
-Documentation = "https://github.com/Taler97/Rag/tree/main/docs"
-Issues = "https://github.com/Taler97/Rag/issues"
-Changelog = "https://github.com/Taler97/Rag/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Taler97/traceRag"
+Documentation = "https://github.com/Taler97/traceRag/tree/main/docs"
+Issues = "https://github.com/Taler97/traceRag/issues"
+Changelog = "https://github.com/Taler97/traceRag/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
