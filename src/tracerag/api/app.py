@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from pathlib import Path
 from time import perf_counter
 from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from tracerag.answer import (
@@ -52,6 +55,8 @@ class QueryRequest(BaseModel):
     query: str = Field(min_length=1)
     top_k: int | None = Field(default=None, ge=1, le=50)
     session_id: str | None = None
+    #: 只在指定文档内检索；空表示全库。
+    doc_ids: list[str] | None = None
 
 
 class CitationCheckOut(BaseModel):
@@ -73,6 +78,7 @@ class QueryResponse(BaseModel):
     support: AnswerSupport | None = None
     evidence: list[Evidence]
     latency_ms: dict[str, float]
+    cost_cny: float = 0.0
 
 
 class FeedbackRequest(BaseModel):
@@ -149,6 +155,23 @@ def query(
                         settings.canary.treatment_rerank_fusion
                     )
         started = perf_counter()
+        doc_ids = body.doc_ids or None
+        if doc_ids:
+            unique = list(dict.fromkeys(doc_ids))
+            if len(unique) > 50:
+                raise HTTPException(status_code=422, detail="doc_ids 最多 50 个")
+            known = conn.execute(
+                """
+                SELECT count(*)::int AS n
+                  FROM rag.documents
+                 WHERE doc_id = ANY(%s)
+                   AND coalesce(status, '') <> 'archived'
+                """,
+                (unique,),
+            ).fetchone()
+            if known is None or int(known["n"]) != len(unique):
+                raise HTTPException(status_code=422, detail="doc_ids 包含不存在或已下架的文档")
+            doc_ids = unique
         retrieval = retrieve(
             conn,
             query=body.query,
@@ -156,6 +179,7 @@ def query(
             reranker=reranker,
             settings=settings,
             top_k=body.top_k,
+            doc_ids=doc_ids,
         )
         evidence = retrieval.evidence
         retrieval_latency = retrieval.latency_ms
@@ -216,6 +240,7 @@ def query(
             "support_ms": round((support_ended - support_started) * 1000, 2),
             "total_ms": round((support_ended - started) * 1000, 2),
         }
+        cost_cny = _cost_cny(settings, gate_usage, answer_usage)
         trace = TraceRecord(
             request_id=request_id,
             session_id=body.session_id,
@@ -257,7 +282,7 @@ def query(
             citations=citations,
             support=support,
             latency_ms=latency,
-            cost_cny=_cost_cny(settings, gate_usage, answer_usage),
+            cost_cny=cost_cny,
         )
         write_trace(conn, trace)
         conn.commit()
@@ -287,6 +312,7 @@ def query(
         support=support,
         evidence=evidence,
         latency_ms=latency,
+        cost_cny=cost_cny,
     )
 
 
@@ -359,9 +385,12 @@ def documents() -> list[dict[str, object]]:
         rows = conn.execute(
             """
             SELECT d.doc_id,
+                   d.title,
                    d.source_uri,
                    d.source_original_uri,
+                   d.mime,
                    d.page_count,
+                   d.created_at,
                    count(c.chunk_id)::int AS chunks,
                    (SELECT left(c2.text, 180)
                       FROM rag.chunks c2
@@ -370,7 +399,9 @@ def documents() -> list[dict[str, object]]:
                      LIMIT 1) AS preview
               FROM rag.documents d
               LEFT JOIN rag.chunks c ON c.doc_id = d.doc_id
-             GROUP BY d.doc_id, d.source_uri, d.source_original_uri, d.page_count
+             WHERE coalesce(d.status, '') <> 'archived'
+             GROUP BY d.doc_id, d.title, d.source_uri, d.source_original_uri, d.mime,
+                      d.page_count, d.created_at
              ORDER BY d.source_uri
             """
         ).fetchall()
@@ -384,7 +415,7 @@ def document(doc_id: str) -> dict[str, object]:
     with connect(settings.database.dsn) as conn:
         doc = conn.execute(
             """
-            SELECT doc_id, source_uri, source_original_uri, page_count, mime,
+            SELECT doc_id, title, source_uri, source_original_uri, page_count, mime,
                    parser_id, parser_version, created_at
               FROM rag.documents
              WHERE doc_id = %s
@@ -403,3 +434,59 @@ def document(doc_id: str) -> dict[str, object]:
             (doc_id,),
         ).fetchall()
     return {"document": dict(doc), "chunks": [dict(row) for row in chunks]}
+
+
+_DOC_ID_RE = re.compile(r"doc_[0-9a-fA-F]{6,32}")
+_SUFFIX_BY_MIME = {
+    "application/pdf": ".pdf",
+    "text/markdown": ".md",
+    "text/plain": ".txt",
+}
+_UNSAFE_FILENAME = re.compile(r'[\\/:*?"<>|\r\n]+')
+
+
+def _safe_source(root: Path, doc_id: str) -> Path | None:
+    """只在 ``<root>/<doc_id>.pdf`` 与 ``<root>/<doc_id>/source/*`` 里找原文。"""
+    candidates = [root / f"{doc_id}.pdf"]
+    archived = root / doc_id / "source"
+    if archived.is_dir():
+        candidates.extend(sorted(p for p in archived.iterdir() if p.is_file()))
+    resolved_root = root.resolve()
+    for path in candidates:
+        try:
+            resolved = path.resolve()
+        except OSError:
+            continue
+        if resolved.is_file() and resolved.is_relative_to(resolved_root):
+            return resolved
+    return None
+
+
+def _download_name(title: str, path: Path, mime: str | None) -> str:
+    stem = _UNSAFE_FILENAME.sub(" ", title or path.stem).strip()[:80] or path.stem
+    suffix = _SUFFIX_BY_MIME.get((mime or "").lower()) or path.suffix or ".bin"
+    return f"{stem}{suffix}"
+
+
+@app.get("/v1/documents/{doc_id}/file")
+def document_file(doc_id: str) -> FileResponse:
+    """下载原文；文件名用文档标题，不暴露 doc_id。"""
+    if not _DOC_ID_RE.fullmatch(doc_id):
+        raise HTTPException(status_code=404, detail="document not found")
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        doc = conn.execute(
+            "SELECT doc_id, title, mime FROM rag.documents WHERE doc_id = %s",
+            (doc_id,),
+        ).fetchone()
+    if doc is None:
+        raise HTTPException(status_code=404, detail="document not found")
+    path = _safe_source(settings.storage.root, doc_id)
+    if path is None:
+        raise HTTPException(status_code=404, detail="原文未归档")
+    return FileResponse(
+        path,
+        media_type=str(doc["mime"] or "application/octet-stream"),
+        filename=_download_name(str(doc["title"] or ""), path, doc["mime"]),
+        content_disposition_type="attachment",
+    )

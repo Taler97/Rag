@@ -27,6 +27,7 @@ from tracerag.answer import (
 )
 from tracerag.core.config import Settings, load_settings
 from tracerag.core.contracts import Citation
+from tracerag.demosite.titles import backfill_titles
 from tracerag.eval.attribution import attribute_trace
 from tracerag.eval.attribution_deep import attribute_trace_deep
 from tracerag.eval.compare import run as run_report_compare
@@ -304,6 +305,19 @@ def _cmd_search(args: argparse.Namespace) -> int:
             f"p{item.page_from}-{item.page_to} {section}"
         )
         print(f"   {item.text[:160].replace(chr(10), ' ')}")
+    return 0
+
+
+def _cmd_retitle(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    migrate(dsn)
+    conn = connect(dsn)
+    try:
+        results = backfill_titles(conn, dry_run=bool(args.dry_run))
+    finally:
+        conn.close()
+    print(_dump({"count": len(results), "dry_run": bool(args.dry_run), "items": results}))
     return 0
 
 
@@ -1909,6 +1923,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("--json", action="store_true")
     p_search.add_argument("--dsn", default=None)
     p_search.set_defaults(func=_cmd_search)
+
+    p_retitle = sub.add_parser("retitle", help="按正文推导文档展示名（doc_id 不变）")
+    p_retitle.add_argument("--dsn", default=None)
+    p_retitle.add_argument("--config", default=None)
+    p_retitle.add_argument("--dry-run", action="store_true")
+    p_retitle.set_defaults(func=_cmd_retitle)
 
     p_eval_l1 = sub.add_parser("eval-l1", help="用旧 queries.jsonl 复现 L1 指标")
     p_eval_l1.add_argument("--queries", required=True)
