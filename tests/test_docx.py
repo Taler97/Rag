@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from tracerag.ir.docx import structural_heading_level
 from tracerag.ir.models import BlockType, Role
 from tracerag.ir.parser import DOCX_SUFFIXES, SUPPORTED_SUFFIXES, ParseError, parse_file
 
@@ -93,3 +94,33 @@ def test_docx_table_block_has_body_role(tmp_path: Path) -> None:
 
     table = next(b for b in ir.pages[0].blocks if b.type is BlockType.TABLE)
     assert table.role is Role.BODY
+
+
+def test_structural_heading_without_word_style() -> None:
+    """真实文档里大量标题既不用 Heading 样式也不加粗（实测《刑法》1290 段全是 Normal）。"""
+    assert structural_heading_level("第三编　附　则") == 1
+    assert structural_heading_level("第一章　总　则") == 2
+    assert structural_heading_level("第二节 犯罪的预备、未遂和中止") == 3
+
+
+def test_structural_heading_rejects_sentences() -> None:
+    assert structural_heading_level("第一章规定了适用范围，应严格执行。") is None
+    assert structural_heading_level("本法自公布之日起施行") is None
+    assert structural_heading_level("第一章" + "。" * 30) is None
+
+
+def test_plain_paragraph_headings_become_titles(tmp_path: Path) -> None:
+    docx = pytest.importorskip("docx")
+    document = docx.Document()
+    document.add_paragraph("第一编　总　则")
+    document.add_paragraph("第一章　任务和基本原则")
+    document.add_paragraph("第一条　为了惩罚犯罪，保护人民，制定本法。")
+    path = tmp_path / "plain.docx"
+    document.save(str(path))
+
+    ir = parse_file(path, doc_id="doc_docx6")
+
+    blocks = ir.pages[0].blocks
+    assert blocks[0].type is BlockType.TITLE and blocks[0].level == 1
+    assert blocks[1].type is BlockType.TITLE and blocks[1].level == 2
+    assert blocks[2].type is BlockType.TEXT

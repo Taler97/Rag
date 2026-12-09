@@ -35,10 +35,40 @@ DOCX_CAPABILITIES = frozenset({"text_layer", "tables"})
 #: 兼容英文与中文 Word 的标题样式名。
 _HEADING_RE = re.compile(r"^(?:Heading|标题)\s*([1-6])$", re.IGNORECASE)
 
+#: 纯文本段落的**结构编号**：编/部分 → 1，章 → 2，节 → 3。
+#:
+#: 真实文档里大量标题既不用 Heading 样式、也不加粗，就是一行普通段落
+#: （实测《刑法》1290 段全是 Normal 样式，108 个"第X编/章/节"混在正文里）。
+#: 这里只用"编号 + 短行 + 不以句读结尾"这三个版式特征判断，不看语义，
+#: 属于结构层面的通用规则。
+_NUMBERING = r"第[〇零一二三四五六七八九十百千0-9]+"
+_SECTION_PATTERNS: tuple[tuple[re.Pattern[str], int], ...] = (
+    (re.compile(rf"^{_NUMBERING}(?:编|部分)\s"), 1),
+    (re.compile(rf"^{_NUMBERING}章\s*"), 2),
+    (re.compile(rf"^{_NUMBERING}节\s*"), 3),
+)
+#: 超过这个长度就不当标题看（正文里引用"第一章"的句子通常更长）。
+_MAX_HEADING_CHARS = 40
+#: 以这些标点结尾说明是一句话，不是标题。
+_SENTENCE_ENDINGS = ("。", "；", "，", "、", "：", ":", ";", ",")
+
 
 def _heading_level(style_name: str) -> int | None:
     match = _HEADING_RE.match((style_name or "").strip())
     return int(match.group(1)) if match else None
+
+
+def structural_heading_level(text: str) -> int | None:
+    """按版式判断一行普通段落是不是章节标题。"""
+    stripped = (text or "").strip()
+    if not stripped or len(stripped) > _MAX_HEADING_CHARS:
+        return None
+    if stripped.endswith(_SENTENCE_ENDINGS):
+        return None
+    for pattern, level in _SECTION_PATTERNS:
+        if pattern.match(stripped):
+            return level
+    return None
 
 
 class DocxParser:
@@ -86,6 +116,8 @@ class DocxParser:
                 if not text:
                     continue
                 level = _heading_level(paragraph.style.name if paragraph.style else "")
+                if level is None:
+                    level = structural_heading_level(text)
                 if level is not None:
                     add(
                         BlockType.TITLE,
@@ -127,4 +159,4 @@ class DocxParser:
         )
 
 
-__all__ = ["DOCX_CAPABILITIES", "DocxParser"]
+__all__ = ["DOCX_CAPABILITIES", "DocxParser", "structural_heading_level"]
