@@ -1,3 +1,6 @@
-:80 {
+# 只在 `docker compose --profile tls up -d` 时生效。
+# localhost 走 Caddy 内部 CA；换成真实域名后会自动申请 Let's Encrypt 证书。
+{$TRACERAG_DOMAIN:localhost} {
+	encode zstd gzip
 	reverse_proxy gateway:8080
 }

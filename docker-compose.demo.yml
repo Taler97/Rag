@@ -1,0 +1,23 @@
+# 离线冒烟覆盖层：不依赖任何模型服务或云 key。
+#
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+#
+# 用途：
+#   - CI 的冷启动门禁；
+#   - 新同事第一次跑，先确认"链路通"，再接真实模型。
+#
+# 注意：hash embedding 没有语义能力、echo 生成器不会真正作答。
+# 它能证明管道通，**不能**用来评估答案质量。
+
+services:
+  query:
+    environment:
+      TRACERAG_MODELS__LLM__PROVIDER: echo
+      TRACERAG_MODELS__EMBEDDING__PROVIDER: hash
+      TRACERAG_MODELS__RERANK__PROVIDER: none
+  ingest:
+    environment:
+      TRACERAG_MODELS__EMBEDDING__PROVIDER: hash
+  eval:
+    environment:
+      TRACERAG_MODELS__LLM__PROVIDER: echo
