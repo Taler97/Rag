@@ -110,3 +110,13 @@ def test_env_example_leaves_secrets_blank() -> None:
     for key in SECRET_KEYS:
         assert key in values, f".env.example 缺 {key}"
         assert values[key] == "", f".env.example 里 {key} 不应带可用默认值：{values[key]!r}"
+
+
+@pytest.mark.parametrize("service", ["query", "ingest", "eval", "auth"])
+def test_dockerfile_copies_migrations_before_install(service: str) -> None:
+    """wheel 的 force-include 在构建期就取 migrations/，COPY 晚了会 FileNotFoundError。"""
+    lines = (ROOT / "deploy" / f"Dockerfile.{service}").read_text(encoding="utf-8").splitlines()
+    install_at = next(i for i, line in enumerate(lines) if line.startswith("RUN pip install"))
+    copy_at = next(i for i, line in enumerate(lines) if line.startswith("COPY migrations"))
+
+    assert copy_at < install_at, f"Dockerfile.{service} 必须在 pip install 之前 COPY migrations"

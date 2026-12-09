@@ -4,8 +4,9 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY README.md LICENSE ./
 COPY src ./src
-RUN pip install --no-cache-dir .
+# 必须在 pip install 之前：wheel 的 force-include 会从这里取 migrations
 COPY migrations ./migrations
+RUN pip install --no-cache-dir .
 COPY config.example.yaml ./
 EXPOSE 8084
 CMD ["uvicorn", "tracerag.auth.api:app", "--host", "0.0.0.0", "--port", "8084"]
