@@ -11,6 +11,13 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# 私有资产（DSN / API key / 服务器信息）；只在 .git/info/exclude 里也放一份，
+# 避免打包工具读不到而把私有数据打进 sdist
+.local/
 
 # 运行产物与本地数据
 storage/

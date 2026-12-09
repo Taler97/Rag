@@ -83,6 +83,14 @@
 全量 lint / mypy / pytest —— 而不是只看 grep。
 `docs/development-guide.md` 的依赖清单同步改成实际使用的集合。
 
+### 打包卫生
+
+- **sdist 改为白名单**：此前 hatchling 按目录打包，而 `.local/`（含 DSN 与
+  API key）和 `resource.md` 只写在 `.git/info/exclude`（仅本地生效），打包工具
+  读不到——sdist 因此有 **112 MB** 且含私有资产。现只带 `src/`、`migrations/`、
+  `tests/`、`deploy/`、`gateway/` 与若干元数据文件，体积降到 **0.2 MB**。
+- README 的架构图改成绝对 URL：PyPI 不解析相对路径，否则页面是裂图。
+
 ### 未做（见 `docs/first-run-plan.md`）
 
 - 扫描件 OCR；docling 版面/表格解析器（`Parser` 端口已就位，可增量接入）。
