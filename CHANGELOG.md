@@ -47,6 +47,13 @@
 - 快速开始改为：`gen_env.py` → `docker compose up` → `tracerag ingest` → 网关提问。
 - 新增 `docs/first-run-plan.md`：这次补齐的完整计划、验收与未做项。
 
+### 依赖清理
+
+删掉声明了但从未被 import 的依赖：`tenacity`、`structlog`、`scikit-learn`、`ranx`、
+`pytest-asyncio`（连 `eval` extra 一并移除）。验证方式是先从虚拟环境卸载它们再跑
+全量 lint / mypy / pytest —— 而不是只看 grep。
+`docs/development-guide.md` 的依赖清单同步改成实际使用的集合。
+
 ### 未做（见 `docs/first-run-plan.md`）
 
 - 扫描件 OCR；docling 版面/表格解析器（`Parser` 端口已就位，可增量接入）。

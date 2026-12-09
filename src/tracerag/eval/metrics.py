@@ -1,7 +1,9 @@
 """检索指标：hit@k、recall@k、nDCG@k、MRR。
 
-只实现评测所需的最小集合；生产评测可换成 ranx / pytrec_eval，
-函数签名保持不变。
+只实现评测所需的最小集合，且**不引入评测框架**：ranx / pytrec_eval 会拖进
+numpy/pandas，而这里的输入是几千条 query 的字典列表，49 行足够。
+另有一个实务原因：换实现会改变既有 bench/reports 的可比性，而
+CONTRIBUTING 要求"改动前后同一数据集的关键指标对比"。
 """
 
 from __future__ import annotations

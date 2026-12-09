@@ -134,7 +134,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/v1/query \
 - [ ] **P05-3** 新增 `.github/workflows/release.yml`：`push tag v*` → `python -m build` → TestPyPI → PyPI，用 OIDC trusted publishing（不存 token secret）。
 - [ ] **P05-4** 打 tag `v0.1.0`，补 `CHANGELOG.md`。
 - [ ] **P05-5** 容器镜像打 tag：`ghcr.io/<owner>/tracerag-{gateway,query,ingest,eval}:0.1.0`，解决"用户锁不住版本"。
-- [ ] **P05-6** 干净 venv 验证 extras：`pip install 'tracerag[ingest]'` 与 `'tracerag[eval]'` 能装（docling 含 torch，体积需实测；若不可接受，见 P1 的"解析器拆包"决策）。
+- [ ] **P05-6** 干净 venv 验证 extras：`pip install 'tracerag[ingest]'` 能装（docling 含 torch，体积需实测；若不可接受，见 P1 的"解析器拆包"决策）。
 
 #### 验收
 
