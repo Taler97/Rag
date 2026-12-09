@@ -74,7 +74,7 @@
 ### 文档
 
 - 快速开始改为：`gen_env.py` → `docker compose up` → `tracerag ingest` → 网关提问。
-- 新增 `docs/first-run-plan.md`：这次补齐的完整计划、验收与未做项。
+- 文档只保留"用过就要读"的部分：阶段报告、调研笔记、过程计划不再入库（git 历史可查）。
 
 ### 依赖清理
 
@@ -91,7 +91,7 @@
   `tests/`、`deploy/`、`gateway/` 与若干元数据文件，体积降到 **0.2 MB**。
 - README 的架构图改成绝对 URL：PyPI 不解析相对路径，否则页面是裂图。
 
-### 未做（见 `docs/first-run-plan.md`）
+### 未做
 
 - 扫描件 OCR；docling 版面/表格解析器（`Parser` 端口已就位，可增量接入）。
 - 冷启动门禁 G2（ingest + query 的端到端 CI 断言）。
