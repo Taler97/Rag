@@ -158,6 +158,45 @@ def test_empty_document_is_rejected() -> None:
     assert excinfo.value.reason == "empty_text_layer"
 
 
+def test_item_with_multiple_provenance_creates_one_block() -> None:
+    """段落跨栏/跨页时 docling 会给多条 prov；按 prov 各建一块等于复制正文。"""
+    multi = SimpleNamespace(
+        text="跨栏段落正文",
+        label="text",
+        prov=[
+            prov(1, left=72, top=100, right=300, bottom=112),
+            prov(1, left=320, top=100, right=560, bottom=112),
+            prov(1, left=72, top=130, right=300, bottom=142),
+        ],
+    )
+    doc = doc_with(texts=[multi])
+
+    ir = to_document_ir(doc, doc_id="doc_docling9")
+
+    blocks = ir.pages[0].blocks
+    assert len(blocks) == 1
+    assert (blocks[0].content or "").count("跨栏段落正文") == 1
+
+
+def test_furniture_is_kept_when_iterate_items_skips_it() -> None:
+    """docling 的 iterate_items() 不返回页眉页脚，但它们对排除页码仍有用。"""
+    body = item("正文段落。", "text", top=200)
+    header = item("某刊 2024 年第 3 期", "page_header", top=10)
+
+    doc = SimpleNamespace(
+        pages={1: SimpleNamespace(size=SimpleNamespace(width=612.0, height=792.0))},
+        texts=[body, header],
+        tables=[],
+        iterate_items=lambda: [(body, 0)],
+    )
+
+    ir = to_document_ir(doc, doc_id="doc_docling10")
+
+    roles = {block.role.value for block in ir.pages[0].blocks}
+    assert "header" in roles
+    assert any("某刊" in (block.content or "") for block in ir.pages[0].blocks)
+
+
 def test_missing_docling_reports_install_hint(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

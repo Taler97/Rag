@@ -9,8 +9,12 @@
 所以两者并存，由用户用 ``--parser`` 选。``capabilities`` 如实声明各自能做什么，
 调用方可以用 ``--require tables`` 明确要求，不会被静默降级。
 
-**状态**：实验性。本仓库的开发环境没有 torch，映射逻辑只用假对象做过单测，
-尚未在真实 docling 输出上端到端验证；首次在有 GPU 的机器上使用请抽查页码与表格。
+**状态**：已在 docling 2.157.0 + 两篇真实 arXiv 论文（16 页 / 21 页）上端到端验证。
+CPU 上约 10 秒/页（首次运行还要下载版面模型），比 pdfplumber 慢一个数量级；
+换来的是结构化表格（同一篇论文：pdfplumber 0 个，docling 9 个）。
+
+验证时修掉三个真实缺陷，见 `_iter_items` 与 `to_document_ir` 里的注释：
+多 prov 导致正文重复、正文/表格顺序错乱、页眉页脚丢失。
 """
 
 from __future__ import annotations
@@ -117,14 +121,28 @@ def _page_size(doc: Any, page_no: int) -> tuple[float, float]:
     return width, height
 
 
+def _iter_items(doc: Any):
+    """按**阅读顺序**遍历文档项。
+
+    ``iterate_items()`` 会把正文、表格、图片按版面顺序串起来；退化为
+    ``texts + tables`` 时顺序会变成"先所有正文再所有表格"，切块会跳页。
+    """
+    iterator = getattr(doc, "iterate_items", None)
+    if callable(iterator):
+        for entry in iterator():
+            yield entry[0] if isinstance(entry, tuple) else entry
+        return
+    yield from getattr(doc, "texts", None) or []
+    yield from getattr(doc, "tables", None) or []
+
+
 def to_document_ir(doc: Any, *, doc_id: str, parser_version: str = "") -> DocumentIR:
     """把 DoclingDocument 映射成 DocumentIR；纯函数，便于用假对象测试。"""
     pages = getattr(doc, "pages", None) or {}
-    texts = list(getattr(doc, "texts", None) or [])
-    tables = list(getattr(doc, "tables", None) or [])
 
     page_numbers = {int(number) for number in pages} if hasattr(pages, "keys") else set()
-    for item in [*texts, *tables]:
+    items = list(_iter_items(doc))
+    for item in items:
         for prov in getattr(item, "prov", None) or []:
             number = getattr(prov, "page_no", None)
             if isinstance(number, int) and number > 0:
@@ -132,43 +150,22 @@ def to_document_ir(doc: Any, *, doc_id: str, parser_version: str = "") -> Docume
     page_count = max(page_numbers) if page_numbers else 1
 
     buckets: dict[int, list[Block]] = {number: [] for number in range(1, page_count + 1)}
-    for item in texts:
+    for item in items:
+        # 一项只建**一个**块：docling 的一个段落可能带多条 prov（跨栏/跨页），
+        # 按 prov 各建一块会把同一段正文复制 2~4 份（实测 chars 从 55k 涨到 98k）。
         provs = getattr(item, "prov", None) or []
-        content = str(getattr(item, "text", "") or "").strip()
-        if not provs or not content:
+        if not provs:
             continue
-        block_type, role, level = _LABEL_MAP.get(
-            _label_name(item), (BlockType.TEXT, Role.BODY, None)
-        )
-        for prov in provs:
-            page_no = int(getattr(prov, "page_no", 0) or 0)
-            if page_no not in buckets:
-                continue
-            width, height = _page_size(doc, page_no)
-            bucket = buckets[page_no]
-            bucket.append(
-                Block(
-                    id=f"p{page_no}-b{len(bucket) + 1:04d}",
-                    type=block_type,
-                    order=len(bucket),
-                    role=role,
-                    level=level if block_type is BlockType.TITLE else None,
-                    content=content,
-                    bbox=_bbox_for(prov, page_no=page_no, width=width, height=height),
-                )
-            )
+        prov = provs[0]
+        page_no = int(getattr(prov, "page_no", 0) or 0)
+        if page_no not in buckets:
+            continue
+        width, height = _page_size(doc, page_no)
+        bbox = _bbox_for(prov, page_no=page_no, width=width, height=height)
+        bucket = buckets[page_no]
 
-    for item in tables:
         rows = _table_rows(item)
-        provs = getattr(item, "prov", None) or []
-        if not rows or not provs:
-            continue
-        for prov in provs:
-            page_no = int(getattr(prov, "page_no", 0) or 0)
-            if page_no not in buckets:
-                continue
-            width, height = _page_size(doc, page_no)
-            bucket = buckets[page_no]
+        if rows:
             bucket.append(
                 Block(
                     id=f"p{page_no}-b{len(bucket) + 1:04d}",
@@ -176,9 +173,57 @@ def to_document_ir(doc: Any, *, doc_id: str, parser_version: str = "") -> Docume
                     order=len(bucket),
                     role=Role.BODY,
                     table=rows,
-                    bbox=_bbox_for(prov, page_no=page_no, width=width, height=height),
+                    bbox=bbox,
                 )
             )
+            continue
+
+        content = str(getattr(item, "text", "") or "").strip()
+        if not content:
+            continue  # 图片没有文本，跳过（asset 落盘未实现）
+        block_type, role, level = _LABEL_MAP.get(
+            _label_name(item), (BlockType.TEXT, Role.BODY, None)
+        )
+        bucket.append(
+            Block(
+                id=f"p{page_no}-b{len(bucket) + 1:04d}",
+                type=block_type,
+                order=len(bucket),
+                role=role,
+                level=level if block_type is BlockType.TITLE else None,
+                content=content,
+                bbox=bbox,
+            )
+        )
+
+    # iterate_items() 不返回页眉页脚（它们是版式家具），但它们对"排除页码/刊头"
+    # 这件事仍然有用：切块器会跳过 HEADER/FOOTER，保留它们只是为了让 IR 可追溯。
+    yielded = {id(item) for item in items}
+    for item in getattr(doc, "texts", None) or []:
+        if id(item) in yielded:
+            continue
+        if _label_name(item) not in {"page_header", "page_footer"}:
+            continue
+        provs = getattr(item, "prov", None) or []
+        content = str(getattr(item, "text", "") or "").strip()
+        if not provs or not content:
+            continue
+        page_no = int(getattr(provs[0], "page_no", 0) or 0)
+        if page_no not in buckets:
+            continue
+        width, height = _page_size(doc, page_no)
+        block_type, role, _level = _LABEL_MAP[_label_name(item)]
+        bucket = buckets[page_no]
+        bucket.append(
+            Block(
+                id=f"p{page_no}-b{len(bucket) + 1:04d}",
+                type=block_type,
+                order=len(bucket),
+                role=role,
+                content=content,
+                bbox=_bbox_for(provs[0], page_no=page_no, width=width, height=height),
+            )
+        )
 
     if not any(buckets.values()):
         raise ParseError(

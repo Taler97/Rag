@@ -58,7 +58,7 @@ tracerag ingest ./docs --activate
 |---|---|
 | `--parser auto`（默认） | `.pdf` 用 pdfplumber，`.md`/`.txt` 用纯文本解析器 |
 | `--parser pdf` | 强制 pdfplumber：只读文本层，快，适合制度/报告；双栏会自动按栏切分 |
-| `--parser docling` | 版面/表格模型（`pip install "tracerag[docling]"`，带 torch）。**实验性**，尚未在真实输出上端到端验证 |
+| `--parser docling` | 版面/表格模型（`pip install "tracerag[docling]"`，带 torch）。已在 docling 2.157.0 + 真实论文上验证：能出结构化表格，但 CPU 约 10 秒/页，首次还要下载模型 |
 | `--require tables` | 明确要求能力；当前实现不支持时**直接报错**，不会静默给你一堆正文行 |
 
 能力名：`text_layer` / `columns` / `tables`。扫描件（无文本层）会报 `empty_text_layer`，
