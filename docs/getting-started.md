@@ -59,10 +59,14 @@ tracerag ingest ./docs --activate
 | `--parser auto`（默认） | `.pdf` 用 pdfplumber，`.md`/`.txt` 用纯文本解析器 |
 | `--parser pdf` | 强制 pdfplumber：只读文本层，快，适合制度/报告；双栏会自动按栏切分 |
 | `--parser docling` | 版面/表格模型（`pip install "tracerag[docling]"`，带 torch）。已在 docling 2.157.0 + 真实论文上验证：能出结构化表格，但 CPU 约 10 秒/页，首次还要下载模型 |
+| `--ocr` | 对没有文本层的页面（扫描件）OCR，默认关闭；本地 RapidOCR，**约 30 秒/页**（CPU），是一次性入库成本 |
 | `--require tables` | 明确要求能力；当前实现不支持时**直接报错**，不会静默给你一堆正文行 |
 
-能力名：`text_layer` / `columns` / `tables`。扫描件（无文本层）会报 `empty_text_layer`，
-当前版本不做 OCR。
+能力名：`text_layer` / `columns` / `tables` / `ocr`。不加 `--ocr` 时，扫描件会明确报
+`empty_text_layer` 并在错误里给出该敲的命令。
+
+> 云 OCR 只留了端口（`--ocr-provider cloud` 会明确报"尚未实现"）：接入前要先决定厂商、
+> 密钥管理，以及是否接受扫描件正文离开本机。本地引擎零边际成本、数据不出域。
 
 启动 Query API：
 

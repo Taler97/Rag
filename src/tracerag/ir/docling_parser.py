@@ -258,15 +258,41 @@ class DoclingParser:
     parser_id = "docling"
     capabilities = DOCLING_CAPABILITIES
 
-    def __init__(self) -> None:
+    def __init__(self, *, ocr: bool = False, ocr_lang: tuple[str, ...] = ("ch",)) -> None:
         try:
             self.parser_version = _package_version("docling")
         except PackageNotFoundError:  # pragma: no cover - 依赖缺失路径
             self.parser_version = ""
+        self.ocr = ocr
+        self.ocr_lang = ocr_lang
+        if ocr:
+            self.parser_id = "docling+ocr"
+            self.capabilities = DOCLING_CAPABILITIES | frozenset({"ocr"})
+
+    def _converter(self):
+        from docling.document_converter import DocumentConverter
+
+        if not self.ocr:
+            return DocumentConverter()
+        try:
+            from docling.datamodel.base_models import InputFormat
+            from docling.datamodel.pipeline_options import PdfPipelineOptions, RapidOcrOptions
+            from docling.document_converter import PdfFormatOption
+        except ImportError as exc:  # pragma: no cover - 版本差异
+            raise ParseError(
+                "missing_dependency",
+                "当前 docling 版本不支持内置 OCR 配置；请升级 docling。",
+            ) from exc
+        options = PdfPipelineOptions()
+        options.do_ocr = True
+        options.ocr_options = RapidOcrOptions(lang=list(self.ocr_lang))
+        return DocumentConverter(
+            format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)}
+        )
 
     def parse(self, path: Path, *, doc_id: str) -> DocumentIR:
         try:
-            from docling.document_converter import DocumentConverter
+            from docling.document_converter import DocumentConverter  # noqa: F401
         except ImportError as exc:
             raise ParseError(
                 "missing_dependency",
@@ -274,7 +300,7 @@ class DoclingParser:
             ) from exc
 
         try:
-            result = DocumentConverter().convert(str(path))
+            result = self._converter().convert(str(path))
         except Exception as exc:  # noqa: BLE001 - 第三方异常类型不稳定
             raise ParseError("parse_failed", f"{path.name}: {exc}") from exc
 

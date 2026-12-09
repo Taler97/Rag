@@ -286,7 +286,14 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     for path in files:
         doc_id = _ingest_doc_id(path)
         try:
-            ir = parse_file(path, doc_id=doc_id, parser=args.parser, require=require)
+            ir = parse_file(
+                path,
+                doc_id=doc_id,
+                parser=args.parser,
+                require=require,
+                ocr=args.ocr,
+                ocr_provider=args.ocr_provider,
+            )
         except ParseError as exc:
             errors.append({"path": str(path), "reason": exc.reason, "detail": exc.detail})
             if args.fail_fast:
@@ -2191,7 +2198,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest.add_argument(
         "--require",
         default="",
-        help="要求解析器具备的能力（逗号分隔）：text_layer,columns,tables",
+        help="要求解析器具备的能力（逗号分隔）：text_layer,columns,tables,ocr",
+    )
+    p_ingest.add_argument(
+        "--ocr",
+        action="store_true",
+        help="对没有文本层的页面（扫描件）启用 OCR；默认关闭",
+    )
+    p_ingest.add_argument(
+        "--ocr-provider",
+        choices=["rapidocr", "cloud"],
+        default="rapidocr",
+        help="OCR 引擎：rapidocr=本地（默认）；cloud=预留（尚未实现）",
     )
     p_ingest.add_argument("--fail-fast", action="store_true", help="首个失败即停止")
     p_ingest.add_argument("--probe-queries", default=None)
