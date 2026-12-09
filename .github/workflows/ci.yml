@@ -72,13 +72,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 生成 .env
-        run: |
-          cp .env.example .env
-          {
-            echo "GATEWAY_API_KEY=$(openssl rand -hex 16)"
-            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
-            echo "AUTH_JWT_SECRET=$(openssl rand -hex 32)"
-          } >> .env
+        # 用脚本而不是 cp + append：追加会在 .env 里留下同名空值，
+        # 后面 grep 取到的是空 key，鉴权会 401。
+        run: python3 scripts/gen_env.py
       - name: 校验 compose 能解析
         run: docker compose -f docker-compose.yml -f docker-compose.demo.yml config -q
       - name: 启动
@@ -118,10 +114,14 @@ jobs:
         run: |
           set -euo pipefail
           key=$(grep '^GATEWAY_API_KEY=' .env | cut -d= -f2)
-          curl -sf -X POST http://127.0.0.1:8080/v1/query \
+          code=$(curl -s -o /tmp/answer.json -w '%{http_code}' -X POST http://127.0.0.1:8080/v1/query \
             -H "X-API-Key: $key" -H 'Content-Type: application/json' \
-            -d '{"query":"快速开始需要什么依赖"}' \
-            -o /tmp/answer.json
+            -d '{"query":"快速开始需要什么依赖"}')
+          echo "status=$code"
+          cat /tmp/answer.json
+          if [ "$code" != "200" ]; then
+            exit 1
+          fi
           python3 - <<'PY'
           import json
           payload = json.load(open("/tmp/answer.json"))
