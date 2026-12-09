@@ -50,7 +50,8 @@ def test_portable_source_uri_uses_relative_path_under_cwd(tmp_path, monkeypatch)
 def test_portable_source_uri_falls_back_to_file_name(tmp_path, monkeypatch) -> None:
     """不在当前目录树下时只存文件名，绝不把绝对路径写进 source_uri。"""
     monkeypatch.chdir(tmp_path)
-    assert _portable_source_uri(Path(r"E:\Rag\elsewhere") / "文.pdf") == "文.pdf"
+    outside = Path.home() / "elsewhere" / "文.pdf"
+    assert _portable_source_uri(outside) == "文.pdf"
 
 
 @pytest.mark.skipif(not DSN, reason="需要 TRACERAG_TEST_DSN")
