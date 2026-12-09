@@ -138,7 +138,7 @@ flowchart TD
         q0["问题"] --> q1["调用方改写为自包含 query"]
         q1 --> q2["Query Service<br/>query · doc_ids · top_k"]
         q2 --> q3["向量化"]
-        q3 --> q4["向量召回 + 词法召回<br/>按 doc_ids 过滤"]
+    q3 --> q4["向量召回<br/>按 doc_ids 过滤"]
         q4 --> q5["RRF 融合 + 精排"]
         q5 --> q6["可答性闸门<br/>required / covered / missing"]
         q6 -->|"none"| r1["拒答 + 缺口说明"]

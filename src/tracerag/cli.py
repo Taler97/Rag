@@ -261,12 +261,15 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         return 2
 
     chunker_cfg = ChunkerConfig()
+    require = frozenset(
+        part.strip() for part in (getattr(args, "require", "") or "").split(",") if part.strip()
+    )
     parsed: list[tuple[Path, str, DocumentIR]] = []
     errors: list[dict[str, str]] = []
     for path in files:
         doc_id = _ingest_doc_id(path)
         try:
-            ir = parse_file(path, doc_id=doc_id, parser=args.parser)
+            ir = parse_file(path, doc_id=doc_id, parser=args.parser, require=require)
         except ParseError as exc:
             errors.append({"path": str(path), "reason": exc.reason, "detail": exc.detail})
             if args.fail_fast:
@@ -1939,7 +1942,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_ingest.add_argument("--archive", action="store_true", help="把原件归档到 storage/")
     p_ingest.add_argument(
-        "--parser", choices=["auto", "text", "pdf"], default="auto", help="强制解析器"
+        "--parser",
+        choices=["auto", "text", "pdf", "docling"],
+        default="auto",
+        help="强制解析器：pdf=pdfplumber（快、单栏），docling=版面/表格（重）",
+    )
+    p_ingest.add_argument(
+        "--require",
+        default="",
+        help="要求解析器具备的能力（逗号分隔）：text_layer,columns,tables",
     )
     p_ingest.add_argument("--fail-fast", action="store_true", help="首个失败即停止")
     p_ingest.add_argument("--probe-queries", default=None)

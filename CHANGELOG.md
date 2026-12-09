@@ -13,6 +13,29 @@
 - **新增 `scripts/gen_env.py`**：一条命令生成带随机密钥的 `.env`。
 - **新增 `tracerag --version`**。
 
+### 解析
+
+用两篇真实材料论文（arXiv:1910.02118 / arXiv:2008.10896）做样本，修掉三个质量缺陷：
+
+- **词间空格丢失**：pdfplumber 的词框很紧，原先按"词距 > 0.25×字号"补空格，
+  英文词距常低于阈值，结果把 `This is the` 粘成 `Thisisthe`。改为非 CJK 一律补空格，
+  CJK 之间不补；
+- **双栏交错**：同一基线上的左右栏被拼成一行。改为按栏间空白切分，全宽元素
+  （标题/摘要）单独成流，输出顺序 全宽 → 左栏 → 右栏；
+- **页眉页脚污染正文**：跨页重复且落在页边距的块降级为 `Role.HEADER/FOOTER`。
+  切块器本来就跳过这两个角色，所以它们不再进索引，但 IR 里保留以便追溯。
+
+新增解析器选择：
+
+- `--parser auto|text|pdf|docling`：`pdf` 是 pdfplumber（快、单栏），
+  `docling` 走版面/表格模型（重，带 torch）；
+- `--require text_layer,columns,tables`：能力不满足时**明确报错**，不静默降级；
+- `[docling]` extra 与 `ir/docling_parser.py` 适配器。**状态是实验性**：
+  开发环境没有 torch，映射逻辑只用假对象做过单测，尚未在真实 docling 输出上
+  端到端验证——首次使用请抽查页码与表格。
+
+文档：README 数据流图删掉尚未实现的"词法召回"。
+
 ### 部署
 
 - **CI 新增冷启动门禁**：干净 runner 上用离线覆盖层起全栈 → 导入 `docs/` →

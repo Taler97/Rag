@@ -40,6 +40,8 @@ class ParseError(RuntimeError):
 class Parser(Protocol):
     parser_id: str
     parser_version: str
+    #: 该解析器能提供的能力，用于 ``--require`` 校验与文档说明。
+    capabilities: frozenset[str]
 
     def parse(self, path: Path, *, doc_id: str) -> DocumentIR: ...
 
@@ -70,6 +72,7 @@ class PlainTextParser:
 
     parser_id = "plaintext"
     parser_version = "1"
+    capabilities = frozenset({"text_layer"})
 
     def parse(self, path: Path, *, doc_id: str) -> DocumentIR:
         raw = path.read_bytes()
@@ -149,22 +152,46 @@ def validate_doc_id(doc_id: str) -> str:
     return doc_id
 
 
-def parse_file(path: Path, *, doc_id: str, parser: str = "auto") -> DocumentIR:
+def parse_file(
+    path: Path,
+    *,
+    doc_id: str,
+    parser: str = "auto",
+    require: frozenset[str] | None = None,
+) -> DocumentIR:
     """按扩展名分派解析器。
 
-    ``parser`` 可选 ``auto`` / ``text`` / ``pdf``，用于在扩展名不可信时强制指定。
+    ``parser`` 可选 ``auto`` / ``text`` / ``pdf`` / ``docling``，用于在扩展名
+    不可信时强制指定。``require`` 声明调用方依赖的能力；不满足时**明确报错**，
+    不做静默降级——用户要的是表格，悄悄给一堆正文行是最坏的结果。
     """
     validate_doc_id(doc_id)
     suffix = path.suffix.lower()
+    instance = _build_parser(path, parser=parser, suffix=suffix)
+    missing = (require or frozenset()) - instance.capabilities
+    if missing:
+        raise ParseError(
+            "unsupported_capability",
+            f"{instance.parser_id} 不支持 {sorted(missing)}；"
+            f"该解析器提供 {sorted(instance.capabilities)}，可改用 --parser docling",
+        )
+    return instance.parse(path, doc_id=doc_id)
 
+
+def _build_parser(path: Path, *, parser: str, suffix: str) -> Parser:
     if parser == "text" or (parser == "auto" and suffix in TEXT_SUFFIXES):
-        return PlainTextParser().parse(path, doc_id=doc_id)
+        return PlainTextParser()
+
+    if parser == "docling":
+        from tracerag.ir.docling_parser import DoclingParser
+
+        return DoclingParser()
 
     if parser == "pdf" or (parser == "auto" and suffix in PDF_SUFFIXES):
         # 懒加载：没装 extra 的用户不该因为 import 失败而用不了其他命令。
         from tracerag.ir.pdf import PdfParser
 
-        return PdfParser().parse(path, doc_id=doc_id)
+        return PdfParser()
 
     raise ParseError(
         "unsupported_type",

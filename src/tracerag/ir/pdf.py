@@ -3,15 +3,19 @@
 范围与取舍：
 
 - 只处理**有文本层**的 PDF。扫描件（纯图片）会明确报 ``empty_text_layer``，不做静默空文档；
-- 版面信息只用于分组与标题识别，表格暂按普通正文行落 ``TEXT``（内容不丢，只是没有结构化），
-  结构化表格留给后续 docling 适配器；
-- 坐标统一归一化到 ``[0, 1]``（见 ``ir/models.py`` 的契约），页码从 1 开始。
+- 双栏版面按栏间空白切分，左右栏不再交错；全宽元素（标题、摘要、跨栏表格）单独成流；
+- 页眉页脚按"跨页重复 + 落在页边距"识别，降级为 ``Role.HEADER/FOOTER``
+  （切块器会跳过这两个角色，但 IR 里仍保留，便于追溯）；
+- 结构化表格（``BlockType.TABLE``）留给 docling 适配器，这里表格文字按正文行保留。
 
 分组逻辑拆成纯函数，便于在没有真实 PDF 的环境里测试。
 """
 
 from __future__ import annotations
 
+import math
+import re
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,16 +31,24 @@ from tracerag.ir.models import (
 )
 from tracerag.ir.parser import ParseError
 
-#: 同一行判定的垂直重叠比例。
-_LINE_OVERLAP_RATIO = 0.5
-#: 单词间距超过字号的这个比例时插入空格。
-_SPACE_RATIO = 0.25
 #: 行间距超过行高的这个比例时断开为新的块。
 _BLOCK_GAP_RATIO = 1.8
 #: 大于正文字号这个倍数的行视为标题。
 _TITLE_SIZE_RATIO = 1.15
 #: 标题最大长度（字符）；过长的"大字号"通常是封面或页眉。
 _TITLE_MAX_CHARS = 160
+#: 栏间空白的最小宽度（页宽比例），低于此值不认为是分栏。
+_MIN_GUTTER_RATIO = 0.02
+#: 判定双栏所需的"可切行"比例。
+_GUTTER_LINE_RATIO = 0.3
+#: 页边距占比：块完全落在上下这个范围内才可能是页眉页脚。
+_MARGIN_RATIO = 0.12
+
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]")
+_DIGITS_RE = re.compile(r"\d+")
+
+#: 本解析器能提供的能力，供 ``--require`` 校验。
+PDFPLUMBER_CAPABILITIES = frozenset({"text_layer", "columns"})
 
 
 @dataclass(frozen=True)
@@ -61,14 +73,54 @@ class Line:
     x1: float
     bottom: float
     size: float
+    #: 行内原始词，分栏时需要按 x 切开；手工构造 Line 时可为空。
+    words: tuple[Word, ...] = ()
 
     @property
     def height(self) -> float:
         return max(self.bottom - self.top, 1e-6)
 
 
+def _is_cjk(char: str) -> bool:
+    return bool(char) and bool(_CJK_RE.match(char))
+
+
+def _join_words(words: list[Word]) -> str:
+    """拼接一行文本：非 CJK 相邻补空格，CJK 之间不补。
+
+    不能靠词距阈值判断：pdfplumber 的词框很紧，英文词距常常小于
+    ``0.25×字号``（甚至为负），按阈值补空格会把 "This is the" 粘成
+    "Thisisthe"。所以除 CJK 与连字符断词外，一律补空格。
+    """
+    parts: list[str] = []
+    for index, word in enumerate(words):
+        if index:
+            previous = words[index - 1]
+            needs_space = not (
+                _is_cjk(previous.text[-1:]) or _is_cjk(word.text[:1])
+            )
+            # 连字符结尾说明是断词（"exam-" + "ple"），不再补空格
+            if needs_space and not previous.text.endswith("-"):
+                parts.append(" ")
+        parts.append(word.text)
+    return "".join(parts).strip()
+
+
+def _line_from_words(words: list[Word]) -> Line:
+    ordered = sorted(words, key=lambda item: item.x0)
+    return Line(
+        text=_join_words(ordered),
+        x0=min(item.x0 for item in ordered),
+        top=min(item.top for item in ordered),
+        x1=max(item.x1 for item in ordered),
+        bottom=max(item.bottom for item in ordered),
+        size=max(item.size for item in ordered),
+        words=tuple(ordered),
+    )
+
+
 def group_lines(words: list[Word]) -> list[Line]:
-    """把同一基线上的词聚成行，并按 x 排序拼接。"""
+    """把同一基线上的词聚成行。"""
     if not words:
         return []
 
@@ -77,7 +129,7 @@ def group_lines(words: list[Word]) -> list[Line]:
         placed = False
         for row in rows:
             overlap = min(row[-1].bottom, word.bottom) - max(row[0].top, word.top)
-            threshold = _LINE_OVERLAP_RATIO * min(row[0].height, word.height)
+            threshold = 0.5 * min(row[0].height, word.height)
             if overlap > threshold:
                 row.append(word)
                 placed = True
@@ -85,30 +137,8 @@ def group_lines(words: list[Word]) -> list[Line]:
         if not placed:
             rows.append([word])
 
-    lines: list[Line] = []
-    for row in rows:
-        ordered = sorted(row, key=lambda item: item.x0)
-        parts: list[str] = []
-        for index, word in enumerate(ordered):
-            if index:
-                gap = word.x0 - ordered[index - 1].x1
-                if gap > _SPACE_RATIO * max(word.size, 1.0):
-                    parts.append(" ")
-            parts.append(word.text)
-        text = "".join(parts).strip()
-        if not text:
-            continue
-        lines.append(
-            Line(
-                text=text,
-                x0=min(item.x0 for item in ordered),
-                top=min(item.top for item in ordered),
-                x1=max(item.x1 for item in ordered),
-                bottom=max(item.bottom for item in ordered),
-                size=max(item.size for item in ordered),
-            )
-        )
-    return sorted(lines, key=lambda item: (item.top, item.x0))
+    lines = [_line_from_words(row) for row in rows]
+    return sorted((line for line in lines if line.text), key=lambda item: (item.top, item.x0))
 
 
 def _body_size(lines: list[Line]) -> float:
@@ -139,9 +169,14 @@ def _title_level(size: float, body_size: float) -> int | None:
     return 3
 
 
-def split_blocks(lines: list[Line]) -> list[list[Line]]:
-    """按垂直间距切块；标题行自成一个块。"""
-    body_size = _body_size(lines)
+def split_blocks(lines: list[Line], *, body_size: float | None = None) -> list[list[Line]]:
+    """按垂直间距切块；标题行自成一个块。
+
+    ``body_size`` 由调用方传入**整页**的正文字号：分栏后每个流的字号集合
+    不完整（标题独占全宽流），各自算会把标题当成正文。
+    """
+    if body_size is None:
+        body_size = _body_size(lines)
     blocks: list[list[Line]] = []
     current: list[Line] = []
     previous: Line | None = None
@@ -171,6 +206,70 @@ def split_blocks(lines: list[Line]) -> list[list[Line]]:
     return blocks
 
 
+def _min_gutter(page_width: float) -> float:
+    return max(6.0, page_width * _MIN_GUTTER_RATIO)
+
+
+def detect_gutter(lines: list[Line], page_width: float) -> float | None:
+    """检测栏间空白位置；单栏页返回 None。
+
+    判据：足够多的行在页面中部存在一个足够宽的词间空白，且这些空白的
+    中心位置集中。全宽标题会横跨栏间，因此不会贡献空白——这正好让它
+    不参与判定，也不会被误切。
+    """
+    min_gap = _min_gutter(page_width)
+    candidates = [line for line in lines if len(line.words) >= 2]
+    if len(candidates) < 4:
+        return None
+
+    centers: list[float] = []
+    for line in candidates:
+        best_gap = 0.0
+        best_center = 0.0
+        for left, right in zip(line.words, line.words[1:], strict=False):
+            gap = right.x0 - left.x1
+            if gap < min_gap:
+                continue
+            center = (left.x1 + right.x0) / 2
+            if not (0.15 * page_width < center < 0.85 * page_width):
+                continue
+            if gap > best_gap:
+                best_gap, best_center = gap, center
+        if best_gap:
+            centers.append(best_center)
+
+    if len(centers) < max(3, math.ceil(len(candidates) * _GUTTER_LINE_RATIO)):
+        return None
+    centers.sort()
+    return centers[len(centers) // 2]
+
+
+def split_at_gutter(
+    lines: list[Line], gutter: float, page_width: float
+) -> tuple[list[Line], list[Line], list[Line]]:
+    """按栏间空白把行分成 全宽 / 左栏 / 右栏 三个流。"""
+    min_gap = _min_gutter(page_width)
+    full: list[Line] = []
+    left: list[Line] = []
+    right: list[Line] = []
+
+    for line in lines:
+        split_index = 0
+        for index, (lhs, rhs) in enumerate(
+            zip(line.words, line.words[1:], strict=False), start=1
+        ):
+            gap = rhs.x0 - lhs.x1
+            if gap >= min_gap and lhs.x1 <= gutter <= rhs.x0:
+                split_index = index
+                break
+        if not split_index:
+            full.append(line)
+            continue
+        left.append(_line_from_words(list(line.words[:split_index])))
+        right.append(_line_from_words(list(line.words[split_index:])))
+    return full, left, right
+
+
 def _normalize(low: float, high: float, extent: float) -> tuple[float, float]:
     """把点坐标归一化到 [0, 1]，并保证区间非退化。"""
     if extent <= 0:
@@ -183,22 +282,28 @@ def _normalize(low: float, high: float, extent: float) -> tuple[float, float]:
     return start, end
 
 
-def blocks_for_page(
-    lines: list[Line], *, page_no: int, width: float, height: float
+def _blocks_from_stream(
+    lines: list[Line],
+    *,
+    page_no: int,
+    width: float,
+    height: float,
+    start_order: int,
+    body_size: float,
 ) -> list[Block]:
-    body_size = _body_size(lines)
     blocks: list[Block] = []
-    for order, group in enumerate(split_blocks(lines)):
+    for group in split_blocks(lines, body_size=body_size):
         text = "\n".join(line.text for line in group).strip()
         if not text:
             continue
+        order = start_order + len(blocks)
         first = group[0]
         level = _title_level(first.size, body_size)
         single = len(group) == 1
         x0, x1 = _normalize(
             min(line.x0 for line in group), max(line.x1 for line in group), width
         )
-        # PDF 的 top 从上往下增长，这里直接按页面高度归一化，保持视觉坐标。
+        # PDF 的 top 从上往下增长，按页面高度归一化后保持视觉坐标。
         y0, y1 = _normalize(
             min(line.top for line in group), max(line.bottom for line in group), height
         )
@@ -229,11 +334,87 @@ def blocks_for_page(
     return blocks
 
 
+def blocks_for_page(lines: list[Line], *, page_no: int, width: float, height: float) -> list[Block]:
+    """把一页的行转成块；双栏页按 全宽 → 左栏 → 右栏 的顺序输出。"""
+    gutter = detect_gutter(lines, width)
+    if gutter is None:
+        streams = [lines]
+    else:
+        full, left, right = split_at_gutter(lines, gutter, width)
+        # 左栏整体先于右栏：阅读顺序比"按 y 交错"更接近人在读论文，
+        # 也让切块不在两栏之间来回跳。全宽元素（标题/摘要）排在最前。
+        streams = [full, left, right]
+
+    blocks: list[Block] = []
+    page_body_size = _body_size(lines)
+    for stream in streams:
+        if not stream:
+            continue
+        blocks.extend(
+            _blocks_from_stream(
+                stream,
+                page_no=page_no,
+                width=width,
+                height=height,
+                start_order=len(blocks),
+                body_size=page_body_size,
+            )
+        )
+    return blocks
+
+
+def _normalize_margin_text(text: str) -> str:
+    """页眉页脚比较键：数字归一化，忽略行内差异（如页码）。"""
+    collapsed = " ".join(text.split())
+    return _DIGITS_RE.sub("#", collapsed)[:120]
+
+
+def demote_repeated_margins(pages: list[Page]) -> int:
+    """把跨页重复且落在页边距的块降级为 HEADER / FOOTER，返回降级块数。
+
+    只在 3 页以上生效：短文档里的重复行更可能是正文。
+    """
+    if len(pages) < 3:
+        return 0
+
+    threshold = max(2, math.ceil(len(pages) * 0.5))
+    counts: Counter[str] = Counter()
+    for page in pages:
+        seen: set[str] = set()
+        for block in page.blocks:
+            if block.bbox is None:
+                continue
+            in_margin = block.bbox.y1 <= _MARGIN_RATIO or block.bbox.y0 >= 1 - _MARGIN_RATIO
+            if not in_margin:
+                continue
+            key = _normalize_margin_text(block.content or "")
+            if key and key not in seen:
+                seen.add(key)
+                counts[key] += 1
+
+    repeated = {key for key, count in counts.items() if count >= threshold}
+    if not repeated:
+        return 0
+
+    demoted = 0
+    for page in pages:
+        for block in page.blocks:
+            if block.bbox is None or block.role in (Role.HEADER, Role.FOOTER):
+                continue
+            key = _normalize_margin_text(block.content or "")
+            if key not in repeated:
+                continue
+            block.role = Role.HEADER if block.bbox.y1 <= _MARGIN_RATIO else Role.FOOTER
+            demoted += 1
+    return demoted
+
+
 class PdfParser:
     """pdfplumber 实现；导入失败时抛 ``missing_dependency``。"""
 
     parser_id = "pdfplumber"
-    parser_version = "1"
+    parser_version = "2"
+    capabilities = PDFPLUMBER_CAPABILITIES
 
     def parse(self, path: Path, *, doc_id: str) -> DocumentIR:
         try:
@@ -261,18 +442,15 @@ class PdfParser:
                         if str(item.get("text", "")).strip()
                     ]
                     lines = group_lines(words)
-                    width = float(page.width or 0.0)
-                    height = float(page.height or 0.0)
+                    width = float(page.width or 0.0) or 595.0
+                    height = float(page.height or 0.0) or 842.0
                     pages.append(
                         Page(
                             no=number,
-                            width=width if width > 0 else 595.0,
-                            height=height if height > 0 else 842.0,
+                            width=width,
+                            height=height,
                             blocks=blocks_for_page(
-                                lines,
-                                page_no=number,
-                                width=width if width > 0 else 595.0,
-                                height=height if height > 0 else 842.0,
+                                lines, page_no=number, width=width, height=height
                             ),
                         )
                     )
@@ -289,6 +467,8 @@ class PdfParser:
                 f"{path.name} 没有文本层（可能是扫描件；当前版本不支持 OCR）",
             )
 
+        demote_repeated_margins(pages)
+
         return DocumentIR(
             ir_version=IR_VERSION,
             doc_id=doc_id,
@@ -304,10 +484,14 @@ class PdfParser:
 
 
 __all__ = [
+    "PDFPLUMBER_CAPABILITIES",
     "Line",
     "PdfParser",
     "Word",
     "blocks_for_page",
+    "demote_repeated_margins",
+    "detect_gutter",
     "group_lines",
+    "split_at_gutter",
     "split_blocks",
 ]
