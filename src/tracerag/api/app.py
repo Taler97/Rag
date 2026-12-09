@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Query
@@ -76,6 +76,7 @@ class QueryResponse(BaseModel):
     citation_check: CitationCheckOut
     support: AnswerSupport | None = None
     evidence: list[Evidence]
+    candidates: list[dict[str, Any]] = Field(default_factory=list)
     latency_ms: dict[str, float]
     cost_cny: float = 0.0
 
@@ -237,6 +238,27 @@ def query(
             "support_ms": round((support_ended - support_started) * 1000, 2),
             "total_ms": round((support_ended - started) * 1000, 2),
         }
+        candidates_payload = [
+            {
+                "chunk_id": item.chunk_id,
+                "doc_id": item.doc_id,
+                "idx": item.idx,
+                "page_from": item.page_from,
+                "page_to": item.page_to,
+                "vec_score": item.vec_score,
+                "lex_score": item.lex_score,
+                "rrf_score": item.rrf_score,
+                "rerank_score": next(
+                    (
+                        selected.rerank_score
+                        for selected in retrieval.evidence
+                        if selected.chunk_id == item.chunk_id
+                    ),
+                    None,
+                ),
+            }
+            for item in retrieval.candidates
+        ]
         cost_cny = _cost_cny(settings, gate_usage, answer_usage)
         trace = TraceRecord(
             request_id=request_id,
@@ -246,25 +268,7 @@ def query(
             query=body.query,
             config_version=settings.config_version,
             index_version=index_version,
-            candidates=[
-                {
-                    "chunk_id": item.chunk_id,
-                    "doc_id": item.doc_id,
-                    "idx": item.idx,
-                    "page_from": item.page_from,
-                    "page_to": item.page_to,
-                    "vec_score": item.vec_score,
-                    "rerank_score": next(
-                        (
-                            selected.rerank_score
-                            for selected in retrieval.evidence
-                            if selected.chunk_id == item.chunk_id
-                        ),
-                        None,
-                    ),
-                }
-                for item in retrieval.candidates
-            ],
+            candidates=candidates_payload,
             gate=gate,
             context=[
                 {
@@ -308,6 +312,7 @@ def query(
         ),
         support=support,
         evidence=evidence,
+        candidates=candidates_payload,
         latency_ms=latency,
         cost_cny=cost_cny,
     )
