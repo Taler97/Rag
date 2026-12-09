@@ -29,7 +29,7 @@ from tracerag.eval.attribution import attribute_trace
 from tracerag.eval.attribution_deep import attribute_trace_deep
 from tracerag.eval.experiments import get_experiment
 from tracerag.providers.embedding import build_embedder
-from tracerag.providers.llm import build_generator
+from tracerag.providers.llm import Generator, build_generator
 from tracerag.providers.nli import build_nli
 from tracerag.providers.rerank import build_reranker
 from tracerag.retrieval import retrieve
@@ -100,12 +100,25 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     app.state.embedder = build_embedder(settings)
     app.state.reranker = build_reranker(settings)
-    app.state.generator = build_generator(settings)
+    app.state.generator, app.state.generator_error = _safe_build_generator(settings)
     app.state.nli = build_nli(settings)
     yield
 
 
 app = FastAPI(title="traceRag Query", version="0.2.0", lifespan=lifespan)
+
+
+def _safe_build_generator(settings: Settings) -> tuple[Generator | None, str | None]:
+    """构造生成器；缺 key 时降级为 None 而不是让进程起不来。
+
+    目标是把"没配 LLM"从**启动失败**（容器崩溃循环，用户只看到 exited）
+    变成**可诊断的运行期错误**：/health 仍然可用并如实报告，
+    /v1/query 返回 503 且 detail 里直接给出修法。
+    """
+    try:
+        return build_generator(settings), None
+    except RuntimeError as exc:
+        return None, str(exc)
 
 
 def _settings() -> Settings:
@@ -121,6 +134,7 @@ def health() -> dict[str, object]:
         "embedding": settings.models.embedding.model,
         "rerank": settings.models.rerank.model,
         "llm": settings.models.llm.model,
+        "llm_ready": getattr(app.state, "generator", None) is not None,
     }
 
 
@@ -135,6 +149,15 @@ def query(
     reranker = app.state.reranker
     generator = app.state.generator
     nli = getattr(app.state, "nli", None)
+    if generator is None:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "LLM 未配置：" + (getattr(app.state, "generator_error", None) or "unknown")
+                + "。请设置 DEEPSEEK_API_KEY（或改 TRACERAG_MODELS__LLM__PROVIDER），"
+                "或用 docker-compose.demo.yml 离线跑通链路。"
+            ),
+        )
 
     try:
         conn = connect(settings.database.dsn)
