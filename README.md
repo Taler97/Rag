@@ -11,10 +11,6 @@
 
 **English**: A private RAG engine with answerability gating, citation checks, trace attribution, canary rollback, and corpus-growth probes.
 
-> 项目名为 **traceRag**；CLI 为 `tracerag`，环境变量前缀为 `TRACERAG_`，Python 包为 `tracerag`；数据库 schema 仍为 `rag`。
-
-> 不兼容变更：旧的 `rag` 命令和 `RAG_` 环境变量前缀已移除；升级时请更新命令与 `.env`。
-
 ![Architecture](https://raw.githubusercontent.com/Taler97/traceRag/main/docs/architecture-v1.png)
 
 ## 在线演示
@@ -168,7 +164,7 @@ flowchart TD
 
 ## 快速开始
 
-要求：Docker Compose v2。模型默认走本地 embedding/rerank 服务（`127.0.0.1:8770`）加云端 LLM，改 `.env` 即可替换。
+要求：Docker Compose v2。模型默认走本地 embedding/rerank 服务（宿主机 `127.0.0.1:8770`，容器内为 `host.docker.internal:8770`）加云端 LLM，改 `.env` 即可替换。
 
 ```bash
 git clone https://github.com/Taler97/traceRag.git
@@ -236,7 +232,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 - **M3**：代码完成，legacy/RGB 蓝绿演练通过，24h 长跑待观察；
 - **M4-A**：Eval 服务已 24/7 容器化，5 分钟部署 soak 通过；外部告警与真实流量验收待做。
 
-测试基线：**99 passed / 5 skipped**（无 DB）；带 PostgreSQL 集成 **104 passed**。
+测试基线：**243 passed / 11 skipped**（无 DB）；带 PostgreSQL 集成 **254 passed**（以 CI 为准）。
 
 ## 限制
 
