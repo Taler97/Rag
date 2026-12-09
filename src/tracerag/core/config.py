@@ -39,6 +39,13 @@ class EmbeddingConfig(BaseModel):
     doc_prefix: str = ""
 
 
+class RerankStageConfig(BaseModel):
+    provider: str = "local"
+    base_url: str = "http://127.0.0.1:8770"
+    api_base_url: str = "https://dashscope.aliyuncs.com"
+    model: str = "bge-reranker-v2-m3"
+
+
 class RerankConfig(BaseModel):
     provider: str = "local"
     base_url: str = "http://127.0.0.1:8770"
@@ -46,6 +53,10 @@ class RerankConfig(BaseModel):
     api_base_url: str = "https://dashscope.aliyuncs.com"
     model: str = "bge-reranker-v2-m3"
     top_n: int = 30
+    #: provider=cascade 时，本地粗排保留的条数；精排再从中选 top_n。
+    coarse_keep: int = Field(default=30, ge=1)
+    coarse: RerankStageConfig | None = None
+    fine: RerankStageConfig | None = None
 
 
 class LLMConfig(BaseModel):

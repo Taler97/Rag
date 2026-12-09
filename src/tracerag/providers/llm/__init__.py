@@ -20,6 +20,14 @@ def build_generator(settings: Settings) -> Generator:
             temperature=cfg.temperature,
             max_tokens=cfg.max_tokens,
         )
+    if cfg.provider == "siliconflow":
+        return OpenAICompatibleGenerator(
+            model=cfg.model,
+            base_url=cfg.base_url,
+            api_key=os.environ.get("SILICONFLOW_API_KEY"),
+            temperature=cfg.temperature,
+            max_tokens=cfg.max_tokens,
+        )
     if cfg.provider == "deepseek":
         return DeepSeekGenerator(
             model=cfg.model,
