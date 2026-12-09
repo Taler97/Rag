@@ -73,7 +73,7 @@ from tracerag.ingestion.batch import ingest_legacy
 from tracerag.ingestion.pipeline import file_content_hash, ingest_ir
 from tracerag.ingestion.rgb import ingest_rgb, load_rgb, record_chunks
 from tracerag.ir.models import DocumentIR
-from tracerag.ir.parser import PDF_SUFFIXES, TEXT_SUFFIXES, ParseError, parse_file
+from tracerag.ir.parser import SUPPORTED_SUFFIXES, ParseError, parse_file
 from tracerag.parsers.legacy_ir import load_ir
 from tracerag.providers.embedding import build_embedder
 from tracerag.providers.llm import build_generator
@@ -224,7 +224,7 @@ def _collect_ingest_inputs(
     paths: list[str], *, pattern: str | None, limit: int | None
 ) -> list[Path]:
     """展开目录、按扩展名过滤、去重；保持稳定的输入顺序。"""
-    supported = TEXT_SUFFIXES | PDF_SUFFIXES
+    supported = SUPPORTED_SUFFIXES
     found: list[Path] = []
     missing: list[str] = []
     for raw in paths:
@@ -273,7 +273,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         return 2
     if not files:
         print(
-            f"没有找到可入库的文件（支持 {sorted(TEXT_SUFFIXES | PDF_SUFFIXES)}）",
+            f"没有找到可入库的文件（支持 {sorted(SUPPORTED_SUFFIXES)}）",
             file=sys.stderr,
         )
         return 2
@@ -2248,7 +2248,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest.add_argument("--archive", action="store_true", help="把原件归档到 storage/")
     p_ingest.add_argument(
         "--parser",
-        choices=["auto", "text", "pdf", "docling"],
+        choices=["auto", "text", "pdf", "docling", "docx"],
         default="auto",
         help="强制解析器：pdf=pdfplumber（快、单栏），docling=版面/表格（重）",
     )

@@ -26,6 +26,10 @@ from tracerag.ir.models import (
 TEXT_SUFFIXES = {".txt", ".md", ".markdown"}
 #: 需要 PDF 解析器的扩展名。
 PDF_SUFFIXES = {".pdf"}
+#: 需要 Word 解析器的扩展名。
+DOCX_SUFFIXES = {".docx"}
+#: 所有支持的扩展名（CLI 提示与目录过滤共用）。
+SUPPORTED_SUFFIXES = TEXT_SUFFIXES | PDF_SUFFIXES | DOCX_SUFFIXES
 
 
 class ParseError(RuntimeError):
@@ -196,6 +200,11 @@ def _build_parser(
 
         return DoclingParser(ocr=ocr)
 
+    if parser == "docx" or (parser == "auto" and suffix in DOCX_SUFFIXES):
+        from tracerag.ir.docx import DocxParser
+
+        return DocxParser()
+
     if parser == "pdf" or (parser == "auto" and suffix in PDF_SUFFIXES):
         # 懒加载：没装 extra 的用户不该因为 import 失败而用不了其他命令。
         from tracerag.ir.pdf import PdfParser
@@ -209,12 +218,14 @@ def _build_parser(
 
     raise ParseError(
         "unsupported_type",
-        f"不支持的文件类型 {suffix or '(无扩展名)'}；支持 {sorted(TEXT_SUFFIXES | PDF_SUFFIXES)}",
+        f"不支持的文件类型 {suffix or '(无扩展名)'}；支持 {sorted(SUPPORTED_SUFFIXES)}",
     )
 
 
 __all__ = [
+    "DOCX_SUFFIXES",
     "PDF_SUFFIXES",
+    "SUPPORTED_SUFFIXES",
     "TEXT_SUFFIXES",
     "ParseError",
     "Parser",

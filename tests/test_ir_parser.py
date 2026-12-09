@@ -52,8 +52,9 @@ def test_empty_file_is_rejected(tmp_path: Path) -> None:
 
 
 def test_unsupported_suffix_reports_reason(tmp_path: Path) -> None:
-    path = tmp_path / "a.docx"
-    path.write_bytes(b"PK\x03\x04")
+    # .docx 已支持；这里用真正不支持的旧格式与富文本
+    path = tmp_path / "a.doc"
+    path.write_bytes(b"\xd0\xcf\x11\xe0")
 
     with pytest.raises(ParseError) as excinfo:
         parse_file(path, doc_id="doc_abc126")

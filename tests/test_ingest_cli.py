@@ -49,7 +49,8 @@ def test_dry_run_does_not_touch_database(
 
 
 def test_no_supported_files_exits_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (tmp_path / "a.docx").write_bytes(b"PK\x03\x04")
+    # .docx 已支持，这里用不支持的旧格式验证"目录里没有可入库文件"
+    (tmp_path / "a.doc").write_bytes(b"\xd0\xcf\x11\xe0")
 
     code = main(["ingest", str(tmp_path)])
 

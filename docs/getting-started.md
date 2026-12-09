@@ -43,7 +43,7 @@ tracerag migrate
 curl http://127.0.0.1:8770/health
 ```
 
-导入文档（目录递归，`.pdf` / `.md` / `.txt`）：
+导入文档（目录递归，`.pdf` / `.docx` / `.md` / `.txt`）：
 
 ```bash
 tracerag ingest ./docs --dry-run     # 先看会处理哪些文件、多少块
@@ -56,7 +56,8 @@ tracerag ingest ./docs --activate
 
 | 参数 | 行为 |
 |---|---|
-| `--parser auto`（默认） | `.pdf` 用 pdfplumber，`.md`/`.txt` 用纯文本解析器 |
+| `--parser auto`（默认） | `.pdf` → pdfplumber，`.docx` → python-docx，`.md`/`.txt` → 纯文本解析器 |
+| `--parser docx` | 强制 Word 解析：按标题样式还原层级，表格保留为二维行列；不需要版面推断 |
 | `--parser pdf` | 强制 pdfplumber：只读文本层，快，适合制度/报告；双栏会自动按栏切分 |
 | `--parser docling` | 版面/表格模型（`pip install "tracerag[docling]"`，带 torch）。已在 docling 2.157.0 + 真实论文上验证：能出结构化表格，但 CPU 约 10 秒/页，首次还要下载模型 |
 | `--ocr` | 对没有文本层的页面（扫描件）OCR，默认关闭；本地 RapidOCR，**约 30 秒/页**（CPU），是一次性入库成本 |

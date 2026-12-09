@@ -29,7 +29,7 @@ docker compose ps                  # 等到全部 healthy
 
 ## 3–6 分钟：导入你自己的文档
 
-把 `$PWD/docs` 换成你的目录（`.pdf` / `.md` / `.txt`，递归处理）：
+把 `$PWD/docs` 换成你的目录（`.pdf` / `.docx` / `.md` / `.txt`，递归处理）：
 
 ```bash
 docker compose run --rm -v "$PWD/docs:/data:ro" ingest tracerag ingest /data --dry-run
