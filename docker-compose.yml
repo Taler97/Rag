@@ -64,17 +64,6 @@ services:
     mem_limit: 256m
     restart: unless-stopped
 
-  demo:
-    build: { context: ., dockerfile: demo/Dockerfile }
-    environment:
-      DEMO_AUTH_URL: http://auth:8084
-      DEMO_QUERY_URL: http://query:8081
-      DEMO_ASK_PER_MINUTE: "20"
-    ports: ["127.0.0.1:8085:8085"]
-    depends_on: [auth, query]
-    mem_limit: 128m
-    restart: unless-stopped
-
   rag-postgres:
     image: pgvector/pgvector:pg16
     ports: ["127.0.0.1:15432:5432"]
