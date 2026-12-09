@@ -69,6 +69,8 @@ flowchart LR
 
 ## 相关文档
 
+- [trace.md](trace.md)：一次请求留下什么、怎么回查；
+- [answerability.md](answerability.md)：闸门判决与拒答；
 - [development-guide.md](development-guide.md)：设计决策与历史实验；
 - [evaluation.md](evaluation.md)：指标与评测；
 - [operations.md](operations.md)：部署与运行。

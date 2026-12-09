@@ -63,6 +63,17 @@
 - **运营面板**：trace、gate、实验、失败类型、配置版本、探针。
 - **认证中心**：邮箱验证码注册、图形验证码登录、JWT/刷新令牌签发。
 
+## 核心概念
+
+三件事决定了它和“普通 RAG 聊天框”的区别，细节各有一份文档：
+
+- **能答与能拒**：生成前先过结构化闸门，判 `full / partial / none`，不知道就拒答——
+  见 [docs/answerability.md](docs/answerability.md)；
+- **能看 trace**：一次请求记录候选、分数、判决、上下文、引用和成本，可回查、可回放——
+  见 [docs/trace.md](docs/trace.md)；
+- **gold 的作用**：gold 是离线校准与归因的参照系，**不参与在线回答**——
+  见 [docs/gold.md](docs/gold.md)。
+
 ## 架构
 
 ```mermaid
@@ -191,6 +202,9 @@ curl -X POST http://127.0.0.1:8081/v1/query \
 | [docs/configuration.md](docs/configuration.md) | 环境变量、YAML、模型 provider |
 | [docs/usage.md](docs/usage.md) | CLI、HTTP API、面板、常用流程 |
 | [docs/architecture.md](docs/architecture.md) | 服务边界、请求链路、数据模型 |
+| [docs/answerability.md](docs/answerability.md) | 闸门判决、拒答策略、degraded 处理 |
+| [docs/trace.md](docs/trace.md) | 一次请求留下什么、怎么回查、能用来做什么 |
+| [docs/gold.md](docs/gold.md) | gold 的角色、冷启动、反馈沉淀 |
 | [docs/evaluation.md](docs/evaluation.md) | 指标、benchmark、探针、报告 |
 | [docs/operations.md](docs/operations.md) | 部署、24/7、升级、排障 |
 | [docs/auth.md](docs/auth.md) | 注册、登录、图形/邮箱验证码、JWT 签发 |
