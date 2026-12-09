@@ -15,7 +15,7 @@
 
 > 不兼容变更：旧的 `rag` 命令和 `RAG_` 环境变量前缀已移除；升级时请更新命令与 `.env`。
 
-![Architecture](docs/architecture-v1.png)
+![Architecture](https://raw.githubusercontent.com/Taler97/traceRag/main/docs/architecture-v1.png)
 
 ## 在线演示
 

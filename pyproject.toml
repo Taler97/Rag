@@ -53,6 +53,22 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/tracerag"]
 
+# 白名单而不是黑名单：`.local/`、`resource.md` 这类私有资产只写在 .git/info/exclude
+# （仅本地生效），打包工具读不到，用排除列表迟早会漏。sdist 只带构建与安装必需的目录。
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/migrations",
+  "/tests",
+  "/deploy",
+  "/gateway",
+  "/pyproject.toml",
+  "/README.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+  "/config.example.yaml",
+]
+
 # 把仓库根的 migrations/ 打进 wheel 的 tracerag/migrations/：
 # pip 安装后没有任何工作目录含 migrations，必须自带一份才能跑 tracerag migrate。
 [tool.hatch.build.targets.wheel.force-include]
