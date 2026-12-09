@@ -1,0 +1,67 @@
+# 告警规则。指标名来自 gateway/internal/metrics 与 tracerag.api.app 的 /metrics。
+#
+# 这些阈值是**中性默认值**：不针对任何语料或业务场景调过。
+# 接生产前请按自己的 SLO 改写，不要直接照抄。
+
+groups:
+  - name: tracerag-gateway
+    rules:
+      - alert: GatewayHighErrorRate
+        expr: |
+          sum(rate(tracerag_gateway_requests_total{status=~"5.."}[5m]))
+            /
+          sum(rate(tracerag_gateway_requests_all[5m])) > 0.02
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "网关 5xx 比例超过 2%"
+          description: "最近 5 分钟 5xx 占比 {{ $value | humanizePercentage }}，先看 query/eval 日志。"
+
+      - alert: GatewayRateLimited
+        expr: sum(rate(tracerag_gateway_requests_total{status="429"}[5m])) > 0
+        for: 15m
+        labels:
+          severity: info
+        annotations:
+          summary: "持续有请求被限流"
+          description: "调用方可能没做退避，或 GATEWAY_RATE_LIMIT_RPS/BURST 需要调整。"
+
+  - name: tracerag-query
+    rules:
+      - alert: QueryLatencyHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(tracerag_query_latency_seconds_bucket[5m])) by (le)
+          ) > 5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "查询 p95 超过 5s"
+          description: "检查模型服务延迟与检索 recall_k；p95 也是 canary 护栏之一。"
+
+      - alert: AnswerRateLow
+        expr: |
+          sum(rate(tracerag_query_total{verdict=~"full|partial"}[30m]))
+            /
+          sum(rate(tracerag_query_total[30m])) < 0.6
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "可答率低于 60%"
+          description: "可能语料没覆盖，也可能闸门过严；先看 /v1/traces 里 missing_facts 的分布。"
+
+      - alert: CitationCheckFailing
+        expr: |
+          sum(rate(tracerag_citation_check_total{ok="false"}[15m]))
+            /
+          sum(rate(tracerag_citation_check_total[15m])) > 0.05
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "引用校验失败率超过 5%"
+          description: "答案里的编号对不上引用，说明生成或组装有问题，优先排查。"

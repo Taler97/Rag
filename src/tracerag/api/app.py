@@ -11,7 +11,8 @@ from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field
 
 from tracerag.answer import (
@@ -137,6 +138,26 @@ def health() -> dict[str, object]:
         "llm": settings.models.llm.model,
         "llm_ready": getattr(app.state, "generator", None) is not None,
     }
+
+
+#: Prometheus 指标。网关通过 /metrics/query 把它们代理出去，方便单一抓取目标。
+_QUERY_TOTAL = Counter(
+    "tracerag_query_total", "查询次数（按闸门判决）", ["verdict"]
+)
+_QUERY_LATENCY = Histogram(
+    "tracerag_query_latency_seconds",
+    "端到端查询延迟",
+    buckets=(0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0),
+)
+_QUERY_COST = Counter("tracerag_query_cost_cny_total", "累计估算成本（CNY）")
+_CITATION_TOTAL = Counter(
+    "tracerag_citation_check_total", "引用校验结果", ["ok"]
+)
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.post("/v1/query", response_model=QueryResponse)
@@ -321,6 +342,11 @@ def query(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     finally:
         conn.close()
+
+    _QUERY_TOTAL.labels(verdict=gate.verdict.value).inc()
+    _QUERY_LATENCY.observe(latency["total_ms"] / 1000)
+    _QUERY_COST.inc(cost_cny)
+    _CITATION_TOTAL.labels(ok="true" if check.ok else "false").inc()
 
     return QueryResponse(
         request_id=request_id,

@@ -1,0 +1,31 @@
+# Prometheus 抓取示例：网关是唯一入口，业务指标经 /metrics/query 代理出来。
+#
+# 注意：/metrics 与 /metrics/query 都要经过网关鉴权（只有 /health 与 /v1/auth/* 免鉴权），
+# 所以抓取时要带 X-API-Key 头。key 从 .env 的 GATEWAY_API_KEY 取，写进一个 600 权限的文件，
+# 不要提交到仓库。
+#
+# http_headers.secrets 需要 Prometheus >= 2.48；更老的版本只能用
+# authorization（Bearer），而网关的 Bearer 只接受 JWT，不接受 API key。
+
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: tracerag-gateway
+    static_configs:
+      - targets: ["127.0.0.1:8080"]
+    metrics_path: /metrics
+    http_headers:
+      X-API-Key:
+        secrets: ["/etc/prometheus/tracerag_api_key"]
+
+  - job_name: tracerag-query
+    static_configs:
+      - targets: ["127.0.0.1:8080"]
+    metrics_path: /metrics/query
+    http_headers:
+      X-API-Key:
+        secrets: ["/etc/prometheus/tracerag_api_key"]
