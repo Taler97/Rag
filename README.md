@@ -49,15 +49,95 @@
 
 ## 架构
 
-```text
-Client → Go Gateway :8080
-          ├── Auth Service :8084 → PostgreSQL
-          ├── Query Service :8081 → PostgreSQL / 模型服务
-          └── Ingest Service :8082 → PostgreSQL / 模型服务
-Eval API :8083 + Worker → PostgreSQL
+```mermaid
+flowchart LR
+    subgraph callers["调用方"]
+        agent["Agent / 业务系统"]
+        demo["Demo BFF<br/>独立部署，不入库"]
+    end
+
+    subgraph edge["入口"]
+        caddy["Caddy / Nginx<br/>HTTPS（可选）"]
+        gw["Gateway :8080<br/>鉴权 · 限流 · 路由"]
+    end
+
+    subgraph svc["服务"]
+        auth["Auth :8084<br/>注册 · 登录 · JWT"]
+        query["Query :8081<br/>检索 · 闸门 · 生成 · 引用校验"]
+        ingest["Ingest :8082 + Worker<br/>解析 · 切块 · 向量化"]
+        eval["Eval :8083 + Worker<br/>L1/L2/L3 · 探针 · 归因"]
+    end
+
+    subgraph data["数据"]
+        pg[("PostgreSQL 16 + pgvector<br/>语料 · 索引 · trace · 配置")]
+    end
+
+    subgraph models["模型（本地或云端）"]
+        emb["Embedding"]
+        rer["Rerank"]
+        llm["LLM"]
+        nli["NLI（可选）"]
+    end
+
+    agent --> gw
+    demo --> gw
+    caddy --> gw
+    gw --> auth
+    gw --> query
+    gw --> ingest
+    auth --> pg
+    query --> pg
+    ingest --> pg
+    eval --> pg
+    query --> emb
+    query --> rer
+    query --> llm
+    query --> nli
+    ingest --> emb
 ```
 
+CLI 与运维脚本（`tracerag migrate` / `ingest-ir` / `eval-l2` 等）直接读写 PostgreSQL，不经过网关。
+
+> Query 服务是**单轮无状态**的：一次请求只由 `query`、`doc_ids`、`top_k` 决定，不读会话历史；
+> 指代消解与多轮编排由调用方（Agent）负责。`session_id` 仅用于 trace 分组，不参与判定。
+
 详见 [docs/architecture.md](docs/architecture.md)。
+
+## 数据流
+
+```mermaid
+flowchart TD
+    subgraph ask["问答链路：单轮无状态"]
+        q0["问题"] --> q1["调用方改写为自包含 query"]
+        q1 --> q2["Query Service<br/>query · doc_ids · top_k"]
+        q2 --> q3["向量化"]
+        q3 --> q4["向量召回 + 词法召回<br/>按 doc_ids 过滤"]
+        q4 --> q5["RRF 融合 + 精排"]
+        q5 --> q6["可答性闸门<br/>required / covered / missing"]
+        q6 -->|"none"| r1["拒答 + 缺口说明"]
+        q6 -->|"full / partial"| q7["生成答案"]
+        q7 --> q8["引用校验 + NLI 支持检查"]
+        q8 --> q9["写 trace<br/>候选 · 耗时 · 成本"]
+        q9 --> out["答案 · 引用 · 闸门 · trace_id"]
+    end
+
+    subgraph ingest["入库链路：离线 / 蓝绿"]
+        i1["PDF / 解析产物 IR"] --> i2["解析为块<br/>页码 · 章节 · 父子关系"]
+        i2 --> i3["结构化切块"]
+        i3 --> i4["Embedding"]
+        i4 --> i5["写入新的 index_version"]
+        i5 --> i6["探针与基线对比"]
+        i6 -->|"通过"| i7["激活，可回滚"]
+        i6 -->|"退化"| i8["阻断"]
+    end
+
+    subgraph loop["反馈与评测闭环"]
+        e1["trace / 用户反馈"] --> e2["L1 / L2 / L3 指标"]
+        e2 --> e3["失败归因"]
+        e3 --> e4["配置版本 · shadow · canary"]
+        e4 --> e1
+    end
+```
 
 ## 快速开始
 
