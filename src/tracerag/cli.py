@@ -83,7 +83,7 @@ from tracerag.store.db import connect
 from tracerag.store.documents import get_active_index_version, get_active_spec, set_active_spec
 from tracerag.store.failures import write_failure_case
 from tracerag.store.jobs import PgJobQueue
-from tracerag.store.migrate import migrate
+from tracerag.store.migrate import MigrationError, migrate
 from tracerag.store.traces import get_trace, list_traces
 
 
@@ -122,7 +122,12 @@ def _cmd_migrate(args: argparse.Namespace) -> int:
     settings = _settings(args)
     dsn = _dsn(args, settings)
     migrations_dir = Path(args.dir) if args.dir else None
-    applied = migrate(dsn, migrations_dir=migrations_dir, dry_run=args.dry_run)
+    try:
+        applied = migrate(dsn, migrations_dir=migrations_dir, dry_run=args.dry_run)
+    except MigrationError as exc:
+        # 并发冲突或历史文件被改：给出可操作的说明，而不是抛栈
+        print(f"迁移被拒绝：{exc}", file=sys.stderr)
+        return 1
     if not applied:
         print("没有待应用的迁移")
     else:
