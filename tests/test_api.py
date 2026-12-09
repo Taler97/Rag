@@ -83,6 +83,9 @@ def test_query_trace_uses_effective_config_and_full_candidates(monkeypatch) -> N
     assert trace.candidates[0]["chunk_id"] == "c1"
     # gate + generate 各一次，fake generator 两次返回同一 usage，所以成本相加。
     assert trace.cost_cny == 0.0012
+    payload = response.json()
+    assert payload["candidates"][0]["chunk_id"] == "c1"
+    assert payload["candidates"][0]["rerank_score"] == 0.9
 
 
 def test_query_adds_nli_support_when_enabled(monkeypatch) -> None:
