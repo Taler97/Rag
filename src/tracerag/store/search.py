@@ -90,6 +90,7 @@ def row_to_evidence(row: dict[str, Any]) -> Evidence:
         page_to=int(row["page_to"]),
         parent_id=str(row["parent_id"]) if row.get("parent_id") else None,
         vec_score=float(row["vec_score"]) if row.get("vec_score") is not None else None,
+        lex_score=float(row["lex_score"]) if row.get("lex_score") is not None else None,
     )
 
 

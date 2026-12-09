@@ -507,6 +507,43 @@ def _reindex_document(args: argparse.Namespace, settings: Settings, dsn: str) ->
     return 0
 
 
+def _cmd_index_terms(args: argparse.Namespace) -> int:
+    """为已有语料补建 BM25 词频索引（不重建 chunk，chunk_id 保持不变）。"""
+    from tracerag.store.lexical import write_chunk_terms
+
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    conn = connect(dsn)
+    try:
+        rows = conn.execute(
+            """
+            SELECT chunk_id, doc_id, text
+            FROM rag.chunks
+            WHERE NOT is_parent
+            ORDER BY chunk_id
+            """
+        ).fetchall()
+        total = len(rows)
+        batch = max(1, args.batch)
+        for start in range(0, total, batch):
+            window = rows[start : start + batch]
+            write_chunk_terms(
+                conn,
+                chunks=[
+                    (str(row["chunk_id"]), str(row["doc_id"]), str(row["text"]))
+                    for row in window
+                ],
+            )
+            conn.commit()
+            print(f"  {min(start + batch, total)}/{total}", file=sys.stderr)
+    finally:
+        conn.close()
+
+    # 不要回显 dsn：里面带口令
+    print(_dump({"chunks": total}))
+    return 0
+
+
 def _cmd_gold(args: argparse.Namespace) -> int:
     """从语料冷启动候选金标（合成问题 + 检索回捞）。"""
     if args.gold_command != "bootstrap":
@@ -2330,6 +2367,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_gold_boot.add_argument("--out", default="gold_candidates.jsonl")
     p_gold_boot.add_argument("--dsn", default=None)
     p_gold_boot.set_defaults(func=_cmd_gold)
+
+    p_terms = sub.add_parser("index-terms", help="为已有语料补建 BM25 词频索引")
+    p_terms.add_argument("--batch", type=int, default=500)
+    p_terms.add_argument("--dsn", default=None)
+    p_terms.set_defaults(func=_cmd_index_terms)
 
     p_ingest_legacy = sub.add_parser("ingest-legacy", help="批量导入旧项目 IR")
     p_ingest_legacy.add_argument("--runs", required=True)

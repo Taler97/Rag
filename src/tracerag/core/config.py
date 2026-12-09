@@ -87,6 +87,13 @@ class RetrievalConfig(BaseModel):
     rrf_dense_weight: float = Field(default=1.0, ge=0.0)
     rrf_rerank_weight: float = Field(default=2.0, ge=0.0)
     hybrid: bool = False
+    # 词法召回（BM25）。默认关闭：先用评测证明它在这份语料上不掉分，再改默认值。
+    lexical: bool = False
+    bm25_k1: float = Field(default=1.2, gt=0.0)
+    bm25_b: float = Field(default=0.75, ge=0.0, le=1.0)
+    # 词法候选池上限；只影响单次查询的候选数，不影响索引。
+    lexical_candidates: int = Field(default=500, ge=1)
+    rrf_lexical_weight: float = Field(default=1.0, ge=0.0)
     context_budget: int = Field(default=6000, ge=1)
     max_items: int = Field(default=8, ge=1)
 
