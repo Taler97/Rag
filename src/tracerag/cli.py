@@ -40,6 +40,7 @@ from tracerag.eval.dashboard import collect_dashboard, render_dashboard
 from tracerag.eval.datasets import load_qrels, load_queries
 from tracerag.eval.escalation import recommend_campaigns
 from tracerag.eval.experiments import canary_start_decision, create_experiment
+from tracerag.eval.gold_bootstrap import bootstrap as bootstrap_gold
 from tracerag.eval.judge import judge_answer_correct
 from tracerag.eval.l2 import load_items as load_l2_items
 from tracerag.eval.l2 import replay as replay_l2
@@ -486,6 +487,62 @@ def _reindex_document(args: argparse.Namespace, settings: Settings, dsn: str) ->
         conn.close()
     print(_dump({"reindexed": asdict(result), "source": str(path)}))
     return 0
+
+
+def _cmd_gold(args: argparse.Namespace) -> int:
+    """从语料冷启动候选金标（合成问题 + 检索回捞）。"""
+    if args.gold_command != "bootstrap":
+        raise ValueError(f"未知的 gold 子命令: {args.gold_command}")
+
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    try:
+        generator = build_generator(settings)
+    except RuntimeError as exc:
+        print(f"出题需要 LLM：{exc}", file=sys.stderr)
+        return 2
+
+    embedder = build_embedder(settings)
+    reranker = build_reranker(settings)
+    conn = connect(dsn)
+    try:
+        candidates, model = bootstrap_gold(
+            conn,
+            settings=settings,
+            embedder=embedder,
+            generator=generator,
+            reranker=reranker,
+            per_doc=args.per_doc,
+            limit=args.limit,
+            top_k=args.top_k,
+            min_chars=args.min_chars,
+        )
+    finally:
+        conn.close()
+
+    rows = [candidate.to_row(model) for candidate in candidates]
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8"
+    )
+
+    accepted = sum(1 for candidate in candidates if candidate.accepted)
+    print(
+        _dump(
+            {
+                "generated": len(candidates),
+                "accepted": accepted,
+                "hit_rate": round(accepted / len(candidates), 4) if candidates else 0.0,
+                "out": str(out),
+                "note": (
+                    "合成问题：hit_rate 只说明这些 query 能捞回自己的出处，不代表语料质量；"
+                    "确认后请把 synthetic 改为 false。"
+                ),
+            }
+        )
+    )
+    return 0 if candidates else 1
 
 
 def _probe_guard(
@@ -2242,6 +2299,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_docs_reindex.add_argument("doc_id")
     p_docs_reindex.add_argument("--dsn", default=None)
     p_docs_reindex.set_defaults(func=_cmd_documents)
+
+    p_gold = sub.add_parser("gold", help="金标冷启动")
+    p_gold_sub = p_gold.add_subparsers(dest="gold_command", required=True)
+    p_gold_boot = p_gold_sub.add_parser(
+        "bootstrap", help="从语料生成候选金标（合成问题，需人工确认）"
+    )
+    p_gold_boot.add_argument("--limit", type=int, default=20, help="最多生成多少条")
+    p_gold_boot.add_argument("--per-doc", type=int, default=1, help="每份文档取几个块")
+    p_gold_boot.add_argument("--top-k", type=int, default=10, help="回捞名次上限")
+    p_gold_boot.add_argument("--min-chars", type=int, default=80, help="跳过过短的块")
+    p_gold_boot.add_argument("--out", default="gold_candidates.jsonl")
+    p_gold_boot.add_argument("--dsn", default=None)
+    p_gold_boot.set_defaults(func=_cmd_gold)
 
     p_ingest_legacy = sub.add_parser("ingest-legacy", help="批量导入旧项目 IR")
     p_ingest_legacy.add_argument("--runs", required=True)
