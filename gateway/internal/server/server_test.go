@@ -340,3 +340,32 @@ func TestAPIKeyStillWorksWhenJWTEnabled(t *testing.T) {
 		t.Fatalf("API key 应继续可用，实际 %d", resp.StatusCode)
 	}
 }
+
+func TestMetricsEndpoint(t *testing.T) {
+	cfg := testConfig(t, "http://127.0.0.1:1", "http://127.0.0.1:2", "")
+	srv := httptest.NewServer(New(cfg, testLogger()))
+	defer srv.Close()
+
+	healthResp, err := http.Get(srv.URL + "/health")
+	if err != nil {
+		t.Fatal(err)
+	}
+	healthResp.Body.Close()
+
+	resp, err := http.Get(srv.URL + "/metrics")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	if !strings.Contains(string(body), "tracerag_gateway_requests_total") {
+		t.Fatalf("body = %s", body)
+	}
+	if !strings.Contains(string(body), `status="200"`) {
+		t.Fatalf("缺少 200 计数: %s", body)
+	}
+}

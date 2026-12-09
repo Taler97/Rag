@@ -10,6 +10,7 @@ import (
 
 	"rag/gateway/internal/auth"
 	"rag/gateway/internal/config"
+	"rag/gateway/internal/metrics"
 	"rag/gateway/internal/middleware"
 	"rag/gateway/internal/ratelimit"
 )
@@ -19,9 +20,19 @@ func New(cfg config.Config, logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", health)
 
+	counters := metrics.New()
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+		_, _ = w.Write([]byte(counters.Render()))
+	})
+
 	queryProxy := newProxy(cfg.QueryURL, logger)
 	ingestProxy := newProxy(cfg.IngestURL, logger)
 	authProxy := newProxy(cfg.AuthURL, logger)
+
+	// Query 的业务指标（闸门分布、延迟、成本）由它自己暴露；这里转出去，
+	// Prometheus 仍然只需要一个抓取目标。
+	mux.Handle("/metrics/query", newProxy(cfg.QueryURL+"/metrics", logger))
 
 	for _, path := range []string{"/v1/query", "/v1/feedback", "/v1/traces/"} {
 		mux.Handle(path, queryProxy)
@@ -41,7 +52,7 @@ func New(cfg config.Config, logger *slog.Logger) http.Handler {
 	limiter := ratelimit.New(cfg.RateLimitRPS, cfg.RateLimitBurst, time.Now)
 	verifier := auth.NewVerifier(cfg.JWTSecret, cfg.JWTIssuer, cfg.JWTAudience)
 	handler := middleware.Auth(cfg.APIKey, verifier, middleware.RateLimit(limiter, mux))
-	handler = middleware.Logger(logger, handler)
+	handler = middleware.Logger(logger, counters, handler)
 	return middleware.RequestID(handler)
 }
 

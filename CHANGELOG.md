@@ -2,6 +2,17 @@
 
 ## 未发布
 
+### 可观测
+
+- 网关新增 `GET /metrics`（Prometheus 文本格式）：按状态码的请求计数 + 总数；
+  并新增 `GET /metrics/query` 代理 Query 服务的业务指标，Prometheus 只需一个抓取目标。
+- Query 服务新增 `GET /metrics`：`tracerag_query_total{verdict}`、
+  `tracerag_query_latency_seconds`、`tracerag_query_cost_cny_total`、
+  `tracerag_citation_check_total{ok}`（用 `prometheus-client`，不自己实现直方图）。
+- 新增 `deploy/prometheus.example.yml` 与 `deploy/alerts.yml`：
+  抓取示例（带鉴权头的写法）与四条中性阈值告警（5xx、429、p95、可答率、引用校验失败率）。
+  阈值没有针对任何语料调过，接生产前请按自己的 SLO 改写。
+
 ### 文档生命周期
 
 - 新增 `tracerag documents list / delete / restore / reindex`：删一份、改一份、重建一份

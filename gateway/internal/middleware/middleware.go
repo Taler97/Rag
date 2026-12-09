@@ -150,13 +150,18 @@ func (r *statusRecorder) Unwrap() http.ResponseWriter {
 }
 
 // Logger 输出结构化访问日志；SSE 连接在结束时记录一条。
-func Logger(logger *slog.Logger, next http.Handler) http.Handler {
+//
+// sink 非空时，每次请求结束把状态码喂给它（网关的 /metrics 计数）。
+func Logger(logger *slog.Logger, sink interface{ Observe(int) }, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		rec := &statusRecorder{ResponseWriter: w}
 		next.ServeHTTP(rec, r)
 		if rec.status == 0 {
 			rec.status = http.StatusOK
+		}
+		if sink != nil {
+			sink.Observe(rec.status)
 		}
 		logger.Info("http_request",
 			"method", r.Method,
