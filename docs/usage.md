@@ -7,8 +7,10 @@
 | 命令 | 作用 |
 |---|---|
 | `tracerag migrate` | 应用数据库迁移 |
+| `tracerag ingest <paths...> --activate` | 端到端入库：文件/目录 → 解析 → 切块 → 向量 → 探针 → 激活 |
 | `tracerag ingest-ir --ir <file> --activate` | 导入解析产物 |
 | `tracerag ingest-legacy --runs ... --storage ...` | 导入旧项目 IR |
+| `tracerag documents list` / `delete` / `restore` / `reindex` | 文档生命周期（删除为软删，历史 trace 仍可回查） |
 | `tracerag search <query>` | 命令行检索 |
 | `tracerag probe --queries <jsonl>` | 跑固定探针，和 baseline 对比 |
 | `tracerag shadow --limit 300` | 回放 trace，比较排序策略 |
