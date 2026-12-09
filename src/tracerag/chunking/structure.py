@@ -300,6 +300,11 @@ def _truncate_tokens(text: str, n: int) -> str:
     return chars
 
 
+def truncate_tokens(text: str, n: int) -> str:
+    """公开版 token 截断，供判定层/上下文预算复用。"""
+    return _truncate_tokens(text, n)
+
+
 def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Chunk]:
     cfg = cfg or ChunkerConfig()
     chunks: list[Chunk] = []

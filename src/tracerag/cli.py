@@ -20,6 +20,7 @@ from tracerag.analysis.consistency import find_conflicts, is_conflict, pair_rela
 from tracerag.analysis.nli import find_hybrid_conflicts, find_nli_conflicts, hybrid_pair
 from tracerag.answer import (
     REJECT_MESSAGE,
+    GatePolicy,
     assemble,
     check_answer_support,
     check_citations,
@@ -40,6 +41,9 @@ from tracerag.eval.datasets import load_qrels, load_queries
 from tracerag.eval.escalation import recommend_campaigns
 from tracerag.eval.experiments import canary_start_decision, create_experiment
 from tracerag.eval.judge import judge_answer_correct
+from tracerag.eval.l2 import load_items as load_l2_items
+from tracerag.eval.l2 import replay as replay_l2
+from tracerag.eval.l2 import summarize as summarize_l2
 from tracerag.eval.locator import resolve_qrels
 from tracerag.eval.metrics import hit_at_k, mean, reciprocal_rank
 from tracerag.eval.probes import compare_probe, load_probes, run_probes
@@ -687,6 +691,155 @@ def _cmd_eval_compare(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_eval_l2(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    items = load_l2_items(args.dataset)
+    if args.limit:
+        items = items[: args.limit]
+    embedder = build_embedder(settings)
+    reranker = None if args.no_rerank else build_reranker(settings)
+    generator = build_generator(settings)
+    records: list[dict[str, Any]] = []
+    index_version = "unknown"
+    conn = connect(dsn)
+    try:
+        active_spec = get_active_spec(conn) or embedder.spec.spec_id
+        index_version = get_active_index_version(conn, active_spec)
+        for item in items:
+            row: dict[str, Any] = {
+                "qid": item["qid"],
+                "query": item["query"],
+                "group": item["group"],
+                "answerability": item["answerability"],
+            }
+            started = perf_counter()
+            try:
+                evidence = retrieve(
+                    conn,
+                    query=item["query"],
+                    embedder=embedder,
+                    reranker=reranker,
+                    settings=settings,
+                    top_k=args.top_k,
+                    recall_k=args.recall_k,
+                    rerank_top_n=args.rerank_top_n,
+                ).evidence
+                raw_gate = judge_answerability(
+                    generator,
+                    item["query"],
+                    evidence,
+                    max_items=settings.gate.evidence_max_items,
+                    budget_tokens=settings.gate.evidence_budget_tokens,
+                )
+                gate = GatePolicy.from_config(settings.gate).apply(raw_gate)
+                row.update(
+                    decision=gate.verdict.value,
+                    raw_decision=raw_gate.verdict.value,
+                    raw_missing=raw_gate.missing_facts[:3],
+                    required=raw_gate.required_facts[:5],
+                    covered=raw_gate.covered_facts[:5],
+                    confidence=round(gate.confidence, 4),
+                    missing=gate.missing_facts[:3],
+                    conflict=gate.conflict,
+                    degraded=gate.degraded,
+                    top1=evidence[0].chunk_id if evidence else None,
+                )
+            except Exception as exc:  # noqa: BLE001 - 记录失败样本，不让它退出分母
+                row.update(
+                    decision="error",
+                    confidence=0.0,
+                    error=f"{type(exc).__name__}: {exc}"[:200],
+                )
+            row["latency_ms"] = round((perf_counter() - started) * 1000, 1)
+            records.append(row)
+            if len(records) % 20 == 0:
+                print(f"[{len(records)}/{len(items)}]", flush=True)
+            if args.delay:
+                sleep(args.delay)
+    finally:
+        conn.close()
+
+    report = {
+        "schema": SCHEMA,
+        "level": "l2",
+        "created_at": now_iso(),
+        "config": {
+            "n": len(records),
+            "sample_sha1": sample_fingerprint(item["qid"] for item in items),
+            "top_k": args.top_k,
+            "recall_k": args.recall_k,
+            "rerank_top_n": args.rerank_top_n,
+            "rerank": reranker is not None,
+            "embedding": embedder.spec.spec_id,
+            "judge": settings.models.llm.model,
+            "threshold": settings.gate.threshold,
+            "gate_mode": settings.gate.response_mode,
+            "refuse_on_conflict": settings.gate.refuse_on_conflict,
+            "partial_min_coverage": settings.gate.partial_min_coverage,
+            "evidence_max_items": settings.gate.evidence_max_items,
+            "evidence_budget_tokens": settings.gate.evidence_budget_tokens,
+            "index_version": index_version,
+        },
+        **summarize_l2(records),
+        "records": records,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(_dump({key: value for key, value in report.items() if key != "records"}))
+    print(f"report: {out}")
+    return 0
+
+
+def _cmd_eval_gate(args: argparse.Namespace) -> int:
+    """用已有 L2 raw decision 重放 gate 策略，不重跑 LLM。"""
+    report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+    records = report.get("records") or []
+    values = (
+        [0.0, 0.2, 0.3, 0.4, 0.5, 0.6]
+        if args.sweep
+        else [args.partial_min_coverage]
+    )
+    policies: list[dict[str, Any]] = []
+    for value in values:
+        policy = GatePolicy(
+            response_mode=args.response_mode,
+            refuse_on_conflict=args.refuse_on_conflict,
+            degraded_action=args.degraded_action,
+            partial_min_coverage=value,
+        )
+        summary = summarize_l2(replay_l2(records, policy))
+        policies.append(
+            {
+                "partial_min_coverage": value,
+                "response_mode": args.response_mode,
+                "refuse_on_conflict": args.refuse_on_conflict,
+                "all": summary["all"],
+                "formal": summary.get("formal"),
+                "domain_out": summary.get("domain_out"),
+            }
+        )
+    output = {
+        "schema": SCHEMA,
+        "level": "gate-sweep",
+        "created_at": now_iso(),
+        "config": {
+            "source": str(args.report),
+            "n": len(records),
+            "response_mode": args.response_mode,
+            "refuse_on_conflict": args.refuse_on_conflict,
+        },
+        "policies": policies,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(output), encoding="utf-8")
+    print(_dump(policies))
+    print(f"report: {out}")
+    return 0
+
+
 def _conflict_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     n = len(rows)
     counts = {
@@ -1043,7 +1196,9 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
                     generator,
                     record.query,
                     evidence,
-                    threshold=settings.gate.threshold,
+                    policy=GatePolicy.from_config(settings.gate),
+                    max_items=settings.gate.evidence_max_items,
+                    budget_tokens=settings.gate.evidence_budget_tokens,
                 )
                 gate_ended = perf_counter()
                 answer, citations, check, support = _generate_rgb_answer(
@@ -2043,6 +2198,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval_compare.add_argument("new")
     p_eval_compare.add_argument("--tolerance", type=float, default=0.02)
     p_eval_compare.set_defaults(func=_cmd_eval_compare)
+
+    p_eval_l2 = sub.add_parser("eval-l2", help="可答性闸门评测")
+    p_eval_l2.add_argument("--dataset", required=True)
+    p_eval_l2.add_argument("--out", default="bench/reports/l2.json")
+    p_eval_l2.add_argument("--limit", type=int, default=None)
+    p_eval_l2.add_argument("--top-k", type=int, default=8)
+    p_eval_l2.add_argument("--recall-k", type=int, default=50)
+    p_eval_l2.add_argument("--rerank-top-n", type=int, default=30)
+    p_eval_l2.add_argument("--no-rerank", action="store_true")
+    p_eval_l2.add_argument("--delay", type=float, default=0.0, help="每次判定后休眠秒数")
+    p_eval_l2.add_argument("--dsn", default=None)
+    p_eval_l2.set_defaults(func=_cmd_eval_l2)
+
+    p_eval_gate = sub.add_parser(
+        "eval-gate",
+        help="用已有 L2 raw decision 重放 gate 策略（不调用 LLM）",
+    )
+    p_eval_gate.add_argument("--report", required=True)
+    p_eval_gate.add_argument("--out", default="bench/reports/gate_sweep.json")
+    p_eval_gate.add_argument("--sweep", action="store_true")
+    p_eval_gate.add_argument("--partial-min-coverage", type=float, default=0.0)
+    p_eval_gate.add_argument("--response-mode", default="balanced")
+    p_eval_gate.add_argument("--refuse-on-conflict", action="store_true")
+    p_eval_gate.add_argument("--degraded-action", default="answer")
+    p_eval_gate.set_defaults(func=_cmd_eval_gate)
 
     p_eval_rgb = sub.add_parser("eval-rgb", help="在 RGB zh_fact 上评测检索与答案")
     p_eval_rgb.add_argument("--path", required=True)

@@ -8,6 +8,7 @@ from tracerag.chunking.structure import (
     chunker_params,
     estimate_tokens,
     render_table,
+    truncate_tokens,
 )
 
 __all__ = [
@@ -19,4 +20,5 @@ __all__ = [
     "chunker_params",
     "estimate_tokens",
     "render_table",
+    "truncate_tokens",
 ]

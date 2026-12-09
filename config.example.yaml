@@ -52,7 +52,16 @@ retrieval:
 
 gate:
   mode: llm_judge
+  # 已废弃：Phase 1 起 decision 为主信号，threshold 不再控制拒答。
   threshold: 0.55
+  # strict: partial 也拒答；balanced: partial 回答并标注；helpful: 保留给退避回答。
+  response_mode: balanced
+  refuse_on_conflict: false
+  degraded_action: answer
+  # 先不启用覆盖率过滤；等离线 sweep 后再定（0 表示关闭）。
+  partial_min_coverage: 0.0
+  evidence_max_items: 8
+  evidence_budget_tokens: 3000
 
 nli:
   provider: local

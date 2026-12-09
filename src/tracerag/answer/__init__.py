@@ -9,7 +9,7 @@ from tracerag.answer.conflict import (
     find_claim_groups,
     resolve_conflicts,
 )
-from tracerag.answer.gate import REJECT_MESSAGE, judge_answerability
+from tracerag.answer.gate import REJECT_MESSAGE, GatePolicy, judge_answerability
 from tracerag.answer.generate import generate_answer
 from tracerag.answer.support import check_answer_support, split_claims
 
@@ -20,6 +20,7 @@ __all__ = [
     "ClaimVariant",
     "ConflictResolution",
     "REJECT_MESSAGE",
+    "GatePolicy",
     "assemble",
     "check_answer_support",
     "check_citations",
