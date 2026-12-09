@@ -11,9 +11,10 @@
 
 from __future__ import annotations
 
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
-import numpy as np
+if TYPE_CHECKING:  # numpy 由 [ocr] extra 带入，不在核心依赖里
+    import numpy as np
 
 #: 端口名 -> 说明，供 CLI 校验与文档引用。
 OCR_PROVIDERS: dict[str, str] = {
