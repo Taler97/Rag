@@ -60,3 +60,59 @@ jobs:
         run: go vet ./...
       - name: Test
         run: go test ./...
+
+  # 冷启动门禁 G1：干净机器上起全栈，断言"能起来"和"没 key 进不来"。
+  # 这一关专门抓 docker-compose.yml 的配置错误——四个已知 bug 里三个会在这里当场失败。
+  compose:
+    name: Compose（配置校验 + 冷启动）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 生成 .env
+        run: |
+          cp .env.example .env
+          {
+            echo "GATEWAY_API_KEY=$(openssl rand -hex 16)"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "AUTH_JWT_SECRET=$(openssl rand -hex 32)"
+          } >> .env
+      - name: 校验 compose 能解析
+        run: docker compose config -q
+      - name: 启动
+        run: docker compose up -d --build
+      - name: 等待全部健康
+        run: |
+          for i in $(seq 1 60); do
+            bad=$(docker compose ps --status running --format '{{.Service}} {{.Health}}' | grep -v 'healthy$' || true)
+            if [ -z "$bad" ]; then
+              echo "all healthy"
+              docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "services did not become healthy:"
+          echo "$bad"
+          docker compose logs --tail 80
+          exit 1
+      - name: 断言健康检查与鉴权
+        run: |
+          set -euo pipefail
+          curl -sf http://127.0.0.1:8080/health
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8080/v1/query \
+            -H 'Content-Type: application/json' -d '{"query":"x"}')
+          if [ "$code" != "401" ]; then
+            echo "无 key 请求 /v1/query 期望 401，实际 $code"
+            exit 1
+          fi
+          key=$(grep '^GATEWAY_API_KEY=' .env | cut -d= -f2)
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8080/v1/query \
+            -H "X-API-Key: $key" -H 'Content-Type: application/json' -d '{"query":"x"}')
+          # 带 key 时不应是网关层的 401/429；上游可能因缺模型 key 返回 5xx，但网关必须放行。
+          if [ "$code" = "401" ] || [ "$code" = "429" ]; then
+            echo "带 key 的请求被网关拒绝，实际 $code"
+            exit 1
+          fi
+      - name: 失败时导出日志
+        if: failure()
+        run: docker compose logs --tail 200
