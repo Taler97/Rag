@@ -16,8 +16,11 @@ services:
     build: { context: ., dockerfile: deploy/Dockerfile.query }
     environment:
       TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      TRACERAG_STORAGE__ROOT: /app/storage
       TRACERAG_MODELS__LLM__PROVIDER: dashscope
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+    volumes:
+      - ./storage:/app/storage:ro
     depends_on: [rag-postgres]
     mem_limit: 640m
     restart: unless-stopped
