@@ -125,6 +125,48 @@ def test_partial_min_coverage_refuses_low_coverage() -> None:
     assert decision.verdict is GateVerdict.NONE
 
 
+def test_partial_with_empty_missing_keeps_partial() -> None:
+    evidence = [_evidence("c1", "证据")]
+    partial = FakeGenerator(
+        json.dumps(
+            {
+                "decision": "partial",
+                "required": ["甲"],
+                "covered": [{"fact": "甲", "evidence": [1]}],
+                "missing": [],
+                "conflict": {"present": False, "pairs": []},
+            }
+        )
+    )
+    decision = judge_answerability(partial, "问题", evidence, policy=GatePolicy())
+    assert decision.verdict is GateVerdict.PARTIAL
+    assert decision.missing_facts == []
+
+
+def test_partial_with_empty_missing_still_respects_strict_and_coverage() -> None:
+    evidence = [_evidence("c1", "证据")]
+    partial = FakeGenerator(
+        json.dumps(
+            {
+                "decision": "partial",
+                "required": ["甲", "乙"],
+                "covered": [{"fact": "甲", "evidence": [1]}],
+                "missing": [],
+                "conflict": {"present": False, "pairs": []},
+            }
+        )
+    )
+    strict = judge_answerability(
+        partial, "问题", evidence, policy=GatePolicy(response_mode="strict")
+    )
+    assert strict.verdict is GateVerdict.NONE
+
+    coverage = judge_answerability(
+        partial, "问题", evidence, policy=GatePolicy(partial_min_coverage=0.6)
+    )
+    assert coverage.verdict is GateVerdict.NONE
+
+
 def test_conflict_policy_can_refuse() -> None:
     evidence = [_evidence("c1", "甲说是 70"), _evidence("c2", "乙说是 170")]
     conflict = FakeGenerator(

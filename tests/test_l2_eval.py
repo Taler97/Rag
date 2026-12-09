@@ -7,6 +7,17 @@ from tracerag.answer.gate import GatePolicy
 from tracerag.eval.l2 import auc, load_items, replay, summarize
 
 
+class _CapturingPolicy:
+    """记录 replay 实际交给策略的 missing，不改变判决。"""
+
+    def __init__(self) -> None:
+        self.seen: list[str] | None = None
+
+    def apply(self, decision):
+        self.seen = list(decision.missing_facts)
+        return decision
+
+
 def _record(qid: str, group: str, label: str, decision: str, error: str | None = None) -> dict:
     return {
         "qid": qid,
@@ -92,4 +103,25 @@ def test_replay_does_not_borrow_final_missing() -> None:
             "degraded": False,
         }
     ]
-    assert replay(records, GatePolicy(partial_min_coverage=0.0))[0]["decision"] == "none"
+    policy = _CapturingPolicy()
+    replay(records, policy)
+    assert policy.seen == []
+
+
+def test_replay_keeps_partial_with_empty_raw_missing() -> None:
+    records = [
+        {
+            "qid": "a",
+            "query": "q",
+            "group": "formal",
+            "answerability": "partial",
+            "raw_decision": "partial",
+            "required": ["甲"],
+            "covered": ["甲"],
+            "raw_missing": [],
+            "missing": ["final-policy-reason"],
+            "conflict": False,
+            "degraded": False,
+        }
+    ]
+    assert replay(records, GatePolicy(partial_min_coverage=0.0))[0]["decision"] == "partial"

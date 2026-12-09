@@ -91,13 +91,9 @@ class GatePolicy:
                 }
             )
         if decision.verdict is GateVerdict.PARTIAL:
-            if not decision.missing_facts:
-                return decision.model_copy(
-                    update={
-                        "verdict": GateVerdict.NONE,
-                        "missing_facts": ["判定为 partial 但未列出缺失要素"],
-                    }
-                )
+            # 判定器偶尔给 partial 却漏填 missing。不要据此升级成拒答：
+            # 这类样本往往 required 已全部覆盖（L3 上 19/100），拒掉会直接把
+            # “能答”变成“拒答”。保留 partial，由生成层加“只覆盖部分”的提示。
             total = len(decision.required_facts) or 1
             coverage = len(decision.covered_facts) / total
             if coverage < self.partial_min_coverage:
