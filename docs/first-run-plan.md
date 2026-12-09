@@ -12,7 +12,7 @@
 |---|---|---|
 | P0 让 compose 起得来 | **完成** | 四个 bug 全部修复；补齐 healthcheck、一次性 `migrate`、密钥强制化、storage 对称；CI 新增门禁 G1 |
 | 门禁 G1 | **完成** | `docker compose config -q` + 启动 + 全服务健康 + 无 key 必 401 |
-| 门禁 G2 | **未做** | 需要 ingest + query 的端到端断言；`docker-compose.demo.yml` 已就位，下一步接进 CI |
+| 门禁 G2 | **完成** | 用 demo 覆盖层导入 `docs/` 后断言 `/v1/query` 返回 200、引用非空、判决非 `none`。实测：41 份文档入库，8 条引用，`citation_check.ok=true` |
 | P0.5 发布 | **部分** | pyproject 元数据、`--version`、`release.yml`、CHANGELOG 就绪；**未打 tag、未发 PyPI**（需在 PyPI 配置 trusted publisher） |
 | P1 ingest 端到端 | **完成（不含 docling）** | `Parser` 端口 + pdfplumber 实现 + `tracerag ingest`（递归、dry-run、幂等、批量容错）；docling 版面/表格与 OCR 未做 |
 | P2 主路径走网关 | **完成** | 快速开始改走网关；后端端口全部收回；网关支持 `X-API-Key` 与 Bearer JWT |
@@ -258,6 +258,11 @@ python -c "from openai import OpenAI; print(OpenAI(base_url='http://127.0.0.1:80
 6. 断言 `/v1/query` 返回 200、`citations` 非空、`gate.verdict != "none"`。
 
 P0 的四个 bug 全部会被这两级抓住：**G1 抓 1（解析失败）和 2（postgres 起不来）；G2 抓 3（缺 migrate → 500）和 4（provider 被覆盖 → 503）**。在此之前，任何"我本地能跑"的声明都不算数。
+
+> **实际战果**：门禁上线后连抓两个真 bug，都不在本计划的问题清单里——
+> ① 缺 LLM key 时 `query` 在 lifespan 里抛异常退出（容器 exited，用户看不出原因）；
+> ② 装成 wheel 后 `migrations/` 按 `__file__` 推算到 `site-packages` 之外，
+>    容器里任何自动迁移的命令都跑不了。两者都是"在作者机器上永远不会出现"的问题。
 
 ---
 

@@ -15,6 +15,9 @@
 
 ### 部署
 
+- **CI 新增冷启动门禁**：干净 runner 上用离线覆盖层起全栈 → 导入 `docs/` →
+  断言 `/v1/query` 返回 200、引用非空。上线即抓到两个本地测不出来的 bug
+  （缺 LLM key 时 `query` 启动退出、装成 wheel 后 `migrations/` 定位错误）。
 - `docker-compose.yml` 修四处会导致"起不来"的问题：
   - 重复的 `restart` 键（YAML 解析直接失败）；
   - `postgres` 缺密码（空数据目录下拒绝初始化）；
