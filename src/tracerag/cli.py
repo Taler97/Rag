@@ -507,6 +507,69 @@ def _reindex_document(args: argparse.Namespace, settings: Settings, dsn: str) ->
     return 0
 
 
+def _cmd_regress(args: argparse.Namespace) -> int:
+    """跑回答质量回归夹具；任一用例失败则退出码 1。"""
+    from tracerag.eval.regress import load_cases, run_case
+
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    cases = load_cases(Path(args.cases))
+    if args.only:
+        wanted = {item.strip() for item in args.only.split(",") if item.strip()}
+        cases = [case for case in cases if case.klass in wanted]
+    if not cases:
+        print("没有可跑的用例", file=sys.stderr)
+        return 2
+
+    embedder = build_embedder(settings)
+    reranker = build_reranker(settings)
+    generator = None
+    if any(case.klass != "truncation" for case in cases):
+        try:
+            generator = build_generator(settings)
+        except RuntimeError as exc:
+            print(f"判定类用例需要 LLM：{exc}", file=sys.stderr)
+            return 2
+
+    conn = connect(dsn)
+    try:
+        results = [
+            run_case(
+                conn,
+                settings=settings,
+                embedder=embedder,
+                reranker=reranker,
+                generator=generator,
+                case=case,
+            )
+            for case in cases
+        ]
+    finally:
+        conn.close()
+
+    failed = [item for item in results if not item.ok]
+    print(
+        _dump(
+            {
+                "total": len(results),
+                "passed": len(results) - len(failed),
+                "failed": len(failed),
+                "cases": [
+                    {
+                        "id": item.case_id,
+                        "class": item.klass,
+                        "ok": item.ok,
+                        "verdict": item.verdict,
+                        "reasons": item.reasons,
+                    }
+                    for item in results
+                ],
+            }
+        )
+    )
+    return 1 if failed else 0
+
+
 def _cmd_source(args: argparse.Namespace) -> int:
     """把一条引用还原成原文：章节 / 页码 / 字符区间 + 上下文。"""
     from tracerag.store.documents import get_chunk_source
@@ -2396,6 +2459,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_source.add_argument("--context", type=int, default=1, help="前后各取几个兄弟块")
     p_source.add_argument("--dsn", default=None)
     p_source.set_defaults(func=_cmd_source)
+
+    p_regress = sub.add_parser("regress", help="回答质量回归夹具（拒答/错答/漏引用/截断）")
+    p_regress.add_argument("--cases", default="bench/regress/cases.jsonl")
+    p_regress.add_argument("--only", default="", help="只跑某个 class，逗号分隔")
+    p_regress.add_argument("--dsn", default=None)
+    p_regress.set_defaults(func=_cmd_regress)
 
     p_ingest_legacy = sub.add_parser("ingest-legacy", help="批量导入旧项目 IR")
     p_ingest_legacy.add_argument("--runs", required=True)

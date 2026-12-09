@@ -1,0 +1,17 @@
+// 回答质量回归夹具。一行一个用例；以 // 开头的行会被忽略。
+//
+// 前置：语料里需要有《中华人民共和国刑法》（local: .local/corpus-law/ 下的 docx）。
+// 运行：tracerag regress --cases bench/regress/cases.jsonl --dsn <DSN>
+//
+// class 含义见 src/tracerag/eval/regress.py 顶部表格；
+// truncation 类不需要 LLM，其余三类需要。
+//
+// 这些用例都来自真实踩过的坑，不是构造的样例：
+{"id": "truncation-self-defence", "class": "truncation", "query": "正当防卫造成不法侵害人损害，需要负刑事责任吗？", "must_evidence_contain": ["正当防卫", "不负刑事责任"]}
+{"id": "truncation-theft", "class": "truncation", "query": "盗窃公私财物数额较大的，怎么处罚？", "must_evidence_contain": ["盗窃", "数额较大"]}
+{"id": "refusal-self-defence", "class": "refusal", "query": "正当防卫造成不法侵害人损害，需要负刑事责任吗？", "expect_verdict": ["full", "partial"], "must_contain": ["不负刑事责任"], "must_cite": true}
+{"id": "wrong-answer-injury", "class": "wrong-answer", "query": "犯故意伤害罪的，处什么刑罚？", "expect_verdict": ["full", "partial"], "must_contain": ["三年以下"], "must_cite": true}
+{"id": "wrong-answer-drug", "class": "wrong-answer", "query": "走私毒品海洛因五十克以上，处什么刑？", "expect_verdict": ["full", "partial"], "must_contain": ["十五年"], "must_cite": true}
+{"id": "missing-citation-theft", "class": "missing-citation", "query": "盗窃公私财物数额较大的，怎么处罚？", "expect_verdict": ["full", "partial"], "must_cite": true}
+{"id": "refusal-out-of-scope", "class": "refusal", "query": "今天天气怎么样？", "expect_verdict": ["none"], "must_cite": false}
+{"id": "refusal-unrelated-domain", "class": "refusal", "query": "如何用 Python 实现快速排序？", "expect_verdict": ["none"], "must_cite": false}

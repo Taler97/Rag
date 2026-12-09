@@ -15,6 +15,7 @@
 | `tracerag search <query>` | 命令行检索 |
 | `tracerag gold bootstrap --limit 50` | 从语料生成候选金标（合成问题 + 检索回捞，需人工确认） |
 | `tracerag source <chunk_id> --context 1` | 按引用还原原文：章节、页码/字符区间、上下文块 |
+| `tracerag regress --cases bench/regress/cases.jsonl` | 回答质量回归夹具（拒答/错答/漏引用/截断） |
 | `tracerag probe --queries <jsonl>` | 跑固定探针，和 baseline 对比 |
 | `tracerag shadow --limit 300` | 回放 trace，比较排序策略 |
 | `tracerag canary start` / `tracerag canary tick` | 创建 / 检查 canary |
