@@ -16,8 +16,11 @@ services:
     build: { context: ., dockerfile: deploy/Dockerfile.query }
     environment:
       TRACERAG_DATABASE__DSN: postgresql://rag@rag-postgres:5432/rag
+      TRACERAG_STORAGE__ROOT: /app/storage
       TRACERAG_MODELS__LLM__PROVIDER: dashscope
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+    volumes:
+      - ./storage:/app/storage:ro
     depends_on: [rag-postgres]
     mem_limit: 640m
     restart: unless-stopped
@@ -62,17 +65,6 @@ services:
     ports: ["127.0.0.1:8084:8084"]
     depends_on: [rag-postgres]
     mem_limit: 256m
-    restart: unless-stopped
-
-  demo:
-    build: { context: ., dockerfile: demo/Dockerfile }
-    environment:
-      DEMO_AUTH_URL: http://auth:8084
-      DEMO_QUERY_URL: http://query:8081
-      DEMO_ASK_PER_MINUTE: "20"
-    ports: ["127.0.0.1:8085:8085"]
-    depends_on: [auth, query]
-    mem_limit: 128m
     restart: unless-stopped
 
   rag-postgres:
