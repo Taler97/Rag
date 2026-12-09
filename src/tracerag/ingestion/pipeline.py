@@ -68,6 +68,18 @@ def _embed_text(chunk: Chunk, title: str) -> str:
     return f"{' > '.join(parts)}\n{chunk.text}"
 
 
+def _portable_source_uri(path: Path) -> str:
+    """尽量存**相对路径**，让语料库能在换机器/换部署环境后仍然指向同一处。
+
+    绝对路径只留在 ``source_original_uri`` 里作为线索：它是入库那次运行的环境事实，
+    不该成为"引用能否回查"的前提。
+    """
+    try:
+        return str(path.resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return path.name
+
+
 def ingest_ir(
     conn: Connection[dict],
     *,
@@ -91,7 +103,7 @@ def ingest_ir(
 
     if source_path is not None and source_path.is_file():
         content_hash = _sha256_file(source_path)
-        source_uri = str(source_path)
+        source_uri = _portable_source_uri(source_path)
         if storage_root is not None:
             source_uri = str(_archive_source(source_path, storage_root, ir.doc_id))
     else:

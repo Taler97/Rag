@@ -431,6 +431,19 @@ def trace_attribution_deep(
     return asdict(result)
 
 
+@app.get("/v1/chunks/{chunk_id}")
+def chunk_source(chunk_id: str, context: int = 1) -> dict[str, object]:
+    """按引用（chunk_id）还原原文：章节/页码/字符区间 + 上下文块。"""
+    from tracerag.store.documents import get_chunk_source
+
+    settings = _settings()
+    with connect(settings.database.dsn) as conn:
+        payload = get_chunk_source(conn, chunk_id, context=context)
+    if payload is None:
+        raise HTTPException(status_code=404, detail=f"chunk 不存在: {chunk_id}")
+    return payload
+
+
 @app.get("/v1/documents")
 def documents() -> list[dict[str, object]]:
     """演示用：返回当前语料库的文档清单，不含私密正文。"""

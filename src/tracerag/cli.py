@@ -507,6 +507,24 @@ def _reindex_document(args: argparse.Namespace, settings: Settings, dsn: str) ->
     return 0
 
 
+def _cmd_source(args: argparse.Namespace) -> int:
+    """把一条引用还原成原文：章节 / 页码 / 字符区间 + 上下文。"""
+    from tracerag.store.documents import get_chunk_source
+
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    conn = connect(dsn)
+    try:
+        payload = get_chunk_source(conn, args.chunk_id, context=args.context)
+    finally:
+        conn.close()
+    if payload is None:
+        print(f"找不到 chunk: {args.chunk_id}", file=sys.stderr)
+        return 1
+    print(_dump(payload))
+    return 0
+
+
 def _cmd_index_terms(args: argparse.Namespace) -> int:
     """为已有语料补建 BM25 词频索引（不重建 chunk，chunk_id 保持不变）。"""
     from tracerag.store.lexical import write_chunk_terms
@@ -2372,6 +2390,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_terms.add_argument("--batch", type=int, default=500)
     p_terms.add_argument("--dsn", default=None)
     p_terms.set_defaults(func=_cmd_index_terms)
+
+    p_source = sub.add_parser("source", help="按引用（chunk_id）还原原文与位置")
+    p_source.add_argument("chunk_id")
+    p_source.add_argument("--context", type=int, default=1, help="前后各取几个兄弟块")
+    p_source.add_argument("--dsn", default=None)
+    p_source.set_defaults(func=_cmd_source)
 
     p_ingest_legacy = sub.add_parser("ingest-legacy", help="批量导入旧项目 IR")
     p_ingest_legacy.add_argument("--runs", required=True)

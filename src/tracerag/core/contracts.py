@@ -92,6 +92,8 @@ class Citation(BaseModel):
     doc_id: str
     page_from: int = Field(ge=1)
     page_to: int = Field(ge=1)
+    # 章节路径：无分页文档（docx/纯文本）唯一的可读定位；有分页时作为页码的补充。
+    section_path: list[str] = Field(default_factory=list)
     claim_refs: list[int] = Field(default_factory=list)
 
 

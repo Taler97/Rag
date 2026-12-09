@@ -70,6 +70,7 @@ def assemble(
                 doc_id=item.doc_id,
                 page_from=item.page_from,
                 page_to=item.page_to,
+                section_path=list(item.section_path),
             )
         )
         used.append(item)

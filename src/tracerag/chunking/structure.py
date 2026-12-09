@@ -305,6 +305,17 @@ def truncate_tokens(text: str, n: int) -> str:
     return _truncate_tokens(text, n)
 
 
+def _single_page_span(unit: _Unit) -> tuple[int | None, int | None]:
+    """单页块返回 (start, end)，跨页块返回 (None, None)。"""
+    spans = [span for span in unit.char_spans if span.get("page")]
+    if not spans:
+        return None, None
+    pages = {int(span["page"]) for span in spans}
+    if len(pages) != 1:
+        return None, None
+    return min(int(s["start"]) for s in spans), max(int(s["end"]) for s in spans)
+
+
 def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Chunk]:
     cfg = cfg or ChunkerConfig()
     chunks: list[Chunk] = []
@@ -360,6 +371,8 @@ def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Ch
             meta: dict[str, Any] = {"bboxes": unit.bboxes, "char_spans": unit.char_spans}
             if unit.asset_ref:
                 meta["asset_ref"] = unit.asset_ref
+            # 单页块才有唯一的页内区间；跨页块留 None（见 migrations/0011）
+            char_start, char_end = _single_page_span(unit)
             chunk = Chunk(
                 chunk_id=_next_id(),
                 doc_id=doc.doc_id,
@@ -370,6 +383,8 @@ def chunk_document(doc: DocumentIR, cfg: ChunkerConfig | None = None) -> list[Ch
                 section_path=path,
                 page_from=unit.page_from,
                 page_to=unit.page_to,
+                char_start=char_start,
+                char_end=char_end,
                 block_ids=unit.block_ids,
                 token_count=estimate_tokens(text),
                 is_parent=False,

@@ -14,6 +14,7 @@
 | `tracerag documents list` / `delete` / `restore` / `reindex` | 文档生命周期（删除为软删，历史 trace 仍可回查） |
 | `tracerag search <query>` | 命令行检索 |
 | `tracerag gold bootstrap --limit 50` | 从语料生成候选金标（合成问题 + 检索回捞，需人工确认） |
+| `tracerag source <chunk_id> --context 1` | 按引用还原原文：章节、页码/字符区间、上下文块 |
 | `tracerag probe --queries <jsonl>` | 跑固定探针，和 baseline 对比 |
 | `tracerag shadow --limit 300` | 回放 trace，比较排序策略 |
 | `tracerag canary start` / `tracerag canary tick` | 创建 / 检查 canary |
@@ -58,6 +59,17 @@ curl -X POST http://127.0.0.1:8081/v1/feedback \
 ```bash
 curl http://127.0.0.1:8081/v1/traces/<request_id>
 ```
+
+### 从引用回到原文
+
+答案里的每个引用都带 `chunk_id`；拿它换回原文与位置：
+
+```bash
+curl "http://127.0.0.1:8081/v1/chunks/<chunk_id>?context=1"
+tracerag source <chunk_id> --context 2   # 同一份数据的 CLI 形态
+```
+
+返回正文、`section_path`（无分页文档靠它定位）、页码与页内字符区间，以及前后兄弟块。
 
 ### 文档与归因（演示）
 
