@@ -204,6 +204,18 @@ def replace_document(
                 chunk_rows,
             )
 
+            # 词法召回的词频（只给子块）。同一事务内写入，删除文档时随外键级联清理。
+            from tracerag.store.lexical import write_chunk_terms
+
+            write_chunk_terms(
+                conn,
+                chunks=[
+                    (chunk.chunk_id, chunk.doc_id, chunk.text)
+                    for chunk in chunks
+                    if not chunk.is_parent
+                ],
+            )
+
             embedding_rows = [
                 (chunk.chunk_id, spec_id, _vector_literal(vec))
                 for chunk, vec in zip(chunks, vectors, strict=True)
