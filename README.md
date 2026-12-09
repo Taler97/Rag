@@ -17,6 +17,34 @@
 
 ![Architecture](docs/architecture-v1.png)
 
+## 在线演示
+
+**https://demo.carboncc.xyz**
+
+基于固定语料的公开演示站（33 份政策与能源文档），注册后每日 10 次提问额度。可以现场验证：
+
+- **引用可查**：引用带页码，点击直接回到原文位置并高亮；
+- **范围提问**：只在选定的一份或几份文档内检索，找不到就拒答，不跨范围补证据；
+- **不知道就拒答**：三态闸门（可回答 / 部分可答 / 拒答）；
+- **文档预览与下载**：在线查看解析后的正文，下载原文；
+- **历史回放**：刷新或重登后恢复上次回答，不重新调用模型。
+
+## 演示教程
+
+按顺序走一遍，大约 3 分钟。
+
+1. **打开站点**：https://demo.carboncc.xyz
+2. **注册 / 登录**：邮箱 + 密码（至少 8 位）→ 发送验证码 → 填入 6 位邮箱验证码；已有账号直接登录（图形验证码）。
+3. **提第一个问题**：点示例「储能配置规模」，或自己输入。右上角显示「今日 N/10」。
+4. **查引用**：答案下方的引用是 `[1] 文档标题 · p.3`，点一下会打开文档并定位到该页、高亮对应段落。
+5. **缩小范围**：点提问框上方的「范围：全部文档」，勾选一份或几份（也可按「政策文件 / 论文 / 人民日报 / 中国能源报」整组选）；再问一次，系统只在所选范围内检索。
+6. **验证拒答**：问一个语料里没有的问题，例如「今天天气怎么样？」——系统会明确拒答，而不是编造。
+7. **下载原文**：在文档预览页右上角点「下载原文」，文件名就是文档标题。
+8. **刷新页面**：最近提问会自动恢复上次回答，不重新生成、不消耗额度；顶部「最近提问」可点开任意一条回放。
+9. **额度**：普通账号每日 10 次，次日 00:00（北京时间）恢复。
+
+> 演示语料固定为 33 份公开文档，不开放上传；提问会写入 trace 用于质量分析。
+
 ## 为什么选择它
 
 - **可证明**：检索、闸门、引用、失败阶段都有指标和 trace；
@@ -37,15 +65,95 @@
 
 ## 架构
 
-```text
-Client → Go Gateway :8080
-          ├── Auth Service :8084 → PostgreSQL
-          ├── Query Service :8081 → PostgreSQL / 模型服务
-          └── Ingest Service :8082 → PostgreSQL / 模型服务
-Eval API :8083 + Worker → PostgreSQL
+```mermaid
+flowchart LR
+    subgraph callers["调用方"]
+        agent["Agent / 业务系统"]
+        demo["Demo BFF<br/>独立部署，不入库"]
+    end
+
+    subgraph edge["入口"]
+        caddy["Caddy / Nginx<br/>HTTPS（可选）"]
+        gw["Gateway :8080<br/>鉴权 · 限流 · 路由"]
+    end
+
+    subgraph svc["服务"]
+        auth["Auth :8084<br/>注册 · 登录 · JWT"]
+        query["Query :8081<br/>检索 · 闸门 · 生成 · 引用校验"]
+        ingest["Ingest :8082 + Worker<br/>解析 · 切块 · 向量化"]
+        eval["Eval :8083 + Worker<br/>L1/L2/L3 · 探针 · 归因"]
+    end
+
+    subgraph data["数据"]
+        pg[("PostgreSQL 16 + pgvector<br/>语料 · 索引 · trace · 配置")]
+    end
+
+    subgraph models["模型（本地或云端）"]
+        emb["Embedding"]
+        rer["Rerank"]
+        llm["LLM"]
+        nli["NLI（可选）"]
+    end
+
+    agent --> gw
+    demo --> gw
+    caddy --> gw
+    gw --> auth
+    gw --> query
+    gw --> ingest
+    auth --> pg
+    query --> pg
+    ingest --> pg
+    eval --> pg
+    query --> emb
+    query --> rer
+    query --> llm
+    query --> nli
+    ingest --> emb
 ```
 
+CLI 与运维脚本（`tracerag migrate` / `ingest-ir` / `eval-l2` 等）直接读写 PostgreSQL，不经过网关。
+
+> Query 服务是**单轮无状态**的：一次请求只由 `query`、`doc_ids`、`top_k` 决定，不读会话历史；
+> 指代消解与多轮编排由调用方（Agent）负责。`session_id` 仅用于 trace 分组，不参与判定。
+
 详见 [docs/architecture.md](docs/architecture.md)。
+
+## 数据流
+
+```mermaid
+flowchart TD
+    subgraph ask["问答链路：单轮无状态"]
+        q0["问题"] --> q1["调用方改写为自包含 query"]
+        q1 --> q2["Query Service<br/>query · doc_ids · top_k"]
+        q2 --> q3["向量化"]
+        q3 --> q4["向量召回 + 词法召回<br/>按 doc_ids 过滤"]
+        q4 --> q5["RRF 融合 + 精排"]
+        q5 --> q6["可答性闸门<br/>required / covered / missing"]
+        q6 -->|"none"| r1["拒答 + 缺口说明"]
+        q6 -->|"full / partial"| q7["生成答案"]
+        q7 --> q8["引用校验 + NLI 支持检查"]
+        q8 --> q9["写 trace<br/>候选 · 耗时 · 成本"]
+        q9 --> out["答案 · 引用 · 闸门 · trace_id"]
+    end
+
+    subgraph ingest["入库链路：离线 / 蓝绿"]
+        i1["PDF / 解析产物 IR"] --> i2["解析为块<br/>页码 · 章节 · 父子关系"]
+        i2 --> i3["结构化切块"]
+        i3 --> i4["Embedding"]
+        i4 --> i5["写入新的 index_version"]
+        i5 --> i6["探针与基线对比"]
+        i6 -->|"通过"| i7["激活，可回滚"]
+        i6 -->|"退化"| i8["阻断"]
+    end
+
+    subgraph loop["反馈与评测闭环"]
+        e1["trace / 用户反馈"] --> e2["L1 / L2 / L3 指标"]
+        e2 --> e3["失败归因"]
+        e3 --> e4["配置版本 · shadow · canary"]
+        e4 --> e1
+    end
+```
 
 ## 快速开始
 

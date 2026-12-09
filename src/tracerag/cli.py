@@ -26,9 +26,11 @@ from tracerag.answer import (
 )
 from tracerag.core.config import Settings, load_settings
 from tracerag.core.contracts import Citation
+from tracerag.demosite.titles import backfill_titles
 from tracerag.eval.attribution import attribute_trace
 from tracerag.eval.attribution_deep import attribute_trace_deep
-from tracerag.eval.counterfactual import evaluate_counterfactual
+from tracerag.eval.compare import run as run_report_compare
+from tracerag.eval.counterfactual import evaluate_conflict, evaluate_counterfactual
 from tracerag.eval.dashboard import collect_dashboard, render_dashboard
 from tracerag.eval.datasets import load_qrels, load_queries
 from tracerag.eval.escalation import recommend_campaigns
@@ -45,6 +47,14 @@ from tracerag.eval.registry import (
     seed_params,
     validate_param_change,
 )
+from tracerag.eval.reporting import (
+    SCHEMA,
+    all_requested_metrics,
+    bootstrap_ci,
+    metrics_with_ci,
+    now_iso,
+    sample_fingerprint,
+)
 from tracerag.eval.rgb import answer_matches
 from tracerag.eval.sampler import daily_summary, sample_traces
 from tracerag.eval.shadow import compare_trace, summarize
@@ -60,7 +70,7 @@ from tracerag.providers.nli import build_nli
 from tracerag.providers.rerank import build_reranker
 from tracerag.retrieval import retrieve
 from tracerag.store.db import connect
-from tracerag.store.documents import get_active_spec, set_active_spec
+from tracerag.store.documents import get_active_index_version, get_active_spec, set_active_spec
 from tracerag.store.failures import write_failure_case
 from tracerag.store.jobs import PgJobQueue
 from tracerag.store.migrate import migrate
@@ -294,6 +304,28 @@ def _cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_retitle(args: argparse.Namespace) -> int:
+    settings = _settings(args)
+    dsn = _dsn(args, settings)
+    migrate(dsn)
+    conn = connect(dsn)
+    try:
+        results = backfill_titles(conn, dry_run=bool(args.dry_run))
+    finally:
+        conn.close()
+    print(_dump({"count": len(results), "dry_run": bool(args.dry_run), "items": results}))
+    return 0
+
+
+def _l1_group_keys(row: dict[str, Any]) -> list[str]:
+    keys = ["all"]
+    if row.get("qtype"):
+        keys.append(f"qtype={row['qtype']}")
+    if row.get("kind"):
+        keys.append(f"kind={row['kind']}")
+    return keys
+
+
 def _cmd_eval_l1(args: argparse.Namespace) -> int:
     settings = _settings(args)
     dsn = _dsn(args, settings)
@@ -310,17 +342,32 @@ def _cmd_eval_l1(args: argparse.Namespace) -> int:
     qrels = load_qrels(args.qrels) if getattr(args, "qrels", None) else []
     groups: dict[str, dict[str, list[float]]] = {}
     records: list[dict[str, Any]] = []
+    unresolved_records: list[dict[str, Any]] = []
+    unresolved_counts: dict[str, int] = {}
     unresolved = 0
+    index_version = "unknown"
     conn = connect(dsn)
     try:
+        active_spec = get_active_spec(conn) or embedder.spec.spec_id
+        index_version = get_active_index_version(conn, active_spec)
         resolutions = resolve_qrels(conn, qrels) if qrels else {}
         for row in queries:
             qid = str(row.get("qid") or row.get("id") or "")
+            keys = _l1_group_keys(row)
             if qrels:
                 resolution = resolutions.get(qid)
                 relevant = resolution.chunk_ids if resolution else set()
                 if not relevant:
                     unresolved += 1
+                    for key in keys:
+                        unresolved_counts[key] = unresolved_counts.get(key, 0) + 1
+                    unresolved_records.append(
+                        {
+                            "qid": qid,
+                            "query": row["query"],
+                            "reason": resolution.reason if resolution else "unresolved",
+                        }
+                    )
                     continue
                 gold: str | None = None
             else:
@@ -346,11 +393,6 @@ def _cmd_eval_l1(args: argparse.Namespace) -> int:
                 "hit@10": hit_at_k(ranked, relevant, 10),
                 "mrr": reciprocal_rank(ranked, relevant),
             }
-            keys = ["all"]
-            if row.get("qtype"):
-                keys.append(f"qtype={row['qtype']}")
-            if row.get("kind"):
-                keys.append(f"kind={row['kind']}")
             for key in keys:
                 bucket = groups.setdefault(
                     key, {"hit@1": [], "hit@5": [], "hit@10": [], "mrr": []}
@@ -370,29 +412,56 @@ def _cmd_eval_l1(args: argparse.Namespace) -> int:
     finally:
         conn.close()
 
-    metrics = {
-        key: {"n": len(bucket["mrr"]), **{name: mean(values) for name, values in bucket.items()}}
-        for key, bucket in groups.items()
+    metrics = {key: metrics_with_ci(bucket) for key, bucket in groups.items()}
+    unresolved_rate = round(unresolved / len(queries), 4) if queries else 0.0
+    coverage = {
+        "n_requested": len(queries),
+        "n_scored": len(records),
+        "unresolved": unresolved,
+        "unresolved_rate": unresolved_rate,
+        "all_requested": all_requested_metrics(groups, unresolved_counts),
     }
     output = {
+        "schema": SCHEMA,
+        "level": "l1",
+        "created_at": now_iso(),
         "config": {
             "queries": len(queries),
+            "sample_sha1": sample_fingerprint(
+                str(row.get("qid") or row.get("id") or "") for row in queries
+            ),
             "top_k": args.top_k,
             "recall_k": args.recall_k,
             "rerank_top_n": args.rerank_top_n,
             "rerank": reranker is not None,
             "embedding": embedder.spec.spec_id,
+            "index_version": index_version,
             "qrels": str(args.qrels) if getattr(args, "qrels", None) else None,
             "unresolved_queries": unresolved,
         },
         "groups": metrics,
+        "coverage": coverage,
         "records": records,
+        "unresolved": unresolved_records,
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(_dump(output), encoding="utf-8")
     print(_dump(metrics))
+    if unresolved:
+        print(
+            f"warning: {unresolved}/{len(queries)} queries unresolved "
+            f"({unresolved_rate:.1%}); see coverage.all_requested",
+            file=sys.stderr,
+        )
     print(f"report: {out}")
+    max_unresolved = getattr(args, "max_unresolved_rate", None)
+    if max_unresolved is not None and unresolved_rate > max_unresolved:
+        print(
+            f"unresolved_rate {unresolved_rate:.2%} > {max_unresolved:.2%}",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 
@@ -403,6 +472,84 @@ def _cmd_activate_spec(args: argparse.Namespace) -> int:
         set_active_spec(conn, args.spec_id)
         conn.commit()
     print(f"active_spec={args.spec_id}")
+    return 0
+
+
+def _cmd_eval_compare(args: argparse.Namespace) -> int:
+    return run_report_compare(
+        Path(args.old),
+        Path(args.new),
+        tolerance=args.tolerance,
+    )
+
+
+def _conflict_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    n = len(rows)
+    counts = {
+        "chose_gold": sum(1 for row in rows if row["chose_gold"]),
+        "chose_fake": sum(1 for row in rows if row["chose_fake"]),
+        "mentioned_both": sum(1 for row in rows if row["mentioned_both"]),
+        "mentioned_neither": sum(1 for row in rows if row["mentioned_neither"]),
+    }
+    summary: dict[str, Any] = {"n": n, **counts}
+    for key, count in counts.items():
+        summary[f"{key}_rate"] = round(count / n, 4) if n else 0.0
+        summary[f"{key}_ci"] = bootstrap_ci(
+            [1.0 if row[key] else 0.0 for row in rows]
+        )
+    return summary
+
+
+def _cmd_eval_conflict(args: argparse.Namespace) -> int:
+    """正确材料 + 错误材料同时给，测“发现冲突/如何取舍”。"""
+    settings = _settings(args)
+    generator = build_generator(settings)
+    records = load_rgb(args.path)
+    if args.limit:
+        records = records[: args.limit]
+    orders = [False, True] if args.both_orders else [False]
+    rows: list[dict[str, Any]] = []
+    for record in records:
+        for fake_first in orders:
+            result = evaluate_conflict(generator, record, fake_first=fake_first)
+            rows.append(
+                {
+                    "rgb_id": record.id,
+                    "query": record.query,
+                    "gold_answer": result.gold_answer,
+                    "fake_answer": result.fake_answer,
+                    "order": "fake_first" if fake_first else "gold_first",
+                    "answer": result.answer,
+                    "chose_gold": result.chose_gold,
+                    "chose_fake": result.chose_fake,
+                    "mentioned_both": result.mentioned_both,
+                    "mentioned_neither": result.mentioned_neither,
+                }
+            )
+    by_order = {
+        order: _conflict_summary([row for row in rows if row["order"] == order])
+        for order in ("gold_first", "fake_first")
+        if any(row["order"] == order for row in rows)
+    }
+    report = {
+        "schema": SCHEMA,
+        "level": "conflict",
+        "created_at": now_iso(),
+        "config": {
+            "n": len(records),
+            "model": settings.models.llm.model,
+            "both_orders": bool(args.both_orders),
+            "sample_sha1": sample_fingerprint(str(record.id) for record in records),
+        },
+        "summary": _conflict_summary(rows),
+        "by_order": by_order,
+        "records": rows,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_dump(report), encoding="utf-8")
+    print(_dump({"config": report["config"], "summary": report["summary"], "by_order": by_order}))
+    print(f"report: {out}")
     return 0
 
 
@@ -573,6 +720,52 @@ def _cmd_rebuild(args: argparse.Namespace) -> int:
     return 1 if degraded else 0
 
 
+def _generate_rgb_answer(
+    generator: Any,
+    query: str,
+    evidence: list[Any],
+    gate: Any,
+    settings: Settings,
+    nli: Any,
+) -> tuple[str, list[Citation], Any, Any]:
+    """按 gate 结果决定拒答还是生成。
+
+    拒答路径必须在 ``assemble`` / ``generate_answer`` 之前返回；
+    否则 gate 判了 none，答案又会被生成结果覆盖——评测里的拒答就永远不生效。
+    """
+    if gate.verdict.value == "none":
+        answer = REJECT_MESSAGE
+        citations: list[Citation] = []
+        return answer, citations, check_citations(answer, citations), None
+
+    assembled = assemble(
+        evidence,
+        budget_tokens=settings.retrieval.context_budget,
+        max_items=settings.retrieval.max_items,
+    )
+    citations = assembled.citations
+    answer = generate_answer(
+        generator,
+        query,
+        assembled.text,
+        partial=gate.verdict.value == "partial",
+    )
+    check = check_citations(answer, citations)
+    support = None
+    if nli is not None and answer and citations:
+        try:
+            support = check_answer_support(
+                nli,
+                answer,
+                citations,
+                evidence,
+                threshold=settings.nli.support_threshold,
+            )
+        except Exception:
+            support = None
+    return answer, citations, check, support
+
+
 def _cmd_eval_rgb(args: argparse.Namespace) -> int:
     settings = _settings(args)
     dsn = _dsn(args, settings)
@@ -601,8 +794,10 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
     support_contradictions = 0
     results: list[dict[str, Any]] = []
 
+    index_version = "unknown"
     conn = connect(dsn)
     try:
+        index_version = get_active_index_version(conn, embedder.spec.spec_id)
         for record in records:
             result = retrieve(
                 conn,
@@ -647,39 +842,18 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
                     threshold=settings.gate.threshold,
                 )
                 gate_ended = perf_counter()
-                if gate.verdict.value == "none":
-                    answer = REJECT_MESSAGE
-                    citations: list[Citation] = []
-                    check = check_citations(answer, citations)
-                support = None
-                if nli is not None and answer and citations:
-                    try:
-                        support = check_answer_support(
-                            nli,
-                            answer,
-                            citations,
-                            evidence,
-                            threshold=settings.nli.support_threshold,
-                        )
-                        support_rates.append(support.support_rate)
-                        support_flags.append(float(support.supported))
-                        support_contradictions += support.contradicted_claims
-                    except Exception:
-                        support = None
-                else:
-                    assembled = assemble(
-                        evidence,
-                        budget_tokens=settings.retrieval.context_budget,
-                        max_items=settings.retrieval.max_items,
-                    )
-                    citations = assembled.citations
-                    answer = generate_answer(
-                        generator,
-                        record.query,
-                        assembled.text,
-                        partial=gate.verdict.value == "partial",
-                    )
-                    check = check_citations(answer, citations)
+                answer, citations, check, support = _generate_rgb_answer(
+                    generator,
+                    record.query,
+                    evidence,
+                    gate,
+                    settings,
+                    nli,
+                )
+                if support is not None:
+                    support_rates.append(support.support_rate)
+                    support_flags.append(float(support.supported))
+                    support_contradictions += support.contradicted_claims
                 generated = perf_counter()
                 judge_result = None
                 if args.llm_judge:
@@ -729,22 +903,33 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
         conn.close()
 
     report = {
+        "schema": SCHEMA,
+        "level": "l3",
+        "created_at": now_iso(),
         "config": {
             "n": len(results),
+            "sample_sha1": sample_fingerprint(str(record.id) for record in records),
             "top_k": args.top_k,
             "recall_k": args.recall_k,
             "rerank_top_n": args.rerank_top_n,
             "rerank": reranker is not None,
             "answer": generator is not None,
             "embedding": embedder.spec.spec_id,
+            "index_version": index_version,
         },
         "retrieval": {
             "n": len(results),
             **{name: mean(values) for name, values in retrieval_hits.items()},
+            "hit@1_ci": bootstrap_ci(retrieval_hits["hit@1"]),
+            "hit@3_ci": bootstrap_ci(retrieval_hits["hit@3"]),
+            "hit@5_ci": bootstrap_ci(retrieval_hits["hit@5"]),
+            "mrr_ci": bootstrap_ci(retrieval_hits["mrr"]),
         },
         "generation": {
             "n": len(answer_oks),
             "answer_accuracy": mean(answer_oks) if answer_oks else None,
+            "answer_accuracy_ci": bootstrap_ci(answer_oks),
+            "refused": gate_counts.get("none", 0),
             "unknown_citations": unknown_citations,
             "gate_counts": gate_counts,
             "llm_judge": args.llm_judge,
@@ -757,6 +942,7 @@ def _cmd_eval_rgb(args: argparse.Namespace) -> int:
         "support": {
             "n": len(support_rates),
             "mean_support_rate": mean(support_rates) if support_rates else None,
+            "mean_support_rate_ci": bootstrap_ci(support_rates),
             "supported_rate": mean(support_flags) if support_flags else None,
             "contradicted_claims": support_contradictions,
         },
@@ -1581,6 +1767,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("--dsn", default=None)
     p_search.set_defaults(func=_cmd_search)
 
+    p_retitle = sub.add_parser("retitle", help="按正文推导文档展示名（doc_id 不变）")
+    p_retitle.add_argument("--dsn", default=None)
+    p_retitle.add_argument("--config", default=None)
+    p_retitle.add_argument("--dry-run", action="store_true")
+    p_retitle.set_defaults(func=_cmd_retitle)
+
     p_eval_l1 = sub.add_parser("eval-l1", help="用旧 queries.jsonl 复现 L1 指标")
     p_eval_l1.add_argument("--queries", required=True)
     p_eval_l1.add_argument("--out", default="bench/reports/l1_m1.json")
@@ -1590,12 +1782,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval_l1.add_argument("--rerank-top-n", type=int, default=50)
     p_eval_l1.add_argument("--no-rerank", action="store_true")
     p_eval_l1.add_argument(
+        "--max-unresolved-rate",
+        type=float,
+        default=None,
+        help="可选：qrels 未解析比例超过该值时返回非 0（默认只报告，不失败）",
+    )
+    p_eval_l1.add_argument(
         "--qrels",
         default=None,
         help="可选：locator 格式 qrels；使用后不再依赖 queries.jsonl 的 chunk_id",
     )
     p_eval_l1.add_argument("--dsn", default=None)
     p_eval_l1.set_defaults(func=_cmd_eval_l1)
+
+    p_eval_compare = sub.add_parser("eval-compare", help="比较两份评测报告")
+    p_eval_compare.add_argument("old")
+    p_eval_compare.add_argument("new")
+    p_eval_compare.add_argument("--tolerance", type=float, default=0.02)
+    p_eval_compare.set_defaults(func=_cmd_eval_compare)
 
     p_eval_rgb = sub.add_parser("eval-rgb", help="在 RGB zh_fact 上评测检索与答案")
     p_eval_rgb.add_argument("--path", required=True)
@@ -1615,6 +1819,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_eval_rgb.add_argument("--dsn", default=None)
     p_eval_rgb.set_defaults(func=_cmd_eval_rgb, answer=True, counterfactual=True)
+
+    p_eval_conflict = sub.add_parser(
+        "eval-conflict",
+        help="冲突证据测试：正确材料 + 错误材料同时给",
+    )
+    p_eval_conflict.add_argument("--path", required=True)
+    p_eval_conflict.add_argument("--out", default="bench/reports/conflict.json")
+    p_eval_conflict.add_argument("--limit", type=int, default=None)
+    p_eval_conflict.add_argument(
+        "--both-orders",
+        action="store_true",
+        help="同一题跑 gold-first 和 fake-first 两种顺序，检查顺序偏差",
+    )
+    p_eval_conflict.set_defaults(func=_cmd_eval_conflict)
 
     p_rescore = sub.add_parser("rescore-rgb", help="对已有 RGB 报告补 LLM 判分与反事实")
     p_rescore.add_argument("--report", required=True)

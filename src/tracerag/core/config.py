@@ -126,6 +126,12 @@ class DashboardConfig(BaseModel):
     refresh_seconds: int = Field(default=10, ge=0)
 
 
+class StorageConfig(BaseModel):
+    """原始文档存放目录（demo 下载原文用）。"""
+
+    root: Path = Path("storage")
+
+
 class AuthConfig(BaseModel):
     jwt_secret: str = "dev-only-change-me-please"
     jwt_issuer: str = "rag-auth"
@@ -160,6 +166,7 @@ class Settings(BaseSettings):
     autopilot: AutopilotConfig = Field(default_factory=AutopilotConfig)
     canary: CanaryConfig = Field(default_factory=CanaryConfig)
     dashboard: DashboardConfig = Field(default_factory=DashboardConfig)
+    storage: StorageConfig = Field(default_factory=StorageConfig)
     auth: AuthConfig = Field(default_factory=AuthConfig)
 
     model_config = SettingsConfigDict(
