@@ -14,7 +14,7 @@
 | 门禁 G1 | **完成** | `docker compose config -q` + 启动 + 全服务健康 + 无 key 必 401 |
 | 门禁 G2 | **完成** | 用 demo 覆盖层导入 `docs/` 后断言 `/v1/query` 返回 200、引用非空、判决非 `none`。实测：41 份文档入库，8 条引用，`citation_check.ok=true` |
 | P0.5 发布 | **部分** | pyproject 元数据、`--version`、`release.yml`、CHANGELOG 就绪；**未打 tag、未发 PyPI**（需在 PyPI 配置 trusted publisher） |
-| P1 ingest 端到端 | **完成（不含 docling）** | `Parser` 端口 + pdfplumber 实现 + `tracerag ingest`（递归、dry-run、幂等、批量容错）；docling 版面/表格与 OCR 未做 |
+| P1 ingest 端到端 | **完成（docling 为实验性）** | `Parser` 端口 + pdfplumber 实现 + `tracerag ingest`（递归、dry-run、幂等、批量容错）；双栏切分、页眉页脚降级、真实 PDF 校验通过；docling 适配器已接线但**未在真实 docling 输出上验证**；OCR 未做 |
 | P2 主路径走网关 | **完成** | 快速开始改走网关；后端端口全部收回；网关支持 `X-API-Key` 与 Bearer JWT |
 | P2 网关限流 | **完成** | 令牌桶 + `429`/`Retry-After`，鉴权先于限流 |
 | P2 离线 profile | **完成** | `docker-compose.demo.yml`（hash embedding + echo 生成器） |

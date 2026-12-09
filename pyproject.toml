@@ -39,8 +39,9 @@ dev = [
   "respx>=0.21",
 ]
 # PDF 解析：pdfplumber 走 pdfminer.six，MIT/BSD，纯 CPU，覆盖有文本层的 PDF。
-# docling（版面/表格/扫描件）尚未接线，见 docs/first-run-plan.md P1。
+# 表格/复杂版面/双栏更复杂时用 docling（可选，带 torch，体积大）。
 ingest = ["pdfplumber>=0.11"]
+docling = ["docling>=2.151.1"]
 
 [project.scripts]
 tracerag = "tracerag.cli:main"
