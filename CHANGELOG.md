@@ -12,6 +12,9 @@
   - `--dry-run` 只解析并统计，不写库。
 - **新增 `scripts/gen_env.py`**：一条命令生成带随机密钥的 `.env`。
 - **新增 `tracerag --version`**。
+- **wheel 自带迁移脚本**：`migrations/` 由 hatchling `force-include` 打进
+  `tracerag/migrations`，`pip install` 之后在任意目录都能直接 `tracerag migrate`
+  （此前会报"迁移目录不存在"——容器里因为拷了 `/app/migrations` 才没暴露）。
 
 ### 解析
 
