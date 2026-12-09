@@ -13,6 +13,7 @@
 | `tracerag ingest-legacy --runs ... --storage ...` | 导入旧项目 IR |
 | `tracerag documents list` / `delete` / `restore` / `reindex` | 文档生命周期（删除为软删，历史 trace 仍可回查） |
 | `tracerag search <query>` | 命令行检索 |
+| `tracerag gold bootstrap --limit 50` | 从语料生成候选金标（合成问题 + 检索回捞，需人工确认） |
 | `tracerag probe --queries <jsonl>` | 跑固定探针，和 baseline 对比 |
 | `tracerag shadow --limit 300` | 回放 trace，比较排序策略 |
 | `tracerag canary start` / `tracerag canary tick` | 创建 / 检查 canary |

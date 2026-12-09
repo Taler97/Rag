@@ -48,6 +48,21 @@ gold = 某个 query 的**正确证据**（chunk / 页码），可选附参考答
 
 命令参考：`tracerag probe --queries <jsonl> --baseline <json>`；`tracerag eval-l2 --dataset <jsonl>`。
 
+出题这一步不用自己写脚本：`tracerag gold bootstrap` 会从**已入库语料**里抽样、
+让模型只依据该片段出题、再用这个问题检索、记录源块的名次，产出
+`gold_candidates.jsonl`（可直接喂 `eval-l1` / `probe`）：
+
+```bash
+tracerag gold bootstrap --limit 50 --per-doc 1 --top-k 10 --out gold_candidates.jsonl
+```
+
+两条必须记住的边界：
+
+- 每条都带 `synthetic: true`，`hit_rate` 只说明"这些 query 能捞回自己的出处"，
+  不代表语料质量；人工确认后把它改成 `false` 才是真金标；
+- 输出仍是 `chunk_id` 锚定，**重建索引就会失效**；要跨重建比较，必须迁成
+  locator（见 ADR-0005）。
+
 ### 少量人工：校准集
 
 30–50 条人工标注即可起步，用途是：
