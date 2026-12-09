@@ -8,11 +8,13 @@
 |---|---|---|
 | Python | 3.12+ | Query / Ingest / Eval / CLI |
 | PostgreSQL | 16 + pgvector | 默认 `127.0.0.1:15432` |
-| Docker | 可选 | 启动数据库或整套服务 |
+| Docker | 推荐 | 一条命令起全栈；也可只起数据库 |
 | 模型服务 | OpenAI 兼容 | embedding / rerank，默认 `127.0.0.1:8770` |
 | LLM API | DeepSeek / DashScope | 生成答案 |
 
 如果只想先跑检索，可以不配 LLM key；Query 的生成阶段需要它。
+
+完全不想配模型：用 `docker-compose.demo.yml` 覆盖层（hash embedding + echo 生成器）。
 
 ## 2. 方式一：本地开发
 
@@ -21,10 +23,12 @@ git clone https://github.com/Taler97/Rag.git
 cd Rag
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-cp .env.example .env
+pip install -e ".[dev,ingest]"
+python scripts/gen_env.py
 cp config.example.yaml config.yaml
 ```
+
+> `[ingest]` 装的是 PDF 解析（pdfplumber）。只处理 `.txt` / `.md` 时可以不装。
 
 只启动数据库：
 
@@ -39,11 +43,14 @@ tracerag migrate
 curl http://127.0.0.1:8770/health
 ```
 
-导入一份 IR（解析产物）：
+导入文档（目录递归，`.pdf` / `.md` / `.txt`）：
 
 ```bash
-tracerag ingest-ir --ir <your.ir.json> --activate
+tracerag ingest ./docs --dry-run     # 先看会处理哪些文件、多少块
+tracerag ingest ./docs --activate
 ```
+
+已经有解析产物 IR 时，仍可用 `tracerag ingest-ir --ir <ir.json> --activate`。
 
 启动 Query API：
 
@@ -67,23 +74,59 @@ python -m uvicorn tracerag.eval.api:app --host 127.0.0.1 --port 8083
 
 打开 `http://127.0.0.1:8083/v1/dashboard`。
 
-## 3. 方式二：Docker Compose
+## 3. 方式二：Docker Compose（推荐）
 
 ```bash
 git clone https://github.com/Taler97/Rag.git
 cd Rag
-cp .env.example .env
-# 编辑 .env：DASHSCOPE_API_KEY、GATEWAY_API_KEY
+python scripts/gen_env.py          # 从 .env.example 生成 .env，填入随机密钥
 docker compose up -d --build
 ```
 
-入口：`http://127.0.0.1:8080/health`。
+`gen_env.py` 填的是三个**必需**变量：`GATEWAY_API_KEY`、`POSTGRES_PASSWORD`、`AUTH_JWT_SECRET`。
+compose 对它们使用 `${VAR:?}` 语法，缺失时在 `docker compose config` 阶段就失败，不会静默用 dev 默认值。
 
-注意：
+入口：`http://127.0.0.1:8080`（只有网关发布端口）。
 
-- `ingest` 通过 `host.docker.internal:8770` 访问宿主机模型服务；Linux 需要在 compose 中加 `extra_hosts: ["host.docker.internal:host-gateway"]`；
-- Compose 默认只暴露 Gateway 的 `8080`；面板需要在 `eval` 服务加 `ports: ["127.0.0.1:8083:8083"]`；
-- `caddy` 会占用 80/443，已有 Web 服务时先改端口或删掉该服务；
+```bash
+curl http://127.0.0.1:8080/health
+KEY=$(grep ^GATEWAY_API_KEY .env | cut -d= -f2)
+curl -X POST http://127.0.0.1:8080/v1/query \
+  -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"query":"这份制度适用于哪些人？"}'
+```
+
+导入文档（端到端：解析 → 切块 → 向量 → 探针 → 激活）：
+
+```bash
+docker compose run --rm -v "$PWD/docs:/data:ro" ingest tracerag ingest /data --activate
+```
+
+### 3.1 服务与端口
+
+| 服务 | 是否发布端口 | 说明 |
+|---|---|---|
+| gateway | `127.0.0.1:8080` | 唯一入口：鉴权、限流、路由、request_id |
+| query / ingest / eval / auth | 否 | 只能经网关访问，避免绕过鉴权 |
+| rag-postgres | `127.0.0.1:15432` | 仅供宿主机上的 CLI 使用 |
+| migrate | 否 | 一次性任务；不成功则其余服务不启动 |
+| caddy | 仅 `--profile tls` | 需要 HTTPS 时启用 |
+
+### 3.2 完全离线
+
+没有云 key、也没有本地模型服务时，用覆盖层跑通链路（hash embedding + echo 生成器）：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+```
+
+它只证明管道通，**不评估答案质量**。
+
+### 3.3 注意
+
+- `ingest` / `query` 通过 `host.docker.internal:8770` 访问宿主机模型服务，compose 已加 `extra_hosts`（Linux 也适用）；
+- 面板目前没有对外端口：需要时执行 `docker compose exec eval curl -s localhost:8083/v1/dashboard | head`；
+- `caddy` 默认不启动（在 `tls` profile 里），需要域名与证书时用 `docker compose --profile tls up -d`；
 - 生产环境把模型服务换成独立网关。
 
 ## 4. 配置
