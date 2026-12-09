@@ -6,9 +6,12 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"time"
 
+	"rag/gateway/internal/auth"
 	"rag/gateway/internal/config"
 	"rag/gateway/internal/middleware"
+	"rag/gateway/internal/ratelimit"
 )
 
 // New 构建 Gateway 的 HTTP handler。
@@ -34,7 +37,10 @@ func New(cfg config.Config, logger *slog.Logger) http.Handler {
 	}
 	mux.Handle("/v1/auth/", authProxy)
 
-	handler := middleware.APIKey(cfg.APIKey, mux)
+	// 鉴权在最外层：未通过鉴权的请求直接 401，不消耗限流令牌。
+	limiter := ratelimit.New(cfg.RateLimitRPS, cfg.RateLimitBurst, time.Now)
+	verifier := auth.NewVerifier(cfg.JWTSecret, cfg.JWTIssuer, cfg.JWTAudience)
+	handler := middleware.Auth(cfg.APIKey, verifier, middleware.RateLimit(limiter, mux))
 	handler = middleware.Logger(logger, handler)
 	return middleware.RequestID(handler)
 }

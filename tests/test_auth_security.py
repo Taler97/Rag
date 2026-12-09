@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import time
 
+import jwt
 import pytest
 
 from tracerag.auth.security import (
@@ -36,11 +37,26 @@ def test_jwt_roundtrip_and_tamper() -> None:
         decode_access_token(token + "x", cfg)
 
 
-def test_jwt_expired(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_jwt_expired() -> None:
+    """
+    过期校验由 PyJWT 依据 token 里的 ``exp`` 完成，因此直接签一个过期 token。
+
+    不再用 monkeypatch 改 ``time.time``：PyJWT 走的是 ``datetime.now``，
+    打补丁只会让测试看起来通过而实际没验证到。
+    """
     cfg = AuthConfig(jwt_secret="y" * 40, access_ttl_minutes=1)
-    token = create_access_token("user-1", "a@example.com", cfg)
-    original = time.time
-    monkeypatch.setattr(time, "time", lambda: original() + 120)
+    now = int(time.time())
+    payload = {
+        "sub": "user-1",
+        "email": "a@example.com",
+        "iss": cfg.jwt_issuer,
+        "aud": cfg.jwt_audience,
+        "iat": now - 600,
+        "exp": now - 60,
+        "type": "access",
+    }
+    token = jwt.encode(payload, cfg.jwt_secret, algorithm="HS256")
+
     with pytest.raises(TokenError):
         decode_access_token(token, cfg)
 

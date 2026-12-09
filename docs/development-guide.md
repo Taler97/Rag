@@ -804,18 +804,15 @@ autopilot:
 python >= 3.12
 fastapi
 uvicorn[standard]
-psycopg[binary] >= 3.3
+psycopg[binary] >= 3.2
 pydantic >= 2.7
 pydantic-settings
-PyYAML
+PyYAML               # YamlConfigSettingsSource 需要
+PyJWT                # access token 签发/校验
 httpx
-tenacity
-structlog
 apscheduler
-docling
-scikit-learn
-ranx                 # IR 指标；也可用 pytrec_eval
-pytest / pytest-asyncio / respx
+pdfplumber           # [ingest] extra：PDF 文本层解析
+pytest / respx
 ruff / mypy
 ```
 
@@ -823,14 +820,20 @@ Go Gateway：
 
 ```text
 go >= 1.22
-github.com/go-chi/chi/v5
-net/http/httputil（ReverseProxy，SSE 透传）
-golang.org/x/time/rate
-github.com/golang-jwt/jwt/v5
-github.com/sony/gobreaker
-github.com/prometheus/client_golang
-go.opentelemetry.io/otel
+net/http + net/http/httputil（ServeMux 路由 + ReverseProxy，SSE 透传）
 log/slog（标准库）
+github.com/golang-jwt/jwt/v5（Bearer token 验签）
+```
+
+以下曾经写在这里、但**当前并未引入**；需要时再评估，不要先去用：
+
+```text
+go-chi/chi、sony/gobreaker、prometheus/client_golang、otel
+x/time/rate（限流目前是 internal/ratelimit 的自实现令牌桶）
+```
+
+限流自实现的取舍：`x/time/rate` 能省掉令牌数学，但每 key 一个桶的映射与
+空闲清理仍然要写，收益边界有限；是否替换见 `docs/first-run-plan.md` 的待定项。
 ```
 
 原则：

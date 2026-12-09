@@ -5,12 +5,13 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import json
 import re
 import secrets
 import time
 from html import escape
 from typing import Any
+
+import jwt
 
 from tracerag.core.config import AuthConfig
 
@@ -82,8 +83,12 @@ def verify_password(password: str, encoded: str) -> bool:
 
 
 def create_access_token(user_id: str, email: str, cfg: AuthConfig) -> str:
+    """签发 HS256 access token。
+
+    用 PyJWT 而不是自己拼 base64+HMAC：编解码的边角（padding、算法混淆、
+    时间声明校验）由库负责，这里只保留业务 claims。
+    """
     now = int(time.time())
-    header = {"alg": "HS256", "typ": "JWT"}
     payload: dict[str, Any] = {
         "sub": user_id,
         "email": email,
@@ -94,35 +99,28 @@ def create_access_token(user_id: str, email: str, cfg: AuthConfig) -> str:
         "jti": secrets.token_hex(12),
         "type": "access",
     }
-    signing = f"{_b64(json.dumps(header, separators=(',', ':')).encode())}." \
-              f"{_b64(json.dumps(payload, separators=(',', ':')).encode())}"
-    signature = hmac.new(
-        cfg.jwt_secret.encode("utf-8"), signing.encode("ascii"), hashlib.sha256
-    ).digest()
-    return f"{signing}.{_b64(signature)}"
+    return jwt.encode(payload, cfg.jwt_secret, algorithm="HS256")
 
 
 def decode_access_token(token: str, cfg: AuthConfig) -> dict[str, Any]:
+    """校验并返回 claims。
+
+    算法白名单固定为 HS256（防 alg 混淆）；iss/aud/exp/iat 由 PyJWT 校验；
+    业务侧只额外要求 ``sub`` 存在且 ``type == "access"``。
+    """
     try:
-        header_raw, payload_raw, signature_raw = token.split(".")
-        signing = f"{header_raw}.{payload_raw}"
-        expected = hmac.new(
-            cfg.jwt_secret.encode("utf-8"), signing.encode("ascii"), hashlib.sha256
-        ).digest()
-        if not hmac.compare_digest(_unb64(signature_raw), expected):
-            raise TokenError("签名不匹配")
-        header = json.loads(_unb64(header_raw))
-        payload = json.loads(_unb64(payload_raw))
-    except (ValueError, TypeError, json.JSONDecodeError) as exc:
-        raise TokenError("token 格式错误") from exc
-    if header.get("alg") != "HS256" or header.get("typ") != "JWT":
-        raise TokenError("token header 不合法")
-    if payload.get("iss") != cfg.jwt_issuer or payload.get("aud") != cfg.jwt_audience:
-        raise TokenError("issuer/audience 不匹配")
+        payload = jwt.decode(
+            token,
+            cfg.jwt_secret,
+            algorithms=["HS256"],
+            audience=cfg.jwt_audience,
+            issuer=cfg.jwt_issuer,
+            options={"require": ["exp", "iat", "sub"]},
+        )
+    except jwt.PyJWTError as exc:
+        raise TokenError(f"token 无效: {exc}") from exc
     if payload.get("type") != "access":
         raise TokenError("token 类型错误")
-    if int(payload.get("exp", 0)) <= int(time.time()):
-        raise TokenError("token 已过期")
     if not isinstance(payload.get("sub"), str) or not payload["sub"]:
         raise TokenError("token 缺少 sub")
     return payload

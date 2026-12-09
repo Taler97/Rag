@@ -2,6 +2,16 @@
 name = "tracerag"
 version = "0.1.0"
 description = "traceRag: retrieval, answer, evaluation, autopilot"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Tale" }]
+keywords = ["rag", "retrieval", "evaluation", "pgvector", "answerability"]
+classifiers = [
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Text Processing :: Indexing",
+]
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",
@@ -10,22 +20,28 @@ dependencies = [
   "pydantic>=2.7",
   "pydantic-settings>=2.4",
   "PyYAML>=6.0",
+  "PyJWT>=2.8",
   "httpx>=0.27",
-  "tenacity>=9.0",
-  "structlog>=24.1",
   "apscheduler>=3.10",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Taler97/Rag"
+Documentation = "https://github.com/Taler97/Rag/tree/main/docs"
+Issues = "https://github.com/Taler97/Rag/issues"
+Changelog = "https://github.com/Taler97/Rag/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0",
-  "pytest-asyncio>=0.23",
   "ruff>=0.6",
   "mypy>=1.10",
   "respx>=0.21",
 ]
-ingest = ["docling>=2.151.1"]
-eval = ["scikit-learn>=1.5", "ranx>=0.3"]
+# PDF 解析：pdfplumber 走 pdfminer.six，MIT/BSD，纯 CPU，覆盖有文本层的 PDF。
+# 表格/复杂版面/双栏更复杂时用 docling（可选，带 torch，体积大）。
+ingest = ["pdfplumber>=0.11"]
+docling = ["docling>=2.151.1"]
 
 [project.scripts]
 tracerag = "tracerag.cli:main"
@@ -53,5 +69,4 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-asyncio_default_fixture_loop_scope = "function"
 addopts = "-q"

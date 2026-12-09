@@ -138,7 +138,7 @@ flowchart TD
         q0["问题"] --> q1["调用方改写为自包含 query"]
         q1 --> q2["Query Service<br/>query · doc_ids · top_k"]
         q2 --> q3["向量化"]
-        q3 --> q4["向量召回 + 词法召回<br/>按 doc_ids 过滤"]
+    q3 --> q4["向量召回<br/>按 doc_ids 过滤"]
         q4 --> q5["RRF 融合 + 精排"]
         q5 --> q6["可答性闸门<br/>required / covered / missing"]
         q6 -->|"none"| r1["拒答 + 缺口说明"]
@@ -168,31 +168,49 @@ flowchart TD
 
 ## 快速开始
 
-要求：Python 3.12+、PostgreSQL 16 + pgvector、一个 OpenAI 兼容的 embedding/rerank 服务（默认 `127.0.0.1:8770`）。
+要求：Docker Compose v2。模型默认走本地 embedding/rerank 服务（`127.0.0.1:8770`）加云端 LLM，改 `.env` 即可替换。
 
 ```bash
 git clone https://github.com/Taler97/Rag.git
 cd Rag
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-cp .env.example .env
-cp config.example.yaml config.yaml
-docker compose up -d rag-postgres
-tracerag migrate
-tracerag ingest-ir --ir <your.ir.json> --activate
-python -m uvicorn tracerag.api.app:app --port 8081
+python scripts/gen_env.py          # 生成 .env，随机填入三个必需密钥（缺失时 compose 会直接拒绝启动）
+docker compose up -d --build
+```
+
+**入口只有网关 `http://127.0.0.1:8080`。** query / ingest / eval / auth 都不对外发布端口，
+所以不存在"照着文档直连 8081 得到一个无鉴权端点"的走法。
+
+导入文档并激活（把 `$PWD/docs` 换成你自己的 PDF / Markdown 目录，目录会递归处理）：
+
+```bash
+docker compose run --rm -v "$PWD/docs:/data:ro" ingest tracerag ingest /data --activate
 ```
 
 提问：
 
 ```bash
-curl -X POST http://127.0.0.1:8081/v1/query \
-  -H "Content-Type: application/json" \
+KEY=$(grep ^GATEWAY_API_KEY .env | cut -d= -f2)
+curl -X POST http://127.0.0.1:8080/v1/query \
+  -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"query":"这份制度适用于哪些人？"}'
 ```
 
-完整安装、Docker Compose、配置和验证见 [docs/getting-started.md](docs/getting-started.md)。
+网关接受两种调用方：
+
+| 调用方 | 凭证 | 说明 |
+|---|---|---|
+| 机器（CLI / 定时任务 / 其他服务） | `X-API-Key: <GATEWAY_API_KEY>` | 单个共享密钥 |
+| 终端用户 | `Authorization: Bearer <access token>` | 由 `POST /v1/auth/login` 签发；网关本地验签（HS256），不做多一跳 introspection |
+
+两种凭证都没有时网关返回 `401`，超过限流返回 `429` + `Retry-After`。
+
+完全离线跑通链路（不需要任何云 key，也不评估答案质量）：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+```
+
+完整安装、配置、排障见 [docs/getting-started.md](docs/getting-started.md)。
 
 ## 文档
 

@@ -1,0 +1,84 @@
+# Changelog
+
+## 0.1.0 — 未发布
+
+首个可安装版本。目标不是加功能，而是把"从一堆 PDF 到一个可信答案"这条路径补成任何一台干净机器都能走完。
+
+### 可用性
+
+- **新增 `tracerag ingest`**：目录递归 → 解析 → 切块 → 向量 → 探针 → 激活，一条命令完成。
+  - 支持 `.pdf` / `.md` / `.txt`；PDF 走 pdfplumber（`pip install "tracerag[ingest]"`），只处理有文本层的 PDF，扫描件明确报 `empty_text_layer` 而不是产出空文档。
+  - 内容未变自动跳过（`--force` 强制重入），单份失败不影响整批（`--fail-fast` 可改变）。
+  - `--dry-run` 只解析并统计，不写库。
+- **新增 `scripts/gen_env.py`**：一条命令生成带随机密钥的 `.env`。
+- **新增 `tracerag --version`**。
+
+### 解析
+
+用两篇真实材料论文（arXiv:1910.02118 / arXiv:2008.10896）做样本，修掉三个质量缺陷：
+
+- **词间空格丢失**：pdfplumber 的词框很紧，原先按"词距 > 0.25×字号"补空格，
+  英文词距常低于阈值，结果把 `This is the` 粘成 `Thisisthe`。改为非 CJK 一律补空格，
+  CJK 之间不补；
+- **双栏交错**：同一基线上的左右栏被拼成一行。改为按栏间空白切分，全宽元素
+  （标题/摘要）单独成流，输出顺序 全宽 → 左栏 → 右栏；
+- **页眉页脚污染正文**：跨页重复且落在页边距的块降级为 `Role.HEADER/FOOTER`。
+  切块器本来就跳过这两个角色，所以它们不再进索引，但 IR 里保留以便追溯。
+
+新增解析器选择：
+
+- `--parser auto|text|pdf|docling`：`pdf` 是 pdfplumber（快、单栏），
+  `docling` 走版面/表格模型（重，带 torch）；
+- `--require text_layer,columns,tables`：能力不满足时**明确报错**，不静默降级；
+- `[docling]` extra 与 `ir/docling_parser.py` 适配器。**状态是实验性**：
+  开发环境没有 torch，映射逻辑只用假对象做过单测，尚未在真实 docling 输出上
+  端到端验证——首次使用请抽查页码与表格。
+
+文档：README 数据流图删掉尚未实现的"词法召回"。
+
+### 部署
+
+- **CI 新增冷启动门禁**：干净 runner 上用离线覆盖层起全栈 → 导入 `docs/` →
+  断言 `/v1/query` 返回 200、引用非空。上线即抓到两个本地测不出来的 bug
+  （缺 LLM key 时 `query` 启动退出、装成 wheel 后 `migrations/` 定位错误）。
+- `docker-compose.yml` 修四处会导致"起不来"的问题：
+  - 重复的 `restart` 键（YAML 解析直接失败）；
+  - `postgres` 缺密码（空数据目录下拒绝初始化）；
+  - 没有迁移步骤（`/health` 通过但 `/v1/query` 因缺表 500）；
+  - `query`/`eval` 把 LLM provider 钉成 `dashscope`，覆盖了用户的 `deepseek` 配置。
+- 新增一次性 `migrate` 服务；其余服务改为等待 `service_completed_successfully`。
+- 所有长驻服务补 `healthcheck`，`depends_on` 全部带 `condition`。
+- 三个密钥改为 `${VAR:?}` 强制要求，缺失即启动失败；`.env.example` 不再提供可用的 dev 默认值。
+- `ingest` 与 `query` 共享同一个 `./storage` 挂载（前者读写、后者只读）。
+- `caddy` 移入 `tls` profile，默认不再抢占 80/443。
+- 新增 `docker-compose.demo.yml`：hash embedding + echo 生成器，完全离线跑通链路。
+
+### 网关
+
+- **新增限流**：按 API key 的令牌桶，超限返回 `429` + `Retry-After`，`/health` 不参与限流。
+- **新增 JWT 校验**：`Authorization: Bearer <token>`（HS256，本地验签）与 `X-API-Key` 并存；
+  未通过鉴权的请求不消耗限流令牌。
+- `auth` 服务不再对外发布端口，只能经网关访问。
+
+### 安全
+
+- access token 的签发与校验改用 PyJWT（算法白名单 HS256，`iss`/`aud`/`exp`/`iat` 由库校验）；
+  原有 token 格式不变，存量 token 在有效期内继续可用。
+
+### 文档
+
+- 快速开始改为：`gen_env.py` → `docker compose up` → `tracerag ingest` → 网关提问。
+- 新增 `docs/first-run-plan.md`：这次补齐的完整计划、验收与未做项。
+
+### 依赖清理
+
+删掉声明了但从未被 import 的依赖：`tenacity`、`structlog`、`scikit-learn`、`ranx`、
+`pytest-asyncio`（连 `eval` extra 一并移除）。验证方式是先从虚拟环境卸载它们再跑
+全量 lint / mypy / pytest —— 而不是只看 grep。
+`docs/development-guide.md` 的依赖清单同步改成实际使用的集合。
+
+### 未做（见 `docs/first-run-plan.md`）
+
+- 扫描件 OCR；docling 版面/表格解析器（`Parser` 端口已就位，可增量接入）。
+- 冷启动门禁 G2（ingest + query 的端到端 CI 断言）。
+- OpenAI 兼容端点：按设计放在 `examples/` 薄适配，不进核心。

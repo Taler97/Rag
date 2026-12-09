@@ -35,6 +35,11 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def file_content_hash(path: Path) -> str:
+    """原件 sha256；``ingest`` 用它判断"内容没变就跳过"。"""
+    return _sha256_file(path)
+
+
 def _archive_source(path: Path, storage_root: Path, doc_id: str) -> Path:
     target_dir = storage_root / doc_id / "source"
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -118,4 +123,4 @@ def ingest_ir(
     )
 
 
-__all__ = ["IngestResult", "ingest_ir"]
+__all__ = ["IngestResult", "file_content_hash", "ingest_ir"]

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
 from dataclasses import asdict
 from datetime import date
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _package_version
 from itertools import combinations, product
 from pathlib import Path
 from time import perf_counter, sleep
@@ -25,6 +28,7 @@ from tracerag.answer import (
     judge_answerability,
     resolve_conflicts,
 )
+from tracerag.chunking import ChunkerConfig, chunk_document
 from tracerag.core.config import Settings, load_settings
 from tracerag.core.contracts import Citation
 from tracerag.demosite.titles import backfill_titles
@@ -65,8 +69,10 @@ from tracerag.eval.shadow import compare_trace, summarize
 from tracerag.eval.worker import controller_tick
 from tracerag.eval.worker import tick as run_canary_tick
 from tracerag.ingestion.batch import ingest_legacy
-from tracerag.ingestion.pipeline import ingest_ir
+from tracerag.ingestion.pipeline import file_content_hash, ingest_ir
 from tracerag.ingestion.rgb import ingest_rgb, load_rgb, record_chunks
+from tracerag.ir.models import DocumentIR
+from tracerag.ir.parser import PDF_SUFFIXES, TEXT_SUFFIXES, ParseError, parse_file
 from tracerag.parsers.legacy_ir import load_ir
 from tracerag.providers.embedding import build_embedder
 from tracerag.providers.llm import build_generator
@@ -83,6 +89,13 @@ from tracerag.store.traces import get_trace, list_traces
 
 def _dump(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2, default=str)
+
+
+def _cli_version() -> str:
+    try:
+        return _package_version("tracerag")
+    except PackageNotFoundError:  # 直接跑源码树、未安装成 distribution 时
+        return "0.0.0+unknown"
 
 
 def _mask_dsn(dsn: str) -> str:
@@ -191,6 +204,197 @@ def _cmd_ingest_ir(args: argparse.Namespace) -> int:
         conn.close()
     print(_dump(asdict(result)))
     return 0
+
+
+def _collect_ingest_inputs(
+    paths: list[str], *, pattern: str | None, limit: int | None
+) -> list[Path]:
+    """展开目录、按扩展名过滤、去重；保持稳定的输入顺序。"""
+    supported = TEXT_SUFFIXES | PDF_SUFFIXES
+    found: list[Path] = []
+    missing: list[str] = []
+    for raw in paths:
+        path = Path(raw)
+        if path.is_dir():
+            found.extend(
+                item for item in sorted(path.rglob(pattern or "*")) if item.is_file()
+            )
+        elif path.is_file():
+            found.append(path)
+        else:
+            missing.append(raw)
+    if missing:
+        raise FileNotFoundError("路径不存在: " + ", ".join(missing))
+
+    unique: list[Path] = []
+    seen: set[Path] = set()
+    for item in found:
+        if item.suffix.lower() not in supported:
+            continue
+        resolved = item.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        unique.append(item)
+    return unique[:limit] if limit else unique
+
+
+def _ingest_doc_id(path: Path) -> str:
+    """doc_id 由相对路径决定：同一份文件重复入库走替换，换路径视为新文档。"""
+    resolved = path.resolve()
+    try:
+        key = resolved.relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        key = resolved.as_posix()
+    return "doc_" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+
+
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    """端到端入库：文件/目录 → 解析 → 切块 → 向量 → 探针 → 激活。"""
+    settings = _settings(args)
+    try:
+        files = _collect_ingest_inputs(args.paths, pattern=args.glob, limit=args.limit)
+    except FileNotFoundError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if not files:
+        print(
+            f"没有找到可入库的文件（支持 {sorted(TEXT_SUFFIXES | PDF_SUFFIXES)}）",
+            file=sys.stderr,
+        )
+        return 2
+
+    chunker_cfg = ChunkerConfig()
+    require = frozenset(
+        part.strip() for part in (getattr(args, "require", "") or "").split(",") if part.strip()
+    )
+    parsed: list[tuple[Path, str, DocumentIR]] = []
+    errors: list[dict[str, str]] = []
+    for path in files:
+        doc_id = _ingest_doc_id(path)
+        try:
+            ir = parse_file(path, doc_id=doc_id, parser=args.parser, require=require)
+        except ParseError as exc:
+            errors.append({"path": str(path), "reason": exc.reason, "detail": exc.detail})
+            if args.fail_fast:
+                break
+            continue
+        parsed.append((path, doc_id, ir))
+
+    if args.dry_run:
+        preview = [
+            {
+                "path": str(path),
+                "doc_id": doc_id,
+                "pages": ir.page_count,
+                "blocks": sum(len(page.blocks) for page in ir.pages),
+                "chunks": len(chunk_document(ir, chunker_cfg)),
+                "parser": ir.provenance.parser_id,
+            }
+            for path, doc_id, ir in parsed
+        ]
+        print(
+            _dump(
+                {
+                    "dry_run": True,
+                    "total": len(files),
+                    "parsed": len(parsed),
+                    "failed": len(errors),
+                    "documents": preview,
+                    "errors": errors,
+                }
+            )
+        )
+        return 1 if errors else 0
+
+    dsn = _dsn(args, settings)
+    migrate(dsn)
+    embedder = build_embedder(settings)
+    storage_root = Path(settings.storage.root) if args.archive else None
+
+    conn = connect(dsn)
+    previous_spec = get_active_spec(conn)
+    documents: list[dict[str, Any]] = []
+    new_doc_ids: list[str] = []
+    skipped = 0
+    try:
+        for path, doc_id, ir in parsed:
+            content_hash = file_content_hash(path)
+            existing = conn.execute(
+                "SELECT content_hash FROM rag.documents WHERE doc_id = %s", (doc_id,)
+            ).fetchone()
+            unchanged = (
+                existing is not None
+                and not args.force
+                and str(existing["content_hash"]) == content_hash
+            )
+            if unchanged:
+                skipped += 1
+                documents.append(
+                    {
+                        "path": str(path),
+                        "doc_id": doc_id,
+                        "status": "skipped",
+                        "reason": "content_unchanged",
+                    }
+                )
+                continue
+            try:
+                result = ingest_ir(
+                    conn,
+                    ir=ir,
+                    embedder=embedder,
+                    source_path=path,
+                    storage_root=storage_root,
+                    chunker_cfg=chunker_cfg,
+                )
+                conn.commit()
+            except Exception as exc:  # noqa: BLE001 - 单份失败不该拖垮整批
+                conn.rollback()
+                errors.append(
+                    {"path": str(path), "reason": "ingest_failed", "detail": str(exc)}
+                )
+                if args.fail_fast:
+                    break
+                continue
+            new_doc_ids.append(doc_id)
+            documents.append(
+                {
+                    "path": str(path),
+                    "doc_id": doc_id,
+                    "status": "ingested",
+                    **asdict(result),
+                }
+            )
+
+        if args.activate and new_doc_ids:
+            set_active_spec(conn, embedder.spec.spec_id)
+            conn.commit()
+        probe_report, blocked = _probe_guard(
+            conn, settings, args, new_doc_ids, previous_spec
+        )
+        index_version = get_active_index_version(conn, embedder.spec.spec_id)
+    finally:
+        conn.close()
+
+    print(
+        _dump(
+            {
+                "dry_run": False,
+                "total": len(files),
+                "parsed": len(parsed),
+                "ingested": len(new_doc_ids),
+                "skipped": skipped,
+                "failed": len(errors),
+                "documents": documents,
+                "errors": errors,
+                "probe": probe_report,
+                "blocked": blocked,
+                "index_version": index_version,
+            }
+        )
+    )
+    return 0 if not errors else 1
 
 
 def _probe_guard(
@@ -1829,6 +2033,12 @@ def _cmd_dashboard(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="tracerag", description="traceRag CLI")
     parser.add_argument("--config", default=None, help="YAML 配置文件路径")
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"tracerag {_cli_version()}",
+        help="显示版本后退出",
+    )
 
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1875,6 +2085,37 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest_ir.add_argument("--activate", action="store_true", help="入库后切换到该向量空间")
     p_ingest_ir.add_argument("--dsn", default=None)
     p_ingest_ir.set_defaults(func=_cmd_ingest_ir)
+
+    p_ingest = sub.add_parser(
+        "ingest", help="端到端入库：文件/目录 → 解析 → 切块 → 向量 → 探针 → 激活"
+    )
+    p_ingest.add_argument("paths", nargs="+", help="文件或目录（目录递归）")
+    p_ingest.add_argument("--glob", default=None, help="目录内的匹配模式，如 '*.pdf'")
+    p_ingest.add_argument("--limit", type=int, default=None)
+    p_ingest.add_argument("--dry-run", action="store_true", help="只解析并统计，不写库")
+    p_ingest.add_argument("--activate", action="store_true", help="入库后切换到该向量空间")
+    p_ingest.add_argument(
+        "--force", action="store_true", help="内容未变也重新入库（默认跳过）"
+    )
+    p_ingest.add_argument("--archive", action="store_true", help="把原件归档到 storage/")
+    p_ingest.add_argument(
+        "--parser",
+        choices=["auto", "text", "pdf", "docling"],
+        default="auto",
+        help="强制解析器：pdf=pdfplumber（快、单栏），docling=版面/表格（重）",
+    )
+    p_ingest.add_argument(
+        "--require",
+        default="",
+        help="要求解析器具备的能力（逗号分隔）：text_layer,columns,tables",
+    )
+    p_ingest.add_argument("--fail-fast", action="store_true", help="首个失败即停止")
+    p_ingest.add_argument("--probe-queries", default=None)
+    p_ingest.add_argument("--probe-baseline", default=None)
+    p_ingest.add_argument("--probe-top-k", type=int, default=8)
+    p_ingest.add_argument("--block-on-degraded", action="store_true")
+    p_ingest.add_argument("--dsn", default=None)
+    p_ingest.set_defaults(func=_cmd_ingest)
 
     p_ingest_legacy = sub.add_parser("ingest-legacy", help="批量导入旧项目 IR")
     p_ingest_legacy.add_argument("--runs", required=True)

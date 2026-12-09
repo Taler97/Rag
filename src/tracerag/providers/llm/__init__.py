@@ -7,11 +7,14 @@ import os
 from tracerag.core.config import Settings
 from tracerag.providers.llm.base import Generator
 from tracerag.providers.llm.deepseek import DeepSeekGenerator
+from tracerag.providers.llm.echo import EchoGenerator
 from tracerag.providers.llm.openai_compatible import OpenAICompatibleGenerator
 
 
 def build_generator(settings: Settings) -> Generator:
     cfg = settings.models.llm
+    if cfg.provider == "echo":
+        return EchoGenerator(model_id=cfg.model or "echo")
     if cfg.provider == "dashscope":
         return OpenAICompatibleGenerator(
             model=cfg.model,
