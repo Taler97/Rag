@@ -1,6 +1,6 @@
 # traceRag
 
-[![CI](https://github.com/Taler97/Rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Taler97/Rag/actions/workflows/ci.yml)
+[![CI](https://github.com/Taler97/traceRag/actions/workflows/ci.yml/badge.svg)](https://github.com/Taler97/traceRag/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Docker](https://img.shields.io/badge/docker-compose-2496ED)](docker-compose.yml)
@@ -171,8 +171,8 @@ flowchart TD
 要求：Docker Compose v2。模型默认走本地 embedding/rerank 服务（`127.0.0.1:8770`）加云端 LLM，改 `.env` 即可替换。
 
 ```bash
-git clone https://github.com/Taler97/Rag.git
-cd Rag
+git clone https://github.com/Taler97/traceRag.git
+cd traceRag
 python scripts/gen_env.py          # 生成 .env，随机填入三个必需密钥（缺失时 compose 会直接拒绝启动）
 docker compose up -d --build
 ```
