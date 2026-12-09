@@ -36,22 +36,39 @@ class MigrationError(RuntimeError):
     """迁移被拒绝执行：并发冲突或历史文件被改。"""
 
 
-def resolve_migrations_dir() -> Path:
+def resolve_migrations_dir(
+    *,
+    env_override: str | None = None,
+    cwd: Path | None = None,
+    package_root: Path | None = None,
+) -> Path:
     """定位 ``migrations/`` 目录。
 
     不能只在导入时用 ``__file__`` 推算：装成 wheel 之后
     ``__file__`` 在 site-packages 里，推算出来的是
     ``/usr/local/lib/python3.12/migrations``——容器里就是这么炸的。
 
-    顺序：显式环境变量 → 当前工作目录 → 源码树的仓库根。
+    顺序：显式环境变量 → 当前工作目录 → **wheel 内置副本** → 源码树的仓库根。
+    内置副本由 ``pyproject.toml`` 的 ``force-include`` 打进
+    ``tracerag/migrations``，这样 ``pip install`` 之后也能直接迁移。
+
+    关键字参数只给测试用，生产调用不传。
     """
-    configured = os.environ.get("TRACERAG_MIGRATIONS_DIR")
+    configured = env_override if env_override is not None else os.environ.get(
+        "TRACERAG_MIGRATIONS_DIR"
+    )
     if configured:
         return Path(configured)
 
-    cwd_candidate = Path.cwd() / "migrations"
+    base = cwd if cwd is not None else Path.cwd()
+    cwd_candidate = base / "migrations"
     if cwd_candidate.is_dir():
         return cwd_candidate
+
+    root = package_root if package_root is not None else Path(__file__).resolve().parents[1]
+    packaged_candidate = root / "migrations"
+    if packaged_candidate.is_dir():
+        return packaged_candidate
 
     source_candidate = Path(__file__).resolve().parents[3] / "migrations"
     if source_candidate.is_dir():

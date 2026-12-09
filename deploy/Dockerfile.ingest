@@ -4,9 +4,10 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY README.md LICENSE ./
 COPY src ./src
+# 必须在 pip install 之前：wheel 的 force-include 会从这里取 migrations
+COPY migrations ./migrations
 # ingest 需要 PDF 解析能力（pdfplumber）；[ingest] 不带 torch，镜像增量约 30MB。
 RUN pip install --no-cache-dir '.[ingest]'
-COPY migrations ./migrations
 COPY config.example.yaml ./
 EXPOSE 8082
 CMD ["python", "-m", "tracerag.ingestion.worker"]

@@ -4,7 +4,7 @@ name: Release
 # 使用 OIDC trusted publishing，不需要在仓库里存任何 PyPI token。
 #
 # 首次使用前需要在 PyPI / TestPyPI 上配置 trusted publisher：
-#   owner: Taler97  repo: Rag  workflow: release.yml  environment: pypi
+#   owner: Taler97  repo: traceRag  workflow: release.yml  environment: pypi
 
 on:
   push:
