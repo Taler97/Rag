@@ -16,6 +16,25 @@
 
 完全不想配模型：用 `docker-compose.demo.yml` 覆盖层（hash embedding + echo 生成器）。
 
+## 0. 一条命令初始化（推荐）
+
+```bash
+tracerag init
+```
+
+向导会问 8 个问题（部署形态、供应商、key、模型、维度、时区、语料目录），然后：
+
+1. 生成 `.env`（密钥，权限 600）、`config.yaml`；
+2. 执行迁移；
+3. **探测 embedding 端点**并校验真实返回维度；
+4. 维度与数据库列不一致时提示，确认后才改列（会清空旧向量）。
+
+事后随时可自检：
+
+```bash
+tracerag config check          # 有 ❌ 时退出码 1；--skip-models 跳过模型探测
+```
+
 ## 2. 方式一：本地开发
 
 ```bash
@@ -24,8 +43,7 @@ cd traceRag
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev,ingest]"
-python scripts/gen_env.py
-cp config.example.yaml config.yaml
+tracerag init                # 或手工：python scripts/gen_env.py && cp config.example.yaml config.yaml
 ```
 
 > `[ingest]` 装的是 PDF 解析（pdfplumber）。只处理 `.txt` / `.md` 时可以不装。

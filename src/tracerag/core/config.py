@@ -251,8 +251,22 @@ class Settings(BaseSettings):
         return "c-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:10]
 
 
+def _load_dotenv() -> None:
+    """把仓库根目录的 `.env` 读进进程环境（不覆盖已存在的变量）。
+
+    compose 部署由容器注入环境变量；本地 CLI 没有这一层，`.env` 里的模型 key
+    对 provider 不可见（provider 直接读 ``os.environ``）。
+    """
+    try:
+        from dotenv import load_dotenv
+    except ImportError:  # pragma: no cover - pydantic-settings 自带依赖
+        return
+    load_dotenv(dotenv_path=Path(".env"), override=False)
+
+
 def load_settings(path: str | Path | None = None) -> Settings:
     """读取配置；path 为空时依次看 TRACERAG_CONFIG / config.yaml / 默认值。"""
+    _load_dotenv()
     if path is None:
         return Settings()
     previous = os.environ.get("TRACERAG_CONFIG")

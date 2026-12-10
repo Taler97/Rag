@@ -1,6 +1,17 @@
 # 配置
 
-配置来源优先级：环境变量 > `.env` > `config.yaml` > `config.example.yaml`。
+配置来源优先级：**环境变量 > `.env` > `config.yaml` > 代码默认值**（`config.example.yaml` 只是字段参考）。
+
+`.env` 由 `load_settings()` 读进进程环境（`override=False`，不覆盖已有 shell 变量），
+所以本地 CLI 与 compose 部署共用同一份。
+
+## 初始化与自检
+
+```bash
+tracerag init                      # 交互：生成 .env + config.yaml，探测模型并对齐维度
+tracerag init --answers a.yaml     # 非交互（CI / 交付脚本）
+tracerag config check              # 只读自检；有 ❌ 时退出码 1
+```
 
 ## 环境变量
 

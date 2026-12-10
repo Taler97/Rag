@@ -2,6 +2,22 @@
 
 ## 未发布
 
+### 初始化向导与配置自检
+
+客户拿到项目后"不知道要配什么"的问题，用两条命令收口：
+
+- `tracerag init`：问 8 个问题（部署形态 / 供应商 / key / 模型 / 维度 / 时区 / 语料目录），
+  生成 `.env`（权限 600）与 `config.yaml`，非默认端口时额外生成 `docker-compose.override.yml`；
+  已存在文件默认**拒绝写入**，`--force` 覆盖前自动备份；`--dry-run` 只打印（密钥打码）；
+- 向导会**探测**而不是只写文件：embedding 端点连通性 + 真实返回维度、数据库可达/迁移/列维度；
+  维度不一致时明确提示"会清空旧向量"，只有 `--fix-dim`（或交互确认）才执行；
+- `tracerag config check`：只读自检，按 `[ok]/[warn]/[fail]` 输出；有 fail 退出码 1；
+  `--skip-models` 跳过模型探测，`--json` 供脚本消费；
+- `load_settings()` 现在会读取 `.env`（`override=False`，不覆盖已有 shell 变量），
+  本地 CLI 与 compose 部署共用同一份配置；`scripts/gen_env.py` 保留但提示改用 `tracerag init`。
+
+测试：13 条 onboarding 用例（答案解析、渲染、写盘保护、探测成功/维度不符/不可达），全量回归通过。
+
 ### 任意模型端点接入与时区可配
 
 客户不必再用我们内置的那三家：

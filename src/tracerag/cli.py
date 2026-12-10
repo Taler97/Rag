@@ -79,6 +79,12 @@ from tracerag.ingestion.profile import summarize as summarize_profile
 from tracerag.ingestion.rgb import ingest_rgb, load_rgb, record_chunks
 from tracerag.ir.models import DocumentIR
 from tracerag.ir.parser import SUPPORTED_SUFFIXES, ParseError, parse_file
+from tracerag.onboarding.answers import Answers, InitError, collect_interactive, load_answers
+from tracerag.onboarding.check import has_failure, run_checks
+from tracerag.onboarding.check import render as render_health
+from tracerag.onboarding.check import to_dict as checks_to_dict
+from tracerag.onboarding.probe import align_dimension, apply_migrations, probe_embedding
+from tracerag.onboarding.render import host_dsn, mask, render_all, write_all
 from tracerag.parsers.legacy_ir import load_ir
 from tracerag.providers.embedding import build_embedder
 from tracerag.providers.llm import build_generator
@@ -135,6 +141,61 @@ def _cmd_config_show(args: argparse.Namespace) -> int:
     data = settings.model_dump(mode="json")
     data["database"]["dsn"] = _mask_dsn(data["database"]["dsn"])
     print(_dump(data))
+    return 0
+
+
+def _cmd_init(args: argparse.Namespace) -> int:
+    """生成配置并校验环境：写文件 → 迁移 → 探测模型 → 对齐维度。"""
+    root = Path(args.dir)
+    try:
+        if args.answers:
+            answers = load_answers(Path(args.answers))
+        elif args.yes:
+            answers = Answers().resolve()
+        else:
+            answers = collect_interactive()
+        files = render_all(answers, root=root)
+    except InitError as exc:
+        print(f"初始化失败：{exc}", file=sys.stderr)
+        return 2
+
+    if args.dry_run:
+        for item in files:
+            print(f"--- {item.path} ---")
+            print(mask(item.content))
+        print("dry-run：未写入任何文件")
+        return 0
+
+    try:
+        for line in write_all(files, force=args.force):
+            print(line)
+    except FileExistsError as exc:
+        print(f"未写入：{exc}", file=sys.stderr)
+        return 1
+
+    dsn = args.dsn or host_dsn(answers)
+    try:
+        applied = apply_migrations(dsn)
+    except Exception as exc:  # noqa: BLE001
+        print(f"迁移失败：{exc}", file=sys.stderr)
+        return 1
+    print("迁移：" + (f"已应用 {len(applied)} 个" if applied else "无待应用"))
+
+    probe = probe_embedding(answers)
+    print(("[ok] " if probe.ok else "[fail] ") + "模型探测：" + probe.detail)
+    if not probe.ok:
+        return 1
+
+    ok, detail = align_dimension(dsn, answers.embedding_dim, fix=args.fix_dim)
+    print(("[ok] " if ok else "[fail] ") + "维度对齐：" + detail)
+    if not ok:
+        return 1
+
+    if answers.corpus:
+        print(f"下一步：tracerag profile {answers.corpus}")
+        print(f"        tracerag ingest {answers.corpus} --activate")
+    else:
+        print("下一步：tracerag profile <语料目录>，再 ingest --activate")
     return 0
 
 
@@ -2338,9 +2399,26 @@ def _cmd_config_version(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_config_check(args: argparse.Namespace) -> int:
+    """只读自检：配置 vs 真实环境；有 ❌ 时退出码 1。"""
+    settings = _settings(args)
+    if getattr(args, "dsn", None):
+        settings = settings.model_copy(
+            update={"database": settings.database.model_copy(update={"dsn": args.dsn})}
+        )
+    items = run_checks(settings, skip_models=args.skip_models)
+    if args.json:
+        print(_dump(checks_to_dict(items)))
+    else:
+        print(render_health(items))
+    return 1 if has_failure(items) else 0
+
+
 def _cmd_config_dispatch(args: argparse.Namespace) -> int:
     if args.config_command == "show":
         return _cmd_config_show(args)
+    if args.config_command == "check":
+        return _cmd_config_check(args)
     return _cmd_config_version(args)
 
 
@@ -2414,10 +2492,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_config = sub.add_parser("config", help="查看配置 / 配置版本")
-    p_config.add_argument("config_command", choices=["show", "create", "activate", "list"])
+    p_config = sub.add_parser("config", help="查看配置 / 配置版本 / 环境自检")
+    p_config.add_argument(
+        "config_command", choices=["show", "create", "activate", "list", "check"]
+    )
     p_config.add_argument("--version", default="")
     p_config.add_argument("--dsn", default=None)
+    p_config.add_argument("--skip-models", action="store_true", help="自检时跳过模型探测")
+    p_config.add_argument("--json", action="store_true", help="自检结果输出 JSON")
     p_config.set_defaults(func=_cmd_config_dispatch)
 
     p_migrate = sub.add_parser("migrate", help="执行 SQL 迁移")
@@ -2425,6 +2507,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_migrate.add_argument("--dir", default=None, help="迁移目录，默认 migrations/")
     p_migrate.add_argument("--dry-run", action="store_true")
     p_migrate.set_defaults(func=_cmd_migrate)
+
+    p_init = sub.add_parser("init", help="初始化：生成配置并校验环境")
+    p_init.add_argument("--answers", default=None, help="非交互：YAML 答案文件")
+    p_init.add_argument("--dir", default=".", help="生成文件所在目录，默认当前目录")
+    p_init.add_argument("--dsn", default=None, help="覆盖生成的本地 DSN")
+    p_init.add_argument("--dry-run", action="store_true", help="只打印将写入的内容")
+    p_init.add_argument("--force", action="store_true", help="覆盖已有文件（先备份）")
+    p_init.add_argument("--fix-dim", action="store_true", help="维度不一致时清空向量并改列")
+    p_init.add_argument("--yes", action="store_true", help="非交互，使用默认答案")
+    p_init.set_defaults(func=_cmd_init)
 
     p_db = sub.add_parser("db", help="数据库维护（向量维度）")
     p_db_sub = p_db.add_subparsers(dest="db_command", required=True)
