@@ -9,6 +9,11 @@ README 只保留项目概览和最短上手路径；细节按主题拆分：
 | [configuration.md](configuration.md) | 部署/调参 | 环境变量、YAML、模型 provider |
 | [usage.md](usage.md) | 日常使用 | CLI、HTTP API、面板、实验流程 |
 | [architecture.md](architecture.md) | 开发/评审 | 服务边界、请求链路、数据模型 |
+| [model-gateway.md](model-gateway.md) | 开发/运维 | 自研模型网关：接口契约、注册表、限流与计价、独立化路径（草案） |
+| [proposal-cost-accounting.md](proposal-cost-accounting.md) | 开发/运维 | 废弃成本判定提案：删护栏/面板/预算分支，不做计价，附归档规则（待批准） |
+| [deployment-matrix.md](deployment-matrix.md) | 交付/售前 | 客户部署差异矩阵：18 个差异轴、L0–L3 分档、最小配置面、交付 checklist |
+| [proposal-embedding-dim.md](proposal-embedding-dim.md) | 开发/交付 | 提案：去掉向量维度写死（L3→L1），安装期命令 + 启动校验（待批准） |
+| [proposal-corpus-profile.md](proposal-corpus-profile.md) | 开发/交付 | 提案：语料画像探针（采样体检 + parser/切分建议）与 `chunking.*` 配置（待批准） |
 | [answerability.md](answerability.md) | 算法/产品 | 闸门判决、拒答策略、degraded 处理 |
 | [trace.md](trace.md) | 开发/运维 | 一次请求留下什么、怎么回查 |
 | [gold.md](gold.md) | 算法/评测 | gold 的角色、冷启动、反馈沉淀 |

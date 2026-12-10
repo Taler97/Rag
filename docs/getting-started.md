@@ -37,6 +37,10 @@ docker compose up -d rag-postgres
 tracerag migrate
 ```
 
+> **embedding 不是 1024 维？** 数据库列默认是 `vector(1024)`。用 768 / 1536 等模型时，**入库前**先跑一次
+> `tracerag db set-embedding-dim --dim <N>`（会重建 HNSW 索引；表里已有向量时需要加 `--drop-embeddings`）。
+> 维度与配置不一致时，query / ingest 会直接报错并给出这条命令，不会静默写错库。
+
 确认模型服务可用：
 
 ```bash

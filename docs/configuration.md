@@ -25,6 +25,12 @@ database:
   pool_min: 1
   pool_max: 4
 
+chunking:
+  target_tokens: 512
+  max_tokens: 800
+  overlap_tokens: 64
+  parent_target_tokens: 1536
+
 models:
   embedding:
     provider: local
@@ -56,6 +62,13 @@ dashboard:
 - `bailian`：调用 DashScope / 百炼；
 - LLM 可用 DeepSeek 或 DashScope；
 - 切换 provider 后先跑 `tracerag probe` 或 `tracerag eval-rgb`，确认质量与延迟。
+
+## 切分参数
+
+`chunking.*` 的默认值与历史行为完全一致。改任一项都会改变 `index_version`
+（`chunker_version` 里带参数摘要），等价于换一个索引版本：需要重建并跑评测对照。
+
+先跑 `tracerag profile <语料目录>` 看结构统计与建议，再决定是否调整——建议只是起点。
 
 ## 配置版本
 
