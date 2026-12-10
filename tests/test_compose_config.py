@@ -68,8 +68,8 @@ def test_services_wait_for_completed_migration() -> None:
 def test_every_long_running_service_has_healthcheck() -> None:
     services = _load()["services"]
     for name, spec in services.items():
-        if name == "migrate":
-            continue  # 一次性任务，靠 service_completed_successfully 判定
+        if name.startswith("migrate"):
+            continue  # 一次性任务（migrate / migrate-user），靠 service_completed_successfully 判定
         assert "healthcheck" in spec, f"{name} 缺 healthcheck：depends_on 会退化成「起了就算好」"
 
 

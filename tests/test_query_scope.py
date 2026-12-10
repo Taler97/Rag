@@ -56,7 +56,7 @@ def _setup(monkeypatch, known: int, captured: dict[str, object]) -> None:
             latency_ms={"total_ms": 1.0},
         )
 
-    monkeypatch.setattr(api_module, "retrieve", fake_retrieve)
+    monkeypatch.setattr(api_module, "retrieve_multi", fake_retrieve)
     monkeypatch.setattr(
         api_module,
         "judge_answerability",

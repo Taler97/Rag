@@ -2,6 +2,23 @@
 
 ## 未发布
 
+### 用户上传：双库隔离 + 异步入库 + 每日 2 份
+
+demo 现在可以让访客上传自己的文档（PDF/docx/md/txt）并立即检索：
+
+- **两个 PG 库**：公共语料留在原库，用户上传统一进 `database.user_dsn`
+  （compose 里新增 `rag-user-postgres` + `migrate-user`）；单库内用 `documents.owner_id` 隔离；
+- 检索新增 `retrieve_multi`：两个库分别召回 → 合并候选 → **只跑一次精排**，公共索引与召回不受影响；
+  用户库未初始化（无 `active_spec`）时自动跳过；
+- ingest API：`POST /v1/uploads`（类型/大小校验 → 按内容寻址落盘 → 建 pending 行 → 入队）、
+  `GET /v1/jobs/{id}`；worker 新增 `ingest_file`，失败会把 `documents.status` 写成 `failed`；
+- `/v1/query`、`/v1/documents*` 支持 `user_id`：用户文档只对属主可见；
+- 配额：`QuotaService.reserve_document/cancel_document`，默认 **2 份/天**（`daily_docs`），
+  失败回滚；同一用户重复上传同一内容按 `content_hash` 去重、不重复占名额；
+- 迁移 `0012`：`documents.owner_id` + `demo_usage_daily.docs`。
+
+测试：新增 7 条用例（上传校验/去重、多库合并与 owner 过滤、空库跳过、每日 2 份配额与回滚）。
+
 ### 系统提示词外置
 
 四条系统提示从代码常量搬到 `src/tracerag/prompts/{zh,en}/`（answer / gate / judge / gold），

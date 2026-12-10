@@ -11,6 +11,7 @@ README 只保留项目概览和最短上手路径；细节按主题拆分：
 | [architecture.md](architecture.md) | 开发/评审 | 服务边界、请求链路、数据模型 |
 | [model-gateway.md](model-gateway.md) | 开发/运维 | 自研模型网关：接口契约、注册表、限流与计价、独立化路径（草案） |
 | [proposal-cost-accounting.md](proposal-cost-accounting.md) | 开发/运维 | 废弃成本判定提案：删护栏/面板/预算分支，不做计价，附归档规则（待批准） |
+| [proposal-user-upload.md](proposal-user-upload.md) | 开发/交付 | 提案：demo 上传文档全链路（owner 隔离、异步 ingest、2 份/天） |
 | [deployment-matrix.md](deployment-matrix.md) | 交付/售前 | 客户部署差异矩阵：18 个差异轴、L0–L3 分档、最小配置面、交付 checklist |
 | [answerability.md](answerability.md) | 算法/产品 | 闸门判决、拒答策略、degraded 处理 |
 | [trace.md](trace.md) | 开发/运维 | 一次请求留下什么、怎么回查 |

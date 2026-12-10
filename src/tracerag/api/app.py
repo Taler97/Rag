@@ -14,6 +14,7 @@ from uuid import UUID, uuid4
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from psycopg import sql
 from pydantic import BaseModel, Field
 
 from tracerag.answer import (
@@ -35,7 +36,7 @@ from tracerag.providers.embedding import build_embedder
 from tracerag.providers.llm import Generator, build_generator
 from tracerag.providers.nli import build_nli
 from tracerag.providers.rerank import build_reranker
-from tracerag.retrieval import retrieve
+from tracerag.retrieval import Source, retrieve_multi
 from tracerag.store.db import connect
 from tracerag.store.documents import get_active_index_version, get_active_spec
 from tracerag.store.schema import EmbeddingDimError, assert_embedding_dim
@@ -60,6 +61,8 @@ class QueryRequest(BaseModel):
     session_id: str | None = None
     #: 只在指定文档内检索；空表示全库。
     doc_ids: list[str] | None = None
+    #: 内部调用方（demo BFF）传入的用户标识；用于检索该用户自己的上传文档。
+    user_id: str | None = None
 
 
 class CitationCheckOut(BaseModel):
@@ -207,6 +210,17 @@ def query(
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"database unavailable: {exc}") from exc
 
+    user_id = (body.user_id or "").strip() or None
+    user_conn = None
+    if user_id and settings.database.user_dsn:
+        try:
+            user_conn = connect(settings.database.user_dsn)
+        except Exception as exc:
+            conn.close()
+            raise HTTPException(
+                status_code=503, detail=f"user database unavailable: {exc}"
+            ) from exc
+
     try:
         arm = "control"
         experiment_id = None
@@ -235,11 +249,26 @@ def query(
                 """,
                 (unique,),
             ).fetchone()
-            if known is None or int(known["n"]) != len(unique):
+            found = int(known["n"]) if known is not None else 0
+            if user_conn is not None:
+                own = user_conn.execute(
+                    """
+                    SELECT count(*)::int AS n
+                      FROM rag.documents
+                     WHERE doc_id = ANY(%s) AND owner_id = %s
+                       AND coalesce(status, '') <> 'archived'
+                    """,
+                    (unique, user_id),
+                ).fetchone()
+                found += int(own["n"]) if own is not None else 0
+            if found != len(unique):
                 raise HTTPException(status_code=422, detail="doc_ids 包含不存在或已下架的文档")
             doc_ids = unique
-        retrieval = retrieve(
-            conn,
+        sources = [Source(conn)]
+        if user_conn is not None:
+            sources.append(Source(user_conn, owner_id=user_id))
+        retrieval = retrieve_multi(
+            sources,
             query=body.query,
             embedder=embedder,
             reranker=reranker,
@@ -362,6 +391,8 @@ def query(
         conn.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     finally:
+        if user_conn is not None:
+            user_conn.close()
         conn.close()
 
     _QUERY_TOTAL.labels(verdict=gate.verdict.value).inc()
@@ -465,12 +496,14 @@ def chunk_source(chunk_id: str, context: int = 1) -> dict[str, object]:
     return payload
 
 
-@app.get("/v1/documents")
-def documents() -> list[dict[str, object]]:
-    """演示用：返回当前语料库的文档清单，不含私密正文。"""
-    settings = _settings()
-    with connect(settings.database.dsn) as conn:
-        rows = conn.execute(
+def _list_documents(conn, *, owner_id: str | None) -> list[dict[str, object]]:
+    where = sql.SQL("")
+    params: list[object] = []
+    if owner_id is not None:
+        where = sql.SQL("AND d.owner_id = %s")
+        params.append(owner_id)
+    rows = conn.execute(
+        sql.SQL(
             """
             SELECT d.doc_id,
                    d.title,
@@ -488,40 +521,74 @@ def documents() -> list[dict[str, object]]:
               FROM rag.documents d
               LEFT JOIN rag.chunks c ON c.doc_id = d.doc_id
              WHERE coalesce(d.status, '') <> 'archived'
+             {where}
              GROUP BY d.doc_id, d.title, d.source_uri, d.source_original_uri, d.mime,
                       d.page_count, d.created_at
              ORDER BY d.source_uri
             """
-        ).fetchall()
+        ).format(where=where),
+        params,
+    ).fetchall()
     return [dict(row) for row in rows]
 
 
-@app.get("/v1/documents/{doc_id}")
-def document(doc_id: str) -> dict[str, object]:
-    """演示用：返回单份文档的 chunk 文本，供网页阅读。"""
+@app.get("/v1/documents")
+def documents(user_id: str | None = Query(default=None)) -> list[dict[str, object]]:
+    """文档清单：公共语料 + 该用户自己的上传（需配置 user_dsn）。"""
     settings = _settings()
+    items: list[dict[str, object]] = []
     with connect(settings.database.dsn) as conn:
-        doc = conn.execute(
-            """
-            SELECT doc_id, title, source_uri, source_original_uri, page_count, mime,
-                   parser_id, parser_version, created_at
-              FROM rag.documents
-             WHERE doc_id = %s
-            """,
-            (doc_id,),
-        ).fetchone()
-        if doc is None:
-            raise HTTPException(status_code=404, detail="document not found")
-        chunks = conn.execute(
-            """
-            SELECT chunk_id, idx, text, page_from, page_to, section_path, is_parent
-              FROM rag.chunks
-             WHERE doc_id = %s
-             ORDER BY idx
-            """,
-            (doc_id,),
-        ).fetchall()
-    return {"document": dict(doc), "chunks": [dict(row) for row in chunks]}
+        items.extend(_list_documents(conn, owner_id=None))
+    if user_id and settings.database.user_dsn:
+        with connect(settings.database.user_dsn) as user_conn:
+            items.extend(_list_documents(user_conn, owner_id=user_id))
+    return items
+
+
+@app.get("/v1/documents/{doc_id}")
+def document(doc_id: str, user_id: str | None = Query(default=None)) -> dict[str, object]:
+    """单份文档的 chunk 文本；用户文档只对属主可见。"""
+    settings = _settings()
+    candidates: list[tuple[str, str | None]] = []
+    if user_id and settings.database.user_dsn:
+        candidates.append((settings.database.user_dsn, user_id))
+    candidates.append((settings.database.dsn, None))
+
+    for dsn, owner in candidates:
+        with connect(dsn) as conn:
+            if owner is None:
+                doc = conn.execute(
+                    """
+                    SELECT doc_id, title, source_uri, source_original_uri, page_count, mime,
+                           parser_id, parser_version, created_at
+                      FROM rag.documents
+                     WHERE doc_id = %s
+                    """,
+                    (doc_id,),
+                ).fetchone()
+            else:
+                doc = conn.execute(
+                    """
+                    SELECT doc_id, title, source_uri, source_original_uri, page_count, mime,
+                           parser_id, parser_version, created_at
+                      FROM rag.documents
+                     WHERE doc_id = %s AND owner_id = %s
+                    """,
+                    (doc_id, owner),
+                ).fetchone()
+            if doc is None:
+                continue
+            chunks = conn.execute(
+                """
+                SELECT chunk_id, idx, text, page_from, page_to, section_path, is_parent
+                  FROM rag.chunks
+                 WHERE doc_id = %s
+                 ORDER BY idx
+                """,
+                (doc_id,),
+            ).fetchall()
+        return {"document": dict(doc), "chunks": [dict(row) for row in chunks]}
+    raise HTTPException(status_code=404, detail="document not found")
 
 
 _DOC_ID_RE = re.compile(r"doc_[0-9a-fA-F]{6,32}")
@@ -557,16 +624,33 @@ def _download_name(title: str, path: Path, mime: str | None) -> str:
 
 
 @app.get("/v1/documents/{doc_id}/file")
-def document_file(doc_id: str) -> FileResponse:
-    """下载原文；文件名用文档标题，不暴露 doc_id。"""
+def document_file(doc_id: str, user_id: str | None = Query(default=None)) -> FileResponse:
+    """下载原文；文件名用文档标题，不暴露 doc_id。用户文档只对属主可见。"""
     if not _DOC_ID_RE.fullmatch(doc_id):
         raise HTTPException(status_code=404, detail="document not found")
     settings = _settings()
-    with connect(settings.database.dsn) as conn:
-        doc = conn.execute(
-            "SELECT doc_id, title, mime FROM rag.documents WHERE doc_id = %s",
-            (doc_id,),
-        ).fetchone()
+    candidates: list[tuple[str, str | None]] = []
+    if user_id and settings.database.user_dsn:
+        candidates.append((settings.database.user_dsn, user_id))
+    candidates.append((settings.database.dsn, None))
+
+    doc = None
+    for dsn, owner in candidates:
+        with connect(dsn) as conn:
+            if owner is None:
+                row = conn.execute(
+                    "SELECT doc_id, title, mime FROM rag.documents WHERE doc_id = %s",
+                    (doc_id,),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT doc_id, title, mime FROM rag.documents "
+                    "WHERE doc_id = %s AND owner_id = %s",
+                    (doc_id, owner),
+                ).fetchone()
+        if row is not None:
+            doc = row
+            break
     if doc is None:
         raise HTTPException(status_code=404, detail="document not found")
     path = _safe_source(settings.storage.root, doc_id)

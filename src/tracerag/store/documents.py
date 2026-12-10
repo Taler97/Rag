@@ -212,6 +212,7 @@ def replace_document(
     chunker_version: str,
     chunk_params: dict[str, Any],
     source_original_uri: str | None = None,
+    owner_id: str | None = None,
 ) -> int:
     """单事务替换一份文档的正文与子块向量。"""
     if len(chunks) != len(vectors):
@@ -224,9 +225,9 @@ def replace_document(
             """
             INSERT INTO rag.documents (
                 doc_id, doc_version, source_uri, source_original_uri, mime, page_count,
-                parser_id, parser_version, ir_version, content_hash, status
+                parser_id, parser_version, ir_version, content_hash, status, owner_id
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'indexed')
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'indexed', %s)
             """,
             (
                 ir.doc_id,
@@ -239,6 +240,7 @@ def replace_document(
                 ir.provenance.parser_version,
                 ir.ir_version,
                 content_hash,
+                owner_id,
             ),
         )
 
