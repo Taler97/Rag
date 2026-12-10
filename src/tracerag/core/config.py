@@ -28,6 +28,15 @@ class DatabaseConfig(BaseModel):
     pool_max: int = 4
 
 
+class ChunkingConfig(BaseModel):
+    """切分参数。改任一项都会改变 ``index_version``（见 ``chunking.chunker_version_for``）。"""
+
+    target_tokens: int = Field(default=512, ge=64, le=4096)
+    max_tokens: int = Field(default=800, ge=64, le=8192)
+    overlap_tokens: int = Field(default=64, ge=0, le=1024)
+    parent_target_tokens: int = Field(default=1536, ge=128, le=16384)
+
+
 class EmbeddingConfig(BaseModel):
     provider: str = "local"
     base_url: str = "http://127.0.0.1:8770"
@@ -96,6 +105,9 @@ class RetrievalConfig(BaseModel):
     rrf_lexical_weight: float = Field(default=1.0, ge=0.0)
     context_budget: int = Field(default=6000, ge=1)
     max_items: int = Field(default=8, ge=1)
+    #: HNSW 建索引参数；只在重建索引时生效（`tracerag db set-embedding-dim`）。
+    hnsw_m: int = Field(default=16, ge=4, le=64)
+    hnsw_ef_construction: int = Field(default=200, ge=4, le=1000)
 
 
 class GateConfig(BaseModel):
@@ -185,6 +197,7 @@ class AuthConfig(BaseModel):
 class Settings(BaseSettings):
     app: AppConfig = Field(default_factory=AppConfig)
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
+    chunking: ChunkingConfig = Field(default_factory=ChunkingConfig)
     models: ModelsConfig = Field(default_factory=ModelsConfig)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     gate: GateConfig = Field(default_factory=GateConfig)
@@ -256,6 +269,7 @@ __all__ = [
     "AuthConfig",
     "AutopilotConfig",
     "CanaryConfig",
+    "ChunkingConfig",
     "DashboardConfig",
     "DatabaseConfig",
     "EmbeddingConfig",

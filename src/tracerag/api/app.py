@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -37,6 +38,7 @@ from tracerag.providers.rerank import build_reranker
 from tracerag.retrieval import retrieve
 from tracerag.store.db import connect
 from tracerag.store.documents import get_active_index_version, get_active_spec
+from tracerag.store.schema import EmbeddingDimError, assert_embedding_dim
 from tracerag.store.traces import get_trace, write_feedback, write_trace
 
 
@@ -96,10 +98,29 @@ class DeepAttributionRequest(BaseModel):
     gold_answer: str | None = None
 
 
+logger = logging.getLogger(__name__)
+
+
+def _assert_embedding_dim(settings: Settings) -> None:
+    """启动时核对向量列维度。
+
+    不一致直接拒绝启动（否则每条查询都会返回数据库维度错误，很难排查）；
+    数据库暂时连不上只告警，避免把"库抖动"升级成"服务起不来"。
+    """
+    try:
+        with connect(settings.database.dsn) as conn:
+            assert_embedding_dim(conn, settings.models.embedding.dim)
+    except EmbeddingDimError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - 启动期不因数据库不可达而崩溃
+        logger.warning("跳过向量维度校验（数据库不可达）：%s", exc)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
     app.state.settings = settings
+    _assert_embedding_dim(settings)
     app.state.embedder = build_embedder(settings)
     app.state.reranker = build_reranker(settings)
     app.state.generator, app.state.generator_error = _safe_build_generator(settings)

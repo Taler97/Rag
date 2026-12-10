@@ -71,6 +71,11 @@ from tracerag.eval.worker import controller_tick
 from tracerag.eval.worker import tick as run_canary_tick
 from tracerag.ingestion.batch import ingest_legacy
 from tracerag.ingestion.pipeline import file_content_hash, ingest_ir
+from tracerag.ingestion.profile import dump_json as dump_profile_json
+from tracerag.ingestion.profile import recommend as recommend_profile
+from tracerag.ingestion.profile import render as render_profile
+from tracerag.ingestion.profile import scan as scan_profile
+from tracerag.ingestion.profile import summarize as summarize_profile
 from tracerag.ingestion.rgb import ingest_rgb, load_rgb, record_chunks
 from tracerag.ir.models import DocumentIR
 from tracerag.ir.parser import SUPPORTED_SUFFIXES, ParseError, parse_file
@@ -93,6 +98,7 @@ from tracerag.store.documents import (
 from tracerag.store.failures import write_failure_case
 from tracerag.store.jobs import PgJobQueue
 from tracerag.store.migrate import MigrationError, migrate
+from tracerag.store.schema import EmbeddingDimError, assert_embedding_dim, set_embedding_dim
 from tracerag.store.traces import get_trace, list_traces
 
 
@@ -117,6 +123,11 @@ def _settings(args: argparse.Namespace) -> Settings:
 
 def _dsn(args: argparse.Namespace, settings: Settings) -> str:
     return getattr(args, "dsn", None) or settings.database.dsn
+
+
+def _chunker_config(settings: Settings) -> ChunkerConfig:
+    """把 ``settings.chunking`` 转成切分器配置；默认值与历史行为一致。"""
+    return ChunkerConfig(**settings.chunking.model_dump())
 
 
 def _cmd_config_show(args: argparse.Namespace) -> int:
@@ -145,6 +156,50 @@ def _cmd_migrate(args: argparse.Namespace) -> int:
         for version in applied:
             print(f"  - {version}")
     return 0
+
+
+def _cmd_db_set_embedding_dim(args: argparse.Namespace) -> int:
+    """把向量列改成指定维度并重建 HNSW；安装期执行，一个库一个维度。"""
+    settings = _settings(args)
+    configured = settings.models.embedding.dim
+    if not args.force and configured != args.dim:
+        print(
+            f"配置 models.embedding.dim={configured}，命令 --dim={args.dim}；"
+            "两边不一致会建出一个用不上的库。确需强制请加 --force。",
+            file=sys.stderr,
+        )
+        return 2
+    with connect(_dsn(args, settings)) as conn:
+        try:
+            change = set_embedding_dim(
+                conn,
+                args.dim,
+                drop_embeddings=args.drop_embeddings,
+                dry_run=args.dry_run,
+                hnsw_m=settings.retrieval.hnsw_m,
+                hnsw_ef_construction=settings.retrieval.hnsw_ef_construction,
+            )
+        except EmbeddingDimError as exc:
+            print(f"维度未变更：{exc}", file=sys.stderr)
+            return 1
+        conn.commit()
+    for line in change.actions:
+        print(line)
+    if change.changed and not args.dry_run:
+        print("下一步：tracerag ingest <语料路径> --activate（按新维度重建向量）")
+    return 0
+
+
+def _assert_embedding_dim_or_exit(settings: Settings, dsn: str) -> None:
+    """入库前核对列维度；不一致立刻退出，避免写到一半才由数据库报错。"""
+    probe = connect(dsn)
+    try:
+        assert_embedding_dim(probe, settings.models.embedding.dim)
+    except EmbeddingDimError as exc:
+        print(f"向量维度不匹配：{exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+    finally:
+        probe.close()
 
 
 def _cmd_trace_get(args: argparse.Namespace) -> int:
@@ -198,6 +253,37 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_profile(args: argparse.Namespace) -> int:
+    """语料体检：采样统计格式/结构/语言，给出 parser 与切分建议；只读。"""
+    settings = _settings(args)
+    try:
+        files, unsupported = _collect_ingest_inputs(
+            args.paths, pattern=args.glob, limit=args.limit
+        )
+    except FileNotFoundError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if not files:
+        print(f"没有找到可体检的文件（支持 {sorted(SUPPORTED_SUFFIXES)}）", file=sys.stderr)
+        return 2
+    if unsupported:
+        detail = ", ".join(f"{ext}×{count}" for ext, count in sorted(unsupported.items()))
+        print(
+            f"跳过 {sum(unsupported.values())} 个不支持的文件（{detail}）",
+            file=sys.stderr,
+        )
+    profile = scan_profile(files, sample_pages=args.sample_pages, deep=args.deep)
+    summary = summarize_profile(profile, unsupported=unsupported)
+    recommendation = recommend_profile(summary, current=_chunker_config(settings))
+    print(render_profile(profile, summary, recommendation))
+    if args.out:
+        Path(args.out).write_text(
+            dump_profile_json(profile, summary, recommendation), encoding="utf-8"
+        )
+        print(f"\nJSON 已写入 {args.out}")
+    return 0
+
+
 def _cmd_ingest_ir(args: argparse.Namespace) -> int:
     settings = _settings(args)
     dsn = _dsn(args, settings)
@@ -205,6 +291,7 @@ def _cmd_ingest_ir(args: argparse.Namespace) -> int:
     embedder = build_embedder(settings)
     ir = load_ir(args.ir)
     source = Path(args.source) if args.source else None
+    _assert_embedding_dim_or_exit(settings, dsn)
     conn = connect(dsn)
     try:
         result = ingest_ir(conn, ir=ir, embedder=embedder, source_path=source)
@@ -294,7 +381,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         )
         return 2
 
-    chunker_cfg = ChunkerConfig()
+    chunker_cfg = _chunker_config(settings)
     require = frozenset(
         part.strip() for part in (getattr(args, "require", "") or "").split(",") if part.strip()
     )
@@ -350,6 +437,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     embedder = build_embedder(settings)
     storage_root = Path(settings.storage.root) if args.archive else None
 
+    _assert_embedding_dim_or_exit(settings, dsn)
     conn = connect(dsn)
     previous_spec = get_active_spec(conn)
     documents: list[dict[str, Any]] = []
@@ -498,7 +586,7 @@ def _reindex_document(args: argparse.Namespace, settings: Settings, dsn: str) ->
             ir=ir,
             embedder=embedder,
             source_path=path,
-            chunker_cfg=ChunkerConfig(),
+            chunker_cfg=_chunker_config(settings),
         )
         conn.commit()
     finally:
@@ -2337,6 +2425,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_migrate.add_argument("--dir", default=None, help="迁移目录，默认 migrations/")
     p_migrate.add_argument("--dry-run", action="store_true")
     p_migrate.set_defaults(func=_cmd_migrate)
+
+    p_db = sub.add_parser("db", help="数据库维护（向量维度）")
+    p_db_sub = p_db.add_subparsers(dest="db_command", required=True)
+    p_dim = p_db_sub.add_parser(
+        "set-embedding-dim", help="设置向量列维度并重建 HNSW（安装期执行）"
+    )
+    p_dim.add_argument("--dim", type=int, required=True)
+    p_dim.add_argument("--dsn", default=None)
+    p_dim.add_argument(
+        "--drop-embeddings",
+        action="store_true",
+        help="已有向量时允许清空（chunks / documents 不受影响）",
+    )
+    p_dim.add_argument("--dry-run", action="store_true")
+    p_dim.add_argument("--force", action="store_true", help="跳过与配置维度的核对")
+    p_dim.set_defaults(func=_cmd_db_set_embedding_dim)
+
+    p_profile = sub.add_parser("profile", help="语料体检：格式/结构/语言统计与解析建议")
+    p_profile.add_argument("paths", nargs="+")
+    p_profile.add_argument("--glob", default=None, help="目录内匹配模式，默认 *")
+    p_profile.add_argument("--limit", type=int, default=None, help="最多体检多少个文件")
+    p_profile.add_argument("--sample-pages", type=int, default=3, help="每份 PDF 采样页数")
+    p_profile.add_argument("--deep", action="store_true", help="对采样页检测表格（较慢）")
+    p_profile.add_argument("--out", default=None, help="把完整结果写成 JSON")
+    p_profile.set_defaults(func=_cmd_profile)
 
     p_trace = sub.add_parser("trace", help="查看请求 trace")
     p_trace_sub = p_trace.add_subparsers(dest="trace_command", required=True)

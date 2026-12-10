@@ -9,7 +9,13 @@ from pathlib import Path
 
 from psycopg import Connection
 
-from tracerag.chunking import CHUNKER_VERSION, Chunk, ChunkerConfig, chunk_document, chunker_params
+from tracerag.chunking import (
+    Chunk,
+    ChunkerConfig,
+    chunk_document,
+    chunker_params,
+    chunker_version_for,
+)
 from tracerag.ir.models import BlockType, DocumentIR
 from tracerag.providers.embedding import Embedder
 from tracerag.store.documents import ensure_spec, replace_document
@@ -120,7 +126,7 @@ def ingest_ir(
         source_original_uri=str(source_path) if source_path else None,
         content_hash=content_hash,
         spec_id=embedder.spec.spec_id,
-        chunker_version=CHUNKER_VERSION,
+        chunker_version=chunker_version_for(cfg),
         chunk_params=chunker_params(cfg),
     )
     return IngestResult(
