@@ -26,6 +26,7 @@ class FakeStore:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self.asks: dict[tuple[str, date], int] = {}
+        self.docs: dict[tuple[str, date], int] = {}
         self.costs: dict[date, float] = {}
         self.records: list[dict[str, object]] = []
 
@@ -52,6 +53,24 @@ class FakeStore:
     def day_asks(self, user_id: str, day: date) -> int:
         with self._lock:
             return self.asks.get((user_id, day), 0)
+
+    def try_reserve_docs(self, user_id: str, day: date, limit: int) -> int | None:
+        with self._lock:
+            key = (user_id, day)
+            used = self.docs.get(key, 0)
+            if used >= limit:
+                return None
+            self.docs[key] = used + 1
+            return used + 1
+
+    def release_docs(self, user_id: str, day: date) -> None:
+        with self._lock:
+            key = (user_id, day)
+            self.docs[key] = max(self.docs.get(key, 0) - 1, 0)
+
+    def day_docs(self, user_id: str, day: date) -> int:
+        with self._lock:
+            return self.docs.get((user_id, day), 0)
 
     def day_cost(self, day: date) -> float:
         with self._lock:
