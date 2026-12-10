@@ -511,6 +511,7 @@ def _list_documents(conn, *, owner_id: str | None) -> list[dict[str, object]]:
                    d.source_original_uri,
                    d.mime,
                    d.page_count,
+                   d.owner_id,
                    d.created_at,
                    count(c.chunk_id)::int AS chunks,
                    (SELECT left(c2.text, 180)
@@ -523,7 +524,7 @@ def _list_documents(conn, *, owner_id: str | None) -> list[dict[str, object]]:
              WHERE coalesce(d.status, '') <> 'archived'
              {where}
              GROUP BY d.doc_id, d.title, d.source_uri, d.source_original_uri, d.mime,
-                      d.page_count, d.created_at
+                      d.page_count, d.owner_id, d.created_at
              ORDER BY d.source_uri
             """
         ).format(where=where),
