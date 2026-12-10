@@ -58,11 +58,15 @@ class SiliconFlowEmbedder:
         return vectors
 
     def _request(self, texts: list[str]) -> list[list[float]]:
-        payload = {
+        payload: dict[str, object] = {
             "model": self.spec.model_id,
             "input": texts,
             "encoding_format": "float",
         }
+        # Qwen3-Embedding 支持 MRL 截断：4B/8B 原生 2560/4096 维，
+        # 传 dimensions 可以落到配置维度（pgvector HNSW 上限 2000）。
+        if self.spec.model_id.startswith("Qwen/Qwen3-Embedding"):
+            payload["dimensions"] = self.spec.dim
         last_error = ""
         for attempt in range(self._max_retries + 1):
             if attempt:
