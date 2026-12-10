@@ -39,6 +39,14 @@ class ChunkingConfig(BaseModel):
     parent_target_tokens: int = Field(default=1536, ge=128, le=16384)
 
 
+class PromptsConfig(BaseModel):
+    """系统提示词来源：内置语言（zh/en）+ 可选的覆盖目录。"""
+
+    language: str = "zh"
+    #: 非空时，目录下的 ``<name>.md`` 覆盖内置提示词；缺的仍用内置。
+    dir: str = ""
+
+
 class EmbeddingConfig(BaseModel):
     provider: str = "local"
     #: `local` / `openai_compatible` 用的地址；云端 provider 用 `api_base_url`。
@@ -208,6 +216,7 @@ class Settings(BaseSettings):
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
     chunking: ChunkingConfig = Field(default_factory=ChunkingConfig)
     models: ModelsConfig = Field(default_factory=ModelsConfig)
+    prompts: PromptsConfig = Field(default_factory=PromptsConfig)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     gate: GateConfig = Field(default_factory=GateConfig)
     nli: NliConfig = Field(default_factory=NliConfig)
@@ -246,9 +255,20 @@ class Settings(BaseSettings):
 
     @property
     def config_version(self) -> str:
-        """由当前生效配置派生的稳定版本号，用作 trace 的可回放锚点。"""
+        """由当前生效配置派生的稳定版本号，用作 trace 的可回放锚点。
+
+        提示词在文件里，不在 model_dump 中，所以额外折入内容指纹；
+        提示词缺失/损坏时退化为 ``unavailable``，不让 ``config show`` 直接崩。
+        """
         payload = json.dumps(self.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
-        return "c-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:10]
+        try:
+            from tracerag.prompts import fingerprint
+
+            prompts = fingerprint(self.prompts.language, self.prompts.dir)
+        except Exception:  # noqa: BLE001 - 提示词问题不应阻断配置展示
+            prompts = "unavailable"
+        raw = f"{payload}|prompts:{prompts}"
+        return "c-" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:10]
 
 
 def _load_dotenv() -> None:
@@ -300,6 +320,7 @@ __all__ = [
     "GuardrailConfig",
     "LLMConfig",
     "ModelsConfig",
+    "PromptsConfig",
     "RerankConfig",
     "RetrievalConfig",
     "Settings",

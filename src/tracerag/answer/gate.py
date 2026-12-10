@@ -16,12 +16,10 @@ from typing import Any
 
 from tracerag.chunking import estimate_tokens, truncate_tokens
 from tracerag.core.contracts import Evidence, GateDecision, GateVerdict
+from tracerag.prompts import get_prompt
 from tracerag.providers.llm import Generator
 
 REJECT_MESSAGE = "根据当前资料无法回答这个问题。"
-
-_SYSTEM = """你是检索问答系统的证据判定器。只判断给定证据是否足以回答问题，
-不要使用证据之外的常识。输出 JSON，不要输出其他内容。"""
 
 _USER = """问题：{query}
 
@@ -299,7 +297,7 @@ def judge_answerability(
     try:
         text = generator.complete(
             [
-                {"role": "system", "content": _SYSTEM},
+                {"role": "system", "content": get_prompt("gate")},
                 {
                     "role": "user",
                     "content": _USER.format(

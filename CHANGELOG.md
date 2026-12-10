@@ -2,6 +2,20 @@
 
 ## 未发布
 
+### 系统提示词外置
+
+四条系统提示从代码常量搬到 `src/tracerag/prompts/{zh,en}/`（answer / gate / judge / gold），
+行为与现在完全一致，但部署方可以不改代码地替换：
+
+- `prompts.language`（`zh` / `en`）选择内置模板；`prompts.dir` 指向客户目录，**按文件覆盖**
+  （只放 `gate.md` 就只换判定器）；
+- 覆盖文件为空或语言未知时直接报 `PromptError`，不会静默退回空提示；
+- 提示词内容指纹折进 `Settings.config_version`，trace 能区分"哪版提示词"产出的答案；
+  提示词目录损坏时退化为 `unavailable`，不影响 `config show`；
+- 提示词按 `(language, dir)` 缓存，**改动后需重启**。
+
+测试：9 条用例（加载、en 模板、按文件覆盖、空文件拒绝、未知语言、config_version 随内容变化）。
+
 ### CLI 拆分与命令面清理
 
 `src/tracerag/cli.py` 曾是一个 2,939 行的单文件（61 个函数、`build_parser` 独占 447 行），

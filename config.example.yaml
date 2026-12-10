@@ -17,6 +17,12 @@ chunking:
   overlap_tokens: 64
   parent_target_tokens: 1536
 
+prompts:
+  # 内置 zh / en 两套系统提示；换成别的语言不是自动翻译，需要提供对应模板。
+  language: zh
+  # 非空时，该目录下的 <answer|gate|judge|gold>.md 覆盖内置；缺的仍用内置。
+  dir: ""
+
 models:
   embedding:
     # provider: local | bailian | siliconflow | openai_compatible（任意 OpenAI 兼容端点）
