@@ -5,10 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from tracerag.core.json_utils import parse_json_object
+from tracerag.prompts import get_prompt
 from tracerag.providers.llm import Generator
-
-_SYSTEM = """你是严格的答案判分器。判断模型答案是否与参考答案语义一致。
-只输出 JSON，不要输出其他内容。"""
 
 _USER = """问题：{question}
 参考答案：{gold}
@@ -35,7 +33,7 @@ def judge_answer_correct(
         return JudgeResult(correct=False, confidence=1.0, reason="答案为空")
     text = generator.complete(
         [
-            {"role": "system", "content": _SYSTEM},
+            {"role": "system", "content": get_prompt("judge")},
             {
                 "role": "user",
                 "content": _USER.format(question=question, gold=gold, answer=answer),

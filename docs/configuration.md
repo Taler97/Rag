@@ -84,6 +84,23 @@ dashboard:
 
 `api_key_env` 留空表示不带鉴权（本地服务常见）；不填则不会读取任何密钥。
 
+## 提示词
+
+四条系统提示从代码里搬到了 `src/tracerag/prompts/{zh,en}/{answer,gate,judge,gold}.md`：
+
+```yaml
+prompts:
+  language: zh      # 内置 zh | en
+  dir: ""           # 非空时按文件名覆盖内置，例如 /etc/rag/prompts/gate.md
+```
+
+- 覆盖是**按文件**的：只放 `gate.md` 就只换判定器，其余继续用内置；
+- 提示词改了不需要改代码，但**需要重启**进程（内容按 `(language, dir)` 缓存）；
+- 提示词内容会折进 `config_version`（`c-xxxxxxxxxx`），trace 能区分是哪版提示词产出的答案；
+- 空文件会被拒绝（启动/首次调用时报 `PromptError`）；未知语言同样直接报错。
+
+> 换语言不是自动翻译：`en` 是内置的一套等价模板，其它语言需要自己提供。
+
 ## 时区
 
 `app.timezone` 决定配额日切（`demo`）与 eval 调度的时间基准，默认 `Asia/Shanghai`。

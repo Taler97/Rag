@@ -27,7 +27,7 @@
 | 4 | 任意厂商（vLLM / TEI / Azure / 自建） | ✅ `openai_compatible`（embed/llm）+ `cohere`（rerank） | L0 | 非标协议仍需写 shim |
 | 5 | rerank 级联与截断 | ✅ `rerank.provider=cascade` + `coarse/fine` | L0 | — |
 | 6 | LLM 能力（json_mode、上下文、温度） | ✅ 大部分可配 | L0 | — |
-| 7 | **语料语言**（中 / 英 / 混排） | ❌ 提示词中文硬编码 | **L2** | 英文语料效果打折 |
+| 7 | **语料语言**（中 / 英 / 混排） | ✅ `prompts.language`=zh/en，`prompts.dir` 按文件覆盖 | L0 | 其它语言需自备模板 |
 | 8 | **语料格式** | ✅ `.pdf .docx .txt .md .markdown`；❌ `.doc .html .xlsx` | L2 | 显式跳过（有汇总提示） |
 | 9 | **语料结构**（分页 / 表格 / 双栏 / 扫描件） | ✅ 解析器可选；`tracerag profile` 先体检；OCR 默认关 | L1 | 表格丢、扫描件空、引用定位弱 |
 | 10 | **语料规模**（1k vs 10 万 chunk） | ⚠️ HNSW `m=16, ef_construction=200` 写死 | L3 | 召回下降、建索引变慢 |
@@ -76,7 +76,8 @@
 
 - **格式**：只认 `.pdf / .docx / .txt / .md / .markdown`；`.doc / .html / .xlsx` 会被跳过并在汇总里报数；
 - **结构**：分页 vs 非分页（docx 的 `page_count` 恒为 1，引用只能显示 p.1）、表格、双栏、扫描件（需要 `--ocr`，且默认关闭）、页眉页脚；
-- **语言**：提示词是中文硬编码（`answer/generate.py`、`answer/gate.py`、`eval/judge.py`、`eval/gold_bootstrap.py`），英文语料不是不能跑，是白丢分；
+- **语言**：提示词已外置（`src/tracerag/prompts/{zh,en}/`，`prompts.dir` 可覆盖单条），
+  英文语料切到 `prompts.language: en` 即可；其它语言需要自备模板；
 - **规模**：HNSW `m=16, ef_construction=200`、`retrieval.ef_search=64` 对 10 万级 chunk 未必够。
 
 > 语料差异**不能靠调默认值解决**（会退化成针对单一语料特调），只能"可配置 + 用客户语料校准"。
@@ -140,7 +141,7 @@
 | ~~P0~~ | ~~通用 embedding / rerank provider~~ | ~~L2~~ | ✅ 已完成 | `openai_compatible` + `cohere`，任意端点配置即可 |
 | ~~P0~~ | ~~切分参数进配置~~ | ~~L2~~ | ✅ 已完成 | `chunking.*`，版本号带参数摘要 |
 | ~~P1~~ | ~~维度参数化~~ | ~~L3~~ | ✅ 已完成 | `db set-embedding-dim` + 启动校验 |
-| **P1** | 提示词外置（中/英模板） | L2 | 1 天 | 英文语料效果打折 |
+| ~~P1~~ | ~~提示词外置（中/英模板）~~ | ~~L2~~ | ✅ 已完成 | `prompts.language` + `prompts.dir` |
 | ~~P1~~ | ~~时区配置~~ | ~~L2~~ | ✅ 已完成 | `app.timezone` |
 | ~~P2~~ | ~~语料画像探针~~ | ~~L2~~ | ✅ 已完成 | `tracerag profile`：结构统计 + parser/切分建议 |
 

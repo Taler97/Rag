@@ -25,12 +25,11 @@ from typing import Any
 from psycopg import Connection
 
 from tracerag.core.config import Settings
+from tracerag.prompts import get_prompt
 from tracerag.providers.embedding import Embedder
 from tracerag.providers.llm import Generator
 from tracerag.providers.rerank import Reranker
 from tracerag.retrieval import retrieve
-
-_SYSTEM = """你是知识库评测的出题人。只依据给定片段出题，不引入片段之外的常识。"""
 
 _USER = """片段：
 {text}
@@ -64,7 +63,7 @@ class GoldCandidate:
 
 def build_messages(text: str) -> list[dict[str, str]]:
     return [
-        {"role": "system", "content": _SYSTEM},
+        {"role": "system", "content": get_prompt("gold")},
         {"role": "user", "content": _USER.format(text=text.strip()[:1200])},
     ]
 
