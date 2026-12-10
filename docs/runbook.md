@@ -69,6 +69,14 @@ docker compose up -d rag-postgres
 - `migrate` 按文件名顺序执行 `migrations/*.sql`，用 `rag.schema_migrations` 记录版本，**可重复执行**。
 - 只做演练不落库：`tracerag migrate --dry-run`。
 - 如果已有同名容器 `rag-postgres`，不要重复 `up`，直接连现有实例。
+- **换 embedding 维度**（768/1536…）时，入库前执行一次：
+
+  ```powershell
+  .\.venv\Scripts\python.exe -m tracerag.cli db set-embedding-dim --dim 1536 --drop-embeddings
+  ```
+
+  它会删掉依赖 embedding 列的索引、清空旧向量、改列类型、重建 HNSW（`chunks`/`documents` 不动），
+  之后必须重新 `ingest --activate`。`--dry-run` 只看计划；`--dim` 必须与 `models.embedding.dim` 一致。
 
 测试需要独立可写库（测试会自己跑迁移并写数据，**不要指向主库**）：
 
@@ -214,9 +222,6 @@ Compose 里 Ingest 的 embedding 指向 `http://host.docker.internal:8770`，容
 # 评测
 .\.venv\Scripts\python.exe -m tracerag.cli eval-l1 --queries queries.jsonl
 .\.venv\Scripts\python.exe -m tracerag.cli eval-rgb --path rgb_zh_fact.jsonl --limit 100 --llm-judge
-.\.venv\Scripts\python.exe -m tracerag.cli oracle-rgb --rgb rgb_zh_fact.jsonl
-.\.venv\Scripts\python.exe -m tracerag.cli eval-consistency --rgb rgb_zh_fact.jsonl
-.\.venv\Scripts\python.exe -m tracerag.cli eval-nli --rgb rgb_zh_fact.jsonl
 ```
 
 语料增长与闭环：

@@ -14,24 +14,50 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, timezone
+from functools import lru_cache
 from typing import Any, Protocol
+from zoneinfo import ZoneInfo
 
 from psycopg.types.json import Jsonb
 
+from tracerag.core.config import get_settings
 from tracerag.store.db import connect
 
 CN = timezone(timedelta(hours=8))
 
 
+@lru_cache(maxsize=16)
+def resolve_zone(name: str) -> ZoneInfo:
+    """IANA 时区名 → ZoneInfo；未知名字给出可操作的报错。"""
+    try:
+        return ZoneInfo(name)
+    except Exception as exc:  # noqa: BLE001 - Windows 缺 tzdata 时也走这里
+        raise ValueError(
+            f"未知时区 {name!r}；请用 IANA 名（如 Asia/Shanghai / UTC），"
+            "Windows 上需要安装 tzdata"
+        ) from exc
+
+
+def today_in(tz: str = "Asia/Shanghai", now: datetime | None = None) -> date:
+    """指定时区下的日期。"""
+    return (now or datetime.now(UTC)).astimezone(resolve_zone(tz)).date()
+
+
+def next_reset_in(tz: str = "Asia/Shanghai", now: datetime | None = None) -> datetime:
+    """下一次额度重置时刻（指定时区的次日零点）。"""
+    zone = resolve_zone(tz)
+    local = (now or datetime.now(UTC)).astimezone(zone)
+    return datetime.combine(local.date() + timedelta(days=1), time.min, zone)
+
+
 def today_cn(now: datetime | None = None) -> date:
-    """北京时间下的“今天”。"""
-    return (now or datetime.now(UTC)).astimezone(CN).date()
+    """兼容旧调用：北京时间下的今天。新代码用 ``today_in``。"""
+    return today_in("Asia/Shanghai", now)
 
 
 def next_reset_at(now: datetime | None = None) -> datetime:
-    """下一次额度重置时刻（北京时间次日零点）。"""
-    local = (now or datetime.now(UTC)).astimezone(CN)
-    return datetime.combine(local.date() + timedelta(days=1), time.min, CN)
+    """兼容旧调用：北京时间次日零点。新代码用 ``next_reset_in``。"""
+    return next_reset_in("Asia/Shanghai", now)
 
 
 @dataclass(frozen=True)
@@ -110,19 +136,21 @@ class QuotaService:
         policy: QuotaPolicy | None = None,
         *,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
+        timezone: str | None = None,
     ) -> None:
         self._store = store
         self.policy = policy or QuotaPolicy()
         self._now = now
+        self._tz = timezone or get_settings().app.timezone
 
     def status(self, user_id: str, *, unlimited: bool = False) -> QuotaDecision:
         now = self._now()
-        day = today_cn(now)
+        day = today_in(self._tz, now)
         return QuotaDecision(
             ok=True,
             used=self._store.day_asks(user_id, day),
             limit=self.policy.daily_asks,
-            reset_at=next_reset_at(now),
+            reset_at=next_reset_in(self._tz, now),
             spent_cny=self._store.day_cost(day),
             unlimited=unlimited,
         )
@@ -130,7 +158,7 @@ class QuotaService:
     def reserve(self, user_id: str, *, unlimited: bool = False) -> QuotaDecision:
         """先占一个名额；返回 ``ok=False`` 表示已被限流。"""
         now = self._now()
-        day = today_cn(now)
+        day = today_in(self._tz, now)
         spent = self._store.day_cost(day)
         if spent >= self.policy.daily_budget_cny:
             return QuotaDecision(
@@ -138,7 +166,7 @@ class QuotaService:
                 used=self._store.day_asks(user_id, day),
                 limit=self.policy.daily_asks,
                 reason="budget_exhausted",
-                reset_at=next_reset_at(now),
+                reset_at=next_reset_in(self._tz, now),
                 spent_cny=spent,
             )
         if unlimited:
@@ -147,7 +175,7 @@ class QuotaService:
                 ok=True,
                 used=counted,
                 limit=self.policy.daily_asks,
-                reset_at=next_reset_at(now),
+                reset_at=next_reset_in(self._tz, now),
                 spent_cny=spent,
                 unlimited=True,
             )
@@ -158,14 +186,14 @@ class QuotaService:
                 used=self._store.day_asks(user_id, day),
                 limit=self.policy.daily_asks,
                 reason="quota_exhausted",
-                reset_at=next_reset_at(now),
+                reset_at=next_reset_in(self._tz, now),
                 spent_cny=spent,
             )
         return QuotaDecision(
             ok=True,
             used=used,
             limit=self.policy.daily_asks,
-            reset_at=next_reset_at(now),
+            reset_at=next_reset_in(self._tz, now),
             spent_cny=spent,
         )
 
@@ -182,7 +210,7 @@ class QuotaService:
         doc_ids: list[str] | None = None,
     ) -> None:
         """上游成功后记账：写明细、累加当日成本。"""
-        day = today_cn(self._now())
+        day = today_in(self._tz, self._now())
         self._store.record_ask(
             user_id=user_id,
             request_id=request_id,
@@ -198,7 +226,7 @@ class QuotaService:
 
     def cancel(self, user_id: str) -> None:
         """上游失败时把占用的名额还回去，避免“没答上还扣一次”。"""
-        self._store.release(user_id, today_cn(self._now()))
+        self._store.release(user_id, today_in(self._tz, self._now()))
 
     def recent_asks(self, user_id: str, limit: int = 10) -> list[dict[str, Any]]:
         return self._store.recent_asks(user_id, limit)

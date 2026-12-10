@@ -113,7 +113,7 @@ def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s"
     )
-    scheduler = BackgroundScheduler(timezone="Asia/Shanghai")
+    scheduler = BackgroundScheduler(timezone=get_settings().app.timezone)
     scheduler.add_job(tick, "interval", minutes=5, id="canary_tick", max_instances=1)
     scheduler.add_job(shadow_tick, "interval", hours=6, id="shadow_tick", max_instances=1)
     scheduler.add_job(controller_tick, "interval", hours=6, id="controller_tick", max_instances=1)

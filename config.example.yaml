@@ -2,14 +2,24 @@ app:
   env: dev
   control_holdout_ratio: 0.10
   log_level: INFO
+  # 配额重置与调度时区（IANA 名）：海外部署改成客户所在时区。
+  timezone: Asia/Shanghai
 
 database:
   dsn: postgresql://rag@127.0.0.1:15432/rag
   pool_min: 1
   pool_max: 4
 
+chunking:
+  # 默认值与历史行为一致；改任一项都会产生新的 index_version，需重建 + 评测对照。
+  target_tokens: 512
+  max_tokens: 800
+  overlap_tokens: 64
+  parent_target_tokens: 1536
+
 models:
   embedding:
+    # provider: local | bailian | siliconflow | openai_compatible（任意 OpenAI 兼容端点）
     provider: local
     base_url: http://127.0.0.1:8770
     api_base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
@@ -18,20 +28,26 @@ models:
     revision: v1
     query_prefix: "Instruct: 给定检索查询，找出能回答该问题的段落\nQuery: "
     doc_prefix: ""
+    # 通用 provider 的 key 环境变量名；留空表示不带鉴权（本地 vLLM / Ollama）。
+    api_key_env: ""
   rerank:
-    # 默认本地部署；只做云端基线校准时临时改为 bailian + qwen3-rerank。
+    # 默认本地部署；云端基线校准时改为 bailian + qwen3-rerank。
+    # provider: local | bailian | siliconflow | cohere（任意 Cohere/score 风格 /rerank）| cascade | none
     provider: local
     base_url: http://127.0.0.1:8770
     api_base_url: https://dashscope.aliyuncs.com
     model: bge-reranker-v2-m3
     top_n: 30
+    api_key_env: ""
   llm:
     # 本地部署示例：provider: local / base_url: http://127.0.0.1:8001/v1 / model: <本地模型名>
+    # 任意 OpenAI 兼容端点：provider: openai_compatible + api_key_env
     provider: deepseek
     model: deepseek-chat
     base_url: https://api.deepseek.com/v1
     temperature: 0.1
     max_tokens: 1200
+    api_key_env: ""
     # 仅用于 trace.cost_cny 估算；按实际供应商价格填写，0 表示未配置。
     input_price_per_1k: 0.0
     output_price_per_1k: 0.0

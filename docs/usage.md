@@ -7,6 +7,10 @@
 | 命令 | 作用 |
 |---|---|
 | `tracerag migrate` | 应用数据库迁移 |
+| `tracerag init` | 初始化：生成 `.env` / `config.yaml`，探测模型、对齐维度（支持 `--answers` 非交互） |
+| `tracerag config check` | 只读自检：配置 vs 真实环境（`--skip-models` / `--json`） |
+| `tracerag db set-embedding-dim --dim 1536` | 换 embedding 维度（安装期；重建 HNSW 索引） |
+| `tracerag profile <paths>` | 语料体检：格式/结构/语言统计 + parser/切分建议（只读） |
 | `tracerag ingest <paths...> --activate` | 端到端入库：文件/目录 → 解析 → 切块 → 向量 → 探针 → 激活 |
 | `tracerag ingest <scan.pdf> --ocr` | 扫描件补 OCR（本地 RapidOCR，约 30 秒/页，一次性） |
 | `tracerag ingest-ir --ir <file> --activate` | 导入解析产物 |

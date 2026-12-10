@@ -56,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     generated = render(EXAMPLE.read_text(encoding="utf-8"))
     TARGET.write_text(generated, encoding="utf-8")
     print(f"已写入 {TARGET}")
+    print("提示：`tracerag init` 现在会一并生成 config.yaml 并校验模型与数据库，建议优先使用。")
     print("下一步：docker compose up -d --build")
     return 0
 

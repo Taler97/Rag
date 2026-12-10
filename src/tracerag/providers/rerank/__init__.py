@@ -6,6 +6,7 @@ from tracerag.core.config import RerankStageConfig, Settings
 from tracerag.providers.rerank.bailian import BailianReranker
 from tracerag.providers.rerank.base import Reranker
 from tracerag.providers.rerank.cascade import CascadeReranker
+from tracerag.providers.rerank.cohere import CohereReranker
 from tracerag.providers.rerank.http_local import LocalHttpReranker
 from tracerag.providers.rerank.siliconflow import SiliconFlowReranker
 
@@ -16,6 +17,7 @@ def _build_one(
     base_url: str,
     api_base_url: str,
     model: str,
+    api_key_env: str = "",
 ) -> Reranker | None:
     if provider in {"none", "off"}:
         return None
@@ -30,6 +32,8 @@ def _build_one(
         return BailianReranker(base_url=api_base_url, model=model)
     if provider == "siliconflow":
         return SiliconFlowReranker(base_url=api_base_url, model=model)
+    if provider in {"cohere", "openai_compatible"}:
+        return CohereReranker(base_url=base_url, model=model, api_key_env=api_key_env)
     raise ValueError(f"暂不支持的 rerank provider: {provider}")
 
 
@@ -48,6 +52,7 @@ def build_reranker(settings: Settings) -> Reranker | None:
         base_url=cfg.base_url,
         api_base_url=cfg.api_base_url,
         model=cfg.model,
+        api_key_env=cfg.api_key_env,
     )
 
 
@@ -57,6 +62,7 @@ def _build_stage(cfg: RerankStageConfig) -> Reranker | None:
         base_url=cfg.base_url,
         api_base_url=cfg.api_base_url,
         model=cfg.model,
+        api_key_env=cfg.api_key_env,
     )
 
 

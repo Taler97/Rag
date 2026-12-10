@@ -2,6 +2,92 @@
 
 ## 未发布
 
+### CLI 拆分与命令面清理
+
+`src/tracerag/cli.py` 曾是一个 2,939 行的单文件（61 个函数、`build_parser` 独占 447 行），
+任何小改动都在同一个文件里冲突。现在拆成包，行为不变：
+
+```text
+src/tracerag/cli/
+├── common.py        # 共享助手（_settings/_dsn/_dump/...）
+├── parser.py        # 全部参数定义
+├── main.py          # 入口与分发
+└── commands/        # system / ingest / query / eval / control
+```
+
+- 入口 `tracerag.cli:main` 不变，`python -m tracerag.cli` 仍可用（新增 `__main__.py`）；
+- 删除 7 个实验性命令（能力仍保留在 `tracerag.eval.*` 库函数里）：
+  `eval-compare`、`eval-conflict`、`rescore-rgb`、`oracle-rgb`、`filter-rgb`、
+  `eval-consistency`、`eval-nli`；连带删除 3 个失去引用的私有助手；可见命令 40 → 33；
+- 验证：拆分前后 `--help` 逐行一致（除被删命令），`pytest` / `ruff` / `mypy` 全绿。
+
+### 初始化向导与配置自检
+
+客户拿到项目后"不知道要配什么"的问题，用两条命令收口：
+
+- `tracerag init`：问 8 个问题（部署形态 / 供应商 / key / 模型 / 维度 / 时区 / 语料目录），
+  生成 `.env`（权限 600）与 `config.yaml`，非默认端口时额外生成 `docker-compose.override.yml`；
+  已存在文件默认**拒绝写入**，`--force` 覆盖前自动备份；`--dry-run` 只打印（密钥打码）；
+- 向导会**探测**而不是只写文件：embedding 端点连通性 + 真实返回维度、数据库可达/迁移/列维度；
+  维度不一致时明确提示"会清空旧向量"，只有 `--fix-dim`（或交互确认）才执行；
+- `tracerag config check`：只读自检，按 `[ok]/[warn]/[fail]` 输出；有 fail 退出码 1；
+  `--skip-models` 跳过模型探测，`--json` 供脚本消费；
+- `load_settings()` 现在会读取 `.env`（`override=False`，不覆盖已有 shell 变量），
+  本地 CLI 与 compose 部署共用同一份配置；`scripts/gen_env.py` 保留但提示改用 `tracerag init`。
+
+测试：13 条 onboarding 用例（答案解析、渲染、写盘保护、探测成功/维度不符/不可达），全量回归通过。
+
+### 任意模型端点接入与时区可配
+
+客户不必再用我们内置的那三家：
+
+- embedding 新增 `openai_compatible`：任意 `/v1/embeddings`（vLLM / Ollama / Azure / 自建网关）；
+  请求只发 `model` / `input` / `encoding_format`，**不发 `dimensions`**——不少自建服务会因未知字段 400，
+  维度由 `models.embedding.dim` 校验；
+- rerank 新增 `cohere`：任意 Cohere 风格 `POST /rerank`，同时接受 `relevance_score` 与 `score`
+  两种字段（Cohere / Jina / vLLM / SiliconFlow / TEI）；
+- llm 的 `openai_compatible` 支持 `api_key_env`，带鉴权的端点终于能配；
+- 新增 `app.timezone`（IANA 名，默认 `Asia/Shanghai`）：配额日切与 eval 调度按配置时区，
+  海外部署不再半夜重置；非法时区名给出可操作报错；
+- 依赖新增 `tzdata`（Windows 上 `zoneinfo` 需要，Linux 用系统库）。
+
+测试：通用 embedding 的请求体/鉴权/维度校验、rerank 两种打分字段、工厂接线、
+带 key 的 chat、时区日切与重置时刻，共 10 条用例。
+
+### 语料体检（profile）与切分参数可配
+
+客户语料进来之前，先知道它是什么，而不是靠试：
+
+- `tracerag profile <paths>`：**采样**扫描（每份 PDF 默认 3 页），输出格式分布、页数中位/p90、
+  无文本层数量、段落长度、CJK/拉丁占比，并给出 parser、是否需要 OCR、切分参数建议；
+  只读、不调模型、不写库；
+- `--deep` 对采样页做表格探测（判断是否该用 docling）；`--out` 输出 JSON 便于写进交付记录；
+- 建议只依赖结构（页数/文本层/段落长度/语言比例），不按语料类型写分支；每条建议附依据，
+  并固定标注「落地前需用 L1/L2 评测确认」；
+- PDF 的段落长度用换行重建视觉块（pdfplumber 抽出的文本通常没有空行，按空行切会把整页当成一段，
+  实测会给出"中位 6000 字符"的假象）；
+- `chunking.*` 进配置（默认 512/800/64/1536，与历史一致）；`chunker_version` 改为
+  「算法版本-参数摘要」，改切分参数会产生新的 `index_version`，蓝绿与 trace 才能区分两套切分。
+
+实测：33 份 PDF / 86 MB，14.6 秒完成；识别出 2 份无文本层（需 OCR）。
+
+### 向量维度不再写死（L3 → L1）
+
+客户换 768 / 1536 维 embedding 时，不再需要改已合并的迁移，也不用碰查询代码——
+写入与检索用的都是无维度 cast（`%s::vector`），只有列类型需要换。
+
+- 新增 `tracerag db set-embedding-dim --dim N`：删掉依赖 embedding 列的索引 →
+  （需显式 `--drop-embeddings`）清空旧向量 → `ALTER COLUMN ... TYPE vector(N)` →
+  重建 HNSW；打印每个被删索引的 `pg_get_indexdef()`，便于恢复自定义索引；
+- query 启动与 ingest / ingest-ir 之前校验列维度，不一致**直接失败**并给出修复命令；
+  数据库暂时不可达只告警，不把服务拖死；
+- `retrieval.hnsw_m` / `hnsw_ef_construction` 进配置（默认 16 / 200 不变）；
+- 一个库一个维度：换模型本来就要重建索引（新 `spec_id`），蓝绿继续走独立库；
+- `> 2000` 维直接拒绝（pgvector HNSW 上限），提示降维或评估 halfvec。
+
+测试：临时 schema 上 1024 → 768、幂等重跑、有数据时拒绝、`--drop-embeddings` 清空重建，
+共 10 条用例（无 DSN 时 4 条跳过）。
+
 ### 回答质量回归夹具
 
 把「踩过的坑」固化成可复跑的断言，而不是每次靠人肉复测：

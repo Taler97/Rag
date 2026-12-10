@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -45,6 +47,17 @@ def chunker_params(cfg: ChunkerConfig) -> dict[str, int]:
         "overlap_tokens": cfg.overlap_tokens,
         "parent_target_tokens": cfg.parent_target_tokens,
     }
+
+
+def chunker_version_for(cfg: ChunkerConfig) -> str:
+    """算法版本 + 参数摘要。
+
+    只含算法版本的话，改 ``target_tokens`` 会产出新 chunk 却沿用旧 ``index_version``，
+    蓝绿与 trace 都无法区分两套切分；把参数摘要折进版本号即可。
+    """
+    payload = json.dumps(chunker_params(cfg), sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha1(payload.encode("utf-8")).hexdigest()[:8]
+    return f"{CHUNKER_VERSION}-{digest}"
 
 
 def estimate_tokens(text: str) -> int:
@@ -403,6 +416,7 @@ __all__ = [
     "ChunkerConfig",
     "chunk_document",
     "chunker_params",
+    "chunker_version_for",
     "estimate_tokens",
     "render_table",
 ]
