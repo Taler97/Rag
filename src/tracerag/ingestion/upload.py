@@ -81,6 +81,7 @@ def enqueue_upload(
     path: Path,
     digest: str,
     mime: str,
+    filename: str = "",
 ) -> UploadResult:
     """建/复用 pending 行并入队；已完成同一内容时直接返回（不重复消耗）。"""
     existing = conn.execute(
@@ -98,16 +99,22 @@ def enqueue_upload(
         """
         INSERT INTO rag.documents (
             doc_id, doc_version, source_uri, mime, page_count,
-            parser_id, parser_version, ir_version, content_hash, status, owner_id
-        ) VALUES (%s, 1, %s, %s, 0, 'pending', 'pending', 'v1', %s, 'pending', %s)
+            parser_id, parser_version, ir_version, content_hash, status, owner_id, title
+        ) VALUES (%s, 1, %s, %s, 0, 'pending', 'pending', 'v1', %s, 'pending', %s, %s)
         ON CONFLICT (doc_id) DO UPDATE
-           SET status = 'pending', error = NULL, source_uri = EXCLUDED.source_uri
+           SET status = 'pending', error = NULL, source_uri = EXCLUDED.source_uri,
+               title = EXCLUDED.title
         """,
-        (doc_id, str(path), mime, digest, owner_id),
+        (doc_id, str(path), mime, digest, owner_id, Path(filename).stem or None),
     )
     job_id = PgJobQueue(conn).enqueue(
         "ingest_file",
-        {"doc_id": doc_id, "owner_id": owner_id, "path": str(path)},
+        {
+            "doc_id": doc_id,
+            "owner_id": owner_id,
+            "path": str(path),
+            "filename": filename,
+        },
     )
     conn.commit()
     return UploadResult(doc_id, job_id, digest, False)

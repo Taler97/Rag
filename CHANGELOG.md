@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.3] - 2026-12-10
+
+### 文档命名
+
+- 上传时可指定文档名称：ingest 把原始文件名写进 `documents.title`，解析重建后由 worker 回填；
+- 新增 `PATCH /v1/documents/{doc_id}`：改标题，公共库与个人库都支持（带 `user_id` 时只能改自己的）；
+- demo BFF 新增 `DEMO_RENAME_EMAILS` 白名单（默认 `tester1@` / `tester2@` / `internal@`），
+  非白名单账号调用返回 403；`/api/me` 返回 `can_rename`，前端据此隐藏「重命名」按钮。
+
 ## [1.0.2] - 2026-12-10
 
 部署阶段暴露的两个硬问题 + 构建可用性。

@@ -592,6 +592,41 @@ def document(doc_id: str, user_id: str | None = Query(default=None)) -> dict[str
     raise HTTPException(status_code=404, detail="document not found")
 
 
+class DocumentRenameRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    #: 内部调用方（demo BFF）带上用户标识时，只允许改自己的文档。
+    user_id: str | None = None
+
+
+@app.patch("/v1/documents/{doc_id}")
+def rename_document(doc_id: str, body: DocumentRenameRequest) -> dict[str, object]:
+    """改文档标题；带 user_id 时先试用户库（只能改自己的），再落到公共库。"""
+    settings = _settings()
+    title = body.title.strip()
+    if not title:
+        raise HTTPException(status_code=422, detail="标题不能为空")
+    targets: list[tuple[str, str | None]] = []
+    if body.user_id and settings.database.user_dsn:
+        targets.append((settings.database.user_dsn, body.user_id))
+    targets.append((settings.database.dsn, None))
+    for dsn, owner in targets:
+        with connect(dsn) as conn:
+            if owner:
+                row = conn.execute(
+                    "UPDATE rag.documents SET title = %s"
+                    " WHERE doc_id = %s AND owner_id = %s RETURNING doc_id",
+                    (title, doc_id, owner),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "UPDATE rag.documents SET title = %s WHERE doc_id = %s RETURNING doc_id",
+                    (title, doc_id),
+                ).fetchone()
+        if row is not None:
+            return {"doc_id": doc_id, "title": title}
+    raise HTTPException(status_code=404, detail="document not found")
+
+
 _DOC_ID_RE = re.compile(r"doc_[0-9a-fA-F]{6,32}")
 _SUFFIX_BY_MIME = {
     "application/pdf": ".pdf",

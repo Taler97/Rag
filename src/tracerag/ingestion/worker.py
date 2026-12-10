@@ -36,6 +36,13 @@ def _run_file(conn, embedder, job: Job) -> IngestResult:  # type: ignore[no-unty
         source_path=path,
         owner_id=payload.get("owner_id"),
     )
+    # 解析会重建 documents 行，标题要在之后补回去（上传时只有原始文件名）。
+    filename = str(payload.get("filename") or "")
+    if filename:
+        conn.execute(
+            "UPDATE rag.documents SET title = %s WHERE doc_id = %s",
+            (Path(filename).stem or None, doc_id),
+        )
     # 用户库第一次入库时没有 active_spec，这里补上。
     set_active_spec(conn, embedder.spec.spec_id)
     return result

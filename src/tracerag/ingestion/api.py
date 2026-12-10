@@ -50,7 +50,13 @@ async def upload(
 
     with connect(settings.database.user_dsn) as conn:
         result = enqueue_upload(
-            conn, doc_id=doc_id, owner_id=user_id, path=path, digest=digest, mime=mime
+            conn,
+            doc_id=doc_id,
+            owner_id=user_id,
+            path=path,
+            digest=digest,
+            mime=mime,
+            filename=file.filename or "",
         )
     return {
         "doc_id": result.doc_id,
