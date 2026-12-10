@@ -41,6 +41,15 @@ class _Store:
     def day_asks(self, user_id: str, day: date) -> int:
         return self.asks.get((user_id, day), 0)
 
+    def try_reserve_docs(self, user_id: str, day: date, limit: int) -> int | None:
+        return self.try_reserve(user_id, day, limit)
+
+    def release_docs(self, user_id: str, day: date) -> None:
+        self.release(user_id, day)
+
+    def day_docs(self, user_id: str, day: date) -> int:
+        return 0
+
     def day_cost(self, day: date) -> float:
         return 0.0
 

@@ -171,6 +171,8 @@ class QuotaService:
             reset_at=next_reset_in(self._tz, now),
             spent_cny=self._store.day_cost(day),
             unlimited=unlimited,
+            docs_used=self._store.day_docs(user_id, day),
+            docs_limit=self.policy.daily_docs,
         )
 
     def reserve(self, user_id: str, *, unlimited: bool = False) -> QuotaDecision:
