@@ -1,6 +1,6 @@
 [project]
 name = "tracerag"
-version = "1.0.2"
+version = "1.0.3"
 description = "traceRag: retrieval, answer, evaluation, autopilot"
 readme = "README.md"
 license = { text = "MIT" }
