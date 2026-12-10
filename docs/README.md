@@ -12,9 +12,6 @@ README 只保留项目概览和最短上手路径；细节按主题拆分：
 | [model-gateway.md](model-gateway.md) | 开发/运维 | 自研模型网关：接口契约、注册表、限流与计价、独立化路径（草案） |
 | [proposal-cost-accounting.md](proposal-cost-accounting.md) | 开发/运维 | 废弃成本判定提案：删护栏/面板/预算分支，不做计价，附归档规则（待批准） |
 | [deployment-matrix.md](deployment-matrix.md) | 交付/售前 | 客户部署差异矩阵：18 个差异轴、L0–L3 分档、最小配置面、交付 checklist |
-| [proposal-embedding-dim.md](proposal-embedding-dim.md) | 开发/交付 | 提案：去掉向量维度写死（L3→L1），安装期命令 + 启动校验（待批准） |
-| [proposal-corpus-profile.md](proposal-corpus-profile.md) | 开发/交付 | 提案：语料画像探针（采样体检 + parser/切分建议）与 `chunking.*` 配置（待批准） |
-| [proposal-init-wizard.md](proposal-init-wizard.md) | 交付/运维 | 已实现：`tracerag init` 初始化向导与 `config check` 自检 |
 | [answerability.md](answerability.md) | 算法/产品 | 闸门判决、拒答策略、degraded 处理 |
 | [trace.md](trace.md) | 开发/运维 | 一次请求留下什么、怎么回查 |
 | [gold.md](gold.md) | 算法/评测 | gold 的角色、冷启动、反馈沉淀 |
@@ -32,3 +29,11 @@ README 只保留项目概览和最短上手路径；细节按主题拆分：
 - [SECURITY.md](../SECURITY.md)：安全策略；
 - [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md)：行为准则；
 - [deploy/README.md](../deploy/README.md)：部署细节。
+
+## 已归档
+
+已完成并归档的提案（保留决策与实施记录）：
+
+- [proposal-embedding-dim.md](archive/proposal-embedding-dim.md)：向量维度可配（L3→L1），已完成（PR #71）
+- [proposal-corpus-profile.md](archive/proposal-corpus-profile.md)：语料画像探针 + `chunking.*`，已完成（PR #71）
+- [proposal-init-wizard.md](archive/proposal-init-wizard.md)：`tracerag init` 与 `config check`，已完成（PR #71）
