@@ -1,13 +1,15 @@
 FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
+# 国内构建慢/卡时：--build-arg PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/
+ARG PIP_INDEX_URL=https://pypi.org/simple
 COPY pyproject.toml ./
 COPY README.md LICENSE ./
 COPY src ./src
 # 必须在 pip install 之前：wheel 的 force-include 会从这里取 migrations
 COPY migrations ./migrations
 # ingest 需要 PDF 解析能力（pdfplumber）；[ingest] 不带 torch，镜像增量约 30MB。
-RUN pip install --no-cache-dir '.[ingest]'
+RUN pip install --no-cache-dir --retries 5 --timeout 60 -i "$PIP_INDEX_URL" '.[ingest]'
 COPY config.example.yaml ./
 EXPOSE 8082
 CMD ["python", "-m", "tracerag.ingestion.worker"]

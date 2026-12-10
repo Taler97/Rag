@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.2] - 2026-12-10
+
+部署阶段暴露的两个硬问题 + 构建可用性。
+
+**修复**
+- SiliconFlow embedding 支持 MRL `dimensions`：`Qwen/Qwen3-Embedding-4B/8B` 原生 2560/4096 维，
+  现在可以截断到配置维度（pgvector HNSW 上限 2000），4B@1024 实测可跑；
+- `job_runs.kind` 允许 `ingest_file`（迁移 `0013`）：上传入队此前会撞 CHECK 约束直接 500。
+
+**构建**
+- query / ingest 的 Dockerfile 补 `README.md`、`LICENSE` 与 `migrations`（hatchling 的 readme 与
+  wheel force-include 都需要，缺了 `pip install .` 直接失败）；
+- 新增 `ARG PIP_INDEX_URL`：国内机器可 `--build-arg PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/`。
+
 ## [1.0.1] - 2026-12-10
 
 首个对外版本。相对 v0.1.0，主要补齐「客户能用自己的模型与语料」这条链路。
