@@ -1,6 +1,33 @@
 # Changelog
 
-## 未发布
+## [1.0.1] - 2026-12-10
+
+首个对外版本。相对 v0.1.0，主要补齐「客户能用自己的模型与语料」这条链路。
+
+**部署与接入**
+- 向量维度可配：`tracerag db set-embedding-dim`，启动/入库校验，维度不再是 schema 硬约束；
+- 任意 OpenAI 兼容端点（embedding / LLM）与 Cohere 风格 rerank，`api_key_env` 支持带鉴权；
+- `app.timezone` 驱动配额日切与调度；`tzdata` 进依赖；
+- `tracerag init` 向导 + `tracerag config check` 自检；`load_settings()` 读取 `.env`。
+
+**语料与切分**
+- `tracerag profile` 采样体检（格式/页数/文本层/段落/语言）并给 parser/OCR/切分建议；
+- `chunking.*` 进配置，`chunker_version` 带参数摘要。
+
+**用户上传（demo）**
+- 公共语料与用户上传分两个 PG 库，用户库内按 `owner_id` 隔离；
+- `POST /v1/uploads` + ingest worker 异步入库；`retrieve_multi` 双库召回、合并、单次精排；
+- 每人每天 2 份配额（原子预占、失败回滚、内容去重）。
+
+**提示词**
+- 四条 system prompt 外置到 `src/tracerag/prompts/{zh,en}/`，支持按文件覆盖，内容指纹进 `config_version`。
+
+**CLI**
+- 单文件 2,939 行拆成 `tracerag/cli/` 包；删除 7 个实验命令（库函数保留）。
+
+**修复**
+- `python-multipart` 缺失导致 ingest 容器起不来；
+- `QuotaService.status()` 不返回当日文档用量，上传徽章显示 0。
 
 ### 用户上传：双库隔离 + 异步入库 + 每日 2 份
 
