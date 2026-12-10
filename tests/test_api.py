@@ -56,7 +56,7 @@ def test_query_trace_uses_effective_config_and_full_candidates(monkeypatch) -> N
     monkeypatch.setattr(api_module, "get_active_index_version", lambda *_: "idx-test")
     monkeypatch.setattr(
         api_module,
-        "retrieve",
+        "retrieve_multi",
         lambda *_, **__: RetrievalResult(
             evidence=[_evidence()],
             candidates=[_evidence()],
@@ -104,7 +104,7 @@ def test_query_adds_nli_support_when_enabled(monkeypatch) -> None:
     monkeypatch.setattr(api_module, "get_active_index_version", lambda *_: "idx-test")
     monkeypatch.setattr(
         api_module,
-        "retrieve",
+        "retrieve_multi",
         lambda *_, **__: RetrievalResult(
             evidence=[_evidence()],
             candidates=[_evidence()],

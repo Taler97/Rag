@@ -27,12 +27,16 @@ def search_dense(
     spec_id: str,
     limit: int,
     doc_ids: list[str] | None = None,
+    owner_id: str | None = None,
 ) -> list[dict[str, Any]]:
-    extra = sql.SQL("")
+    extra: sql.Composable = sql.SQL("")
     params: list[object] = []
     if doc_ids:
         extra = sql.SQL("AND c.doc_id = ANY(%s)")
         params.append(doc_ids)
+    if owner_id is not None:
+        extra = sql.SQL("{} AND d.owner_id = %s").format(extra)
+        params.append(owner_id)
 
     query = sql.SQL(
         """

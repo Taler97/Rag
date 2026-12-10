@@ -19,6 +19,7 @@ tracerag config check              # 只读自检；有 ❌ 时退出码 1
 |---|---|
 | `TRACERAG_CONFIG` | 配置文件路径，默认 `config.yaml` |
 | `TRACERAG_DATABASE__DSN` | PostgreSQL DSN |
+| `TRACERAG_DATABASE__USER_DSN` | 用户上传库 DSN（第二个实例，可选） |
 | `DASHSCOPE_API_KEY` | DashScope / 百炼 key |
 | `DEEPSEEK_API_KEY` | DeepSeek key |
 | `GATEWAY_API_KEY` | Gateway 鉴权 key |
@@ -36,6 +37,8 @@ app:
 
 database:
   dsn: postgresql://rag@127.0.0.1:15432/rag
+  # 用户上传库（第二个 PG 实例）；留空表示不启用用户语料。
+  user_dsn: ""
   pool_min: 1
   pool_max: 4
 

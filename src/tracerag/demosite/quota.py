@@ -64,6 +64,8 @@ def next_reset_at(now: datetime | None = None) -> datetime:
 class QuotaPolicy:
     daily_asks: int = 10
     daily_budget_cny: float = 50.0
+    #: 每人每天可入库的文档数（上传 demo）。
+    daily_docs: int = 2
 
 
 @dataclass(frozen=True)
@@ -78,10 +80,17 @@ class QuotaDecision:
     spent_cny: float = 0.0
     #: 内部账号：不受每日次数限制（全局预算仍然生效）。
     unlimited: bool = False
+    #: 当日已入库文档数 / 上限（上传 demo 用）。
+    docs_used: int = 0
+    docs_limit: int = 0
 
     @property
     def remaining(self) -> int:
         return max(self.limit - self.used, 0)
+
+    @property
+    def docs_remaining(self) -> int:
+        return max(self.docs_limit - self.docs_used, 0)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -93,6 +102,9 @@ class QuotaDecision:
             "reset_at": self.reset_at.isoformat() if self.reset_at else None,
             "spent_cny": round(self.spent_cny, 6),
             "unlimited": self.unlimited,
+            "docs_used": self.docs_used,
+            "docs_limit": self.docs_limit,
+            "docs_remaining": self.docs_remaining,
         }
 
 
@@ -106,6 +118,12 @@ class UsageStore(Protocol):
     def release(self, user_id: str, day: date) -> None: ...
 
     def day_asks(self, user_id: str, day: date) -> int: ...
+
+    def try_reserve_docs(self, user_id: str, day: date, limit: int) -> int | None: ...
+
+    def release_docs(self, user_id: str, day: date) -> None: ...
+
+    def day_docs(self, user_id: str, day: date) -> int: ...
 
     def day_cost(self, day: date) -> float: ...
 
@@ -231,6 +249,59 @@ class QuotaService:
     def recent_asks(self, user_id: str, limit: int = 10) -> list[dict[str, Any]]:
         return self._store.recent_asks(user_id, limit)
 
+    def document_status(self, user_id: str, *, unlimited: bool = False) -> QuotaDecision:
+        now = self._now()
+        day = today_in(self._tz, now)
+        used = self._store.day_docs(user_id, day)
+        return QuotaDecision(
+            ok=unlimited or used < self.policy.daily_docs,
+            used=self._store.day_asks(user_id, day),
+            limit=self.policy.daily_asks,
+            reset_at=next_reset_in(self._tz, now),
+            unlimited=unlimited,
+            docs_used=used,
+            docs_limit=self.policy.daily_docs,
+        )
+
+    def reserve_document(self, user_id: str, *, unlimited: bool = False) -> QuotaDecision:
+        """占用一个"今天可入库文档"名额；返回 ``ok=False`` 时不得再解析/向量化。"""
+        now = self._now()
+        day = today_in(self._tz, now)
+        used = self._store.day_docs(user_id, day)
+        if unlimited:
+            return QuotaDecision(
+                ok=True,
+                used=self._store.day_asks(user_id, day),
+                limit=self.policy.daily_asks,
+                reset_at=next_reset_in(self._tz, now),
+                unlimited=True,
+                docs_used=used,
+                docs_limit=self.policy.daily_docs,
+            )
+        reserved = self._store.try_reserve_docs(user_id, day, self.policy.daily_docs)
+        if reserved is None:
+            return QuotaDecision(
+                ok=False,
+                used=self._store.day_asks(user_id, day),
+                limit=self.policy.daily_asks,
+                reason="docs_exhausted",
+                reset_at=next_reset_in(self._tz, now),
+                docs_used=used,
+                docs_limit=self.policy.daily_docs,
+            )
+        return QuotaDecision(
+            ok=True,
+            used=self._store.day_asks(user_id, day),
+            limit=self.policy.daily_asks,
+            reset_at=next_reset_in(self._tz, now),
+            docs_used=reserved,
+            docs_limit=self.policy.daily_docs,
+        )
+
+    def cancel_document(self, user_id: str) -> None:
+        """解析/入库失败时把当天的文档名额还回去。"""
+        self._store.release_docs(user_id, today_in(self._tz, self._now()))
+
 
 class PostgresUsageStore:
     """``rag.demo_usage_daily`` / ``rag.demo_asks`` 的读写实现。
@@ -303,6 +374,41 @@ class PostgresUsageStore:
                 (day,),
             ).fetchone()
         return float(row["total"]) if row else 0.0
+
+    def try_reserve_docs(self, user_id: str, day: date, limit: int) -> int | None:
+        with connect(self._dsn) as conn:
+            row = conn.execute(
+                """
+                INSERT INTO rag.demo_usage_daily (user_id, day, docs)
+                VALUES (%s, %s, 1)
+                ON CONFLICT (user_id, day) DO UPDATE
+                   SET docs = rag.demo_usage_daily.docs + 1,
+                       updated_at = now()
+                 WHERE rag.demo_usage_daily.docs < %s
+                RETURNING docs
+                """,
+                (user_id, day, limit),
+            ).fetchone()
+        return int(row["docs"]) if row else None
+
+    def release_docs(self, user_id: str, day: date) -> None:
+        with connect(self._dsn) as conn:
+            conn.execute(
+                """
+                UPDATE rag.demo_usage_daily
+                   SET docs = greatest(docs - 1, 0), updated_at = now()
+                 WHERE user_id = %s AND day = %s
+                """,
+                (user_id, day),
+            )
+
+    def day_docs(self, user_id: str, day: date) -> int:
+        with connect(self._dsn) as conn:
+            row = conn.execute(
+                "SELECT docs FROM rag.demo_usage_daily WHERE user_id = %s AND day = %s",
+                (user_id, day),
+            ).fetchone()
+        return int(row["docs"]) if row else 0
 
     def add_cost(self, user_id: str, day: date, cost_cny: float) -> None:
         with connect(self._dsn) as conn:

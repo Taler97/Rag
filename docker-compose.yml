@@ -18,6 +18,16 @@ services:
       rag-postgres: { condition: service_healthy }
     restart: "no"
 
+  # 用户上传库：同一个 rag schema，单独一个实例；公共语料库不受影响。
+  migrate-user:
+    build: { context: ., dockerfile: deploy/Dockerfile.query }
+    command: ["tracerag", "migrate", "--dir", "/app/migrations"]
+    environment:
+      TRACERAG_DATABASE__DSN: postgresql://rag:${POSTGRES_PASSWORD}@rag-user-postgres:5432/rag
+    depends_on:
+      rag-user-postgres: { condition: service_healthy }
+    restart: "no"
+
   gateway:
     build: { context: ., dockerfile: deploy/Dockerfile.gateway }
     environment:
@@ -50,6 +60,7 @@ services:
     build: { context: ., dockerfile: deploy/Dockerfile.query }
     environment:
       TRACERAG_DATABASE__DSN: postgresql://rag:${POSTGRES_PASSWORD}@rag-postgres:5432/rag
+      TRACERAG_DATABASE__USER_DSN: postgresql://rag:${POSTGRES_PASSWORD}@rag-user-postgres:5432/rag
       TRACERAG_STORAGE__ROOT: /app/storage
       # 默认值与 tracerag.core.config 保持一致；需要换模型时改 .env，不要在 compose 里钉死。
       TRACERAG_MODELS__LLM__PROVIDER: ${TRACERAG_MODELS__LLM__PROVIDER:-deepseek}
@@ -80,6 +91,7 @@ services:
     command: ["sh", "-c", "uvicorn tracerag.ingestion.api:app --host 0.0.0.0 --port 8082 & python -m tracerag.ingestion.worker"]
     environment:
       TRACERAG_DATABASE__DSN: postgresql://rag:${POSTGRES_PASSWORD}@rag-postgres:5432/rag
+      TRACERAG_DATABASE__USER_DSN: postgresql://rag:${POSTGRES_PASSWORD}@rag-user-postgres:5432/rag
       TRACERAG_STORAGE__ROOT: /app/storage
       TRACERAG_MODELS__EMBEDDING__PROVIDER: ${TRACERAG_MODELS__EMBEDDING__PROVIDER:-local}
       TRACERAG_MODELS__EMBEDDING__BASE_URL: ${TRACERAG_MODELS__EMBEDDING__BASE_URL:-http://host.docker.internal:8770}
@@ -90,7 +102,9 @@ services:
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
       rag-postgres: { condition: service_healthy }
+      rag-user-postgres: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
+      migrate-user: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/health', timeout=5)"]
       interval: 15s
@@ -168,6 +182,25 @@ services:
     mem_limit: 1536m
     restart: unless-stopped
 
+  # 用户上传库（第二个实例，同一个 rag schema）；与公共语料完全隔离。
+  rag-user-postgres:
+    image: pgvector/pgvector:pg16
+    ports: ["127.0.0.1:25432:5432"]
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_DB: rag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置，请先在 .env 里生成}
+    volumes:
+      - rag_user_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    mem_limit: 512m
+    restart: unless-stopped
+
   caddy:
     image: caddy:2
     profiles: ["tls"]
@@ -190,5 +223,6 @@ services:
 
 volumes:
   rag_pgdata:
+  rag_user_pgdata:
   caddy_data:
   caddy_config:

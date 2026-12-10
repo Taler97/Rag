@@ -26,6 +26,8 @@ class AppConfig(BaseModel):
 
 class DatabaseConfig(BaseModel):
     dsn: str = "postgresql://rag@127.0.0.1:15432/rag"
+    #: 用户上传库（第二个 PG 库，同一个 rag schema）；为空表示不启用用户语料。
+    user_dsn: str = ""
     pool_min: int = 1
     pool_max: int = 4
 

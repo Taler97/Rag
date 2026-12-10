@@ -94,6 +94,7 @@ def ingest_ir(
     source_path: Path | None = None,
     storage_root: Path | None = None,
     chunker_cfg: ChunkerConfig | None = None,
+    owner_id: str | None = None,
 ) -> IngestResult:
     """写入一份文档；调用方负责 commit。"""
     from time import perf_counter
@@ -128,6 +129,7 @@ def ingest_ir(
         spec_id=embedder.spec.spec_id,
         chunker_version=chunker_version_for(cfg),
         chunk_params=chunker_params(cfg),
+        owner_id=owner_id,
     )
     return IngestResult(
         doc_id=ir.doc_id,
