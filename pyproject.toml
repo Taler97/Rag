@@ -26,6 +26,8 @@ dependencies = [
   "prometheus-client>=0.20",
   # Windows 上没有系统时区库，zoneinfo 需要 tzdata；Linux 用系统库不受影响。
   "tzdata>=2024.1",
+  # Ingest 服务的 multipart 上传；缺了 FastAPI 在注册路由时就会报错。
+  "python-multipart>=0.0.9",
 ]
 
 [project.urls]
