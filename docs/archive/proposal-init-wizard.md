@@ -1,6 +1,6 @@
 # 提案：初始化向导与配置自检（`tracerag init` / `config check`）
 
-> 状态：**已实现（待合并）**
+> 状态：**已完成**（2026-12-10，PR #71 已合并）
 > 日期：2026-12-10
 > 来源：客户拿到项目后"不知道要配什么"（配置散落在 `.env`、`config.yaml`、compose、DB 四处）
 > 目标：把"配什么"从口头知识变成一条命令；把"配错了"从运行期故障变成启动前可查。
@@ -224,4 +224,4 @@ tracerag init --dsn rag_test              → 写文件 + 迁移 ok；模型不�
 tracerag config check --skip-models       → 迁移/列/语料 [ok]，llm 缺 key 与 spec [warn]，exit 0
 ```
 
-待办：合并后更新本文状态与 `docs/README.md` 索引。
+归档：随 PR #71 合入 main（2026-12-10）。
