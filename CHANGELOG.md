@@ -2,6 +2,23 @@
 
 ## 未发布
 
+### 任意模型端点接入与时区可配
+
+客户不必再用我们内置的那三家：
+
+- embedding 新增 `openai_compatible`：任意 `/v1/embeddings`（vLLM / Ollama / Azure / 自建网关）；
+  请求只发 `model` / `input` / `encoding_format`，**不发 `dimensions`**——不少自建服务会因未知字段 400，
+  维度由 `models.embedding.dim` 校验；
+- rerank 新增 `cohere`：任意 Cohere 风格 `POST /rerank`，同时接受 `relevance_score` 与 `score`
+  两种字段（Cohere / Jina / vLLM / SiliconFlow / TEI）；
+- llm 的 `openai_compatible` 支持 `api_key_env`，带鉴权的端点终于能配；
+- 新增 `app.timezone`（IANA 名，默认 `Asia/Shanghai`）：配额日切与 eval 调度按配置时区，
+  海外部署不再半夜重置；非法时区名给出可操作报错；
+- 依赖新增 `tzdata`（Windows 上 `zoneinfo` 需要，Linux 用系统库）。
+
+测试：通用 embedding 的请求体/鉴权/维度校验、rerank 两种打分字段、工厂接线、
+带 key 的 chat、时区日切与重置时刻，共 10 条用例。
+
 ### 语料体检（profile）与切分参数可配
 
 客户语料进来之前，先知道它是什么，而不是靠试：

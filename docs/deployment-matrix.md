@@ -24,7 +24,7 @@
 | 1 | 模型部署形态（本地 / API） | ✅ `models.*.provider` + `base_url` | L0 | — |
 | 2 | 模型规格（dim / prefix / normalize） | ⚠️ 可配，但换 → 新 `spec_id` | L1 | 旧向量作废 |
 | 3 | **向量维度** | ✅ 安装期 `tracerag db set-embedding-dim --dim N`，启动时校验 | ~~L3~~ → **L1** | 维度与配置不一致会直接拒绝启动 |
-| 4 | 任意厂商（vLLM / TEI / Azure / 自建） | ❌ 只有 LLM 有通用壳，且不传 key | **L2** | 客户换不了端点 |
+| 4 | 任意厂商（vLLM / TEI / Azure / 自建） | ✅ `openai_compatible`（embed/llm）+ `cohere`（rerank） | L0 | 非标协议仍需写 shim |
 | 5 | rerank 级联与截断 | ✅ `rerank.provider=cascade` + `coarse/fine` | L0 | — |
 | 6 | LLM 能力（json_mode、上下文、温度） | ✅ 大部分可配 | L0 | — |
 | 7 | **语料语言**（中 / 英 / 混排） | ❌ 提示词中文硬编码 | **L2** | 英文语料效果打折 |
@@ -35,7 +35,7 @@
 | 12 | 检索参数（recall / top_k / rrf / lexical） | ✅ 全可配 | L0 | — |
 | 13 | 闸门阈值与证据预算 | ✅ 可配 | L1 | 换语料要重新校准 |
 | 14 | **金标与评测基线** | ❌ 客户没有 qrels | L1 | L1/L2/L3 指标没有可比基准 |
-| 15 | **时区**（配额重置、调度） | ❌ `Asia/Shanghai` 写死 | L2 | 海外客户额度半夜恢复 |
+| 15 | **时区**（配额重置、调度） | ✅ `app.timezone`（IANA 名） | L0 | — |
 | 16 | token 估算口径 | ⚠️ CJK 1 字/token，其他 4 字符/token | L2 | 英文预算 ±30% |
 | 17 | 部署形态（离线 / GPU / 端口 / 邮件） | ⚠️ 部分可配 | L1 | 内网无网装不了模型 |
 | 18 | 合规（数据出境 / 留存 / 脱敏） | ❌ 无 | L3 | 政企评估过不了 |
@@ -59,15 +59,16 @@
 
 2. **换模型 = 换向量空间**。`spec_id = model@dim@revision` 进 `embedding_specs` / `active_spec`，换 embedding 必须重建索引。这是正确行为，但必须在交付说明里写清楚"换 embedding 不是改配置"。
 
-3. **没有通用适配器**。今天的实现：
+3. **通用适配器已补**。现在的 provider 面：
 
    | 能力 | 支持的 provider |
    |---|---|
-   | embedding | `local` / `bailian` / `siliconflow` / `hash` |
-   | rerank | `local` / `bailian` / `siliconflow` / `cascade` / `none` |
-   | llm | `echo` / `dashscope` / `siliconflow` / `deepseek` / `local`(=openai_compatible，**不传 key**) |
+   | embedding | `local` / `bailian` / `siliconflow` / **`openai_compatible`** / `hash` |
+   | rerank | `local` / `bailian` / `siliconflow` / **`cohere`** / `cascade` / `none` |
+   | llm | `echo` / `dashscope` / `siliconflow` / `deepseek` / `local` / **`openai_compatible`**（可带 `api_key_env`） |
 
-   客户不是这三家就换不了。补通用壳约 150 行（见 §3）。
+   任意 OpenAI 兼容端点（vLLM / Ollama / Azure / 自建网关）与 Cohere 风格 rerank 都只需配置；
+   非标协议（如百炼原生 rerank 路径）仍需写一个 shim。
 
 ### 2.2 语料：语言 / 格式 / 结构 / 规模（你提的第 2 条）
 
@@ -136,11 +137,11 @@
 
 | 优先级 | 项 | 档 | 成本 | 不做的后果 |
 |---|---|---|---|---|
-| **P0** | 通用 embedding / rerank provider（任意 OpenAI 兼容 + Cohere/score 两种 rerank） | L2 | 0.5–1 天 | 客户不是那三家就上不了 |
+| ~~P0~~ | ~~通用 embedding / rerank provider~~ | ~~L2~~ | ✅ 已完成 | `openai_compatible` + `cohere`，任意端点配置即可 |
 | ~~P0~~ | ~~切分参数进配置~~ | ~~L2~~ | ✅ 已完成 | `chunking.*`，版本号带参数摘要 |
 | ~~P1~~ | ~~维度参数化~~ | ~~L3~~ | ✅ 已完成 | `db set-embedding-dim` + 启动校验 |
 | **P1** | 提示词外置（中/英模板） | L2 | 1 天 | 英文语料效果打折 |
-| **P1** | 时区配置 | L2 | 0.5 天 | 海外额度错时重置 |
+| ~~P1~~ | ~~时区配置~~ | ~~L2~~ | ✅ 已完成 | `app.timezone` |
 | ~~P2~~ | ~~语料画像探针~~ | ~~L2~~ | ✅ 已完成 | `tracerag profile`：结构统计 + parser/切分建议 |
 
 P0 两项约 **1.5 天**，能把"换配置就行"变成事实。

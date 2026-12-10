@@ -8,6 +8,7 @@ from tracerag.providers.embedding.bailian import BailianEmbedder
 from tracerag.providers.embedding.base import Embedder
 from tracerag.providers.embedding.hash import HashEmbedder
 from tracerag.providers.embedding.http_local import LocalHttpEmbedder
+from tracerag.providers.embedding.openai_compatible import OpenAICompatibleEmbedder
 from tracerag.providers.embedding.siliconflow import SiliconFlowEmbedder
 
 
@@ -33,6 +34,12 @@ def build_embedder(settings: Settings) -> Embedder:
         return SiliconFlowEmbedder(spec=spec, base_url=cfg.api_base_url)
     if cfg.provider == "hash":
         return HashEmbedder(spec)
+    if cfg.provider in {"openai_compatible", "generic"}:
+        return OpenAICompatibleEmbedder(
+            spec=spec,
+            base_url=cfg.base_url,
+            api_key_env=cfg.api_key_env,
+        )
     raise ValueError(f"暂不支持的 embedding provider: {cfg.provider}")
 
 

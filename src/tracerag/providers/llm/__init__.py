@@ -39,9 +39,11 @@ def build_generator(settings: Settings) -> Generator:
             max_tokens=cfg.max_tokens,
         )
     if cfg.provider in {"local", "openai_compatible"}:
+        key = os.environ.get(cfg.api_key_env) if cfg.api_key_env else None
         return OpenAICompatibleGenerator(
             model=cfg.model,
             base_url=cfg.base_url,
+            api_key=key,
             temperature=cfg.temperature,
             max_tokens=cfg.max_tokens,
         )

@@ -20,6 +20,8 @@ class AppConfig(BaseModel):
     env: str = "dev"
     control_holdout_ratio: float = Field(default=0.10, ge=0.0, le=1.0)
     log_level: str = "INFO"
+    #: 配额重置与调度的时区（IANA 名，如 Asia/Shanghai、UTC、America/New_York）。
+    timezone: str = "Asia/Shanghai"
 
 
 class DatabaseConfig(BaseModel):
@@ -39,6 +41,7 @@ class ChunkingConfig(BaseModel):
 
 class EmbeddingConfig(BaseModel):
     provider: str = "local"
+    #: `local` / `openai_compatible` 用的地址；云端 provider 用 `api_base_url`。
     base_url: str = "http://127.0.0.1:8770"
     api_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     model: str = "qwen3-embedding-0.6b"
@@ -46,6 +49,8 @@ class EmbeddingConfig(BaseModel):
     revision: str = "v1"
     query_prefix: str = "Instruct: 给定检索查询，找出能回答该问题的段落\nQuery: "
     doc_prefix: str = ""
+    #: 通用 provider 的 key 环境变量名；留空表示不带鉴权（本地 vLLM / Ollama）。
+    api_key_env: str = ""
 
 
 class RerankStageConfig(BaseModel):
@@ -53,6 +58,7 @@ class RerankStageConfig(BaseModel):
     base_url: str = "http://127.0.0.1:8770"
     api_base_url: str = "https://dashscope.aliyuncs.com"
     model: str = "bge-reranker-v2-m3"
+    api_key_env: str = ""
 
 
 class RerankConfig(BaseModel):
@@ -61,6 +67,7 @@ class RerankConfig(BaseModel):
     # 云端只用于基线校准；默认不参与本地部署。
     api_base_url: str = "https://dashscope.aliyuncs.com"
     model: str = "bge-reranker-v2-m3"
+    api_key_env: str = ""
     top_n: int = 30
     #: provider=cascade 时，本地粗排保留的条数；精排再从中选 top_n。
     coarse_keep: int = Field(default=30, ge=1)
@@ -74,6 +81,8 @@ class LLMConfig(BaseModel):
     base_url: str = "https://api.deepseek.com/v1"
     temperature: float = 0.1
     max_tokens: int = 1200
+    #: 通用 provider 的 key 环境变量名；留空表示不带鉴权。
+    api_key_env: str = ""
     # 仅用于 trace 成本估算；不同供应商/时期价格不同，默认 0 表示“未配置”。
     input_price_per_1k: float = Field(default=0.0, ge=0.0)
     output_price_per_1k: float = Field(default=0.0, ge=0.0)
