@@ -222,9 +222,6 @@ Compose 里 Ingest 的 embedding 指向 `http://host.docker.internal:8770`，容
 # 评测
 .\.venv\Scripts\python.exe -m tracerag.cli eval-l1 --queries queries.jsonl
 .\.venv\Scripts\python.exe -m tracerag.cli eval-rgb --path rgb_zh_fact.jsonl --limit 100 --llm-judge
-.\.venv\Scripts\python.exe -m tracerag.cli oracle-rgb --rgb rgb_zh_fact.jsonl
-.\.venv\Scripts\python.exe -m tracerag.cli eval-consistency --rgb rgb_zh_fact.jsonl
-.\.venv\Scripts\python.exe -m tracerag.cli eval-nli --rgb rgb_zh_fact.jsonl
 ```
 
 语料增长与闭环：

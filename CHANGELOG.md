@@ -2,6 +2,25 @@
 
 ## 未发布
 
+### CLI 拆分与命令面清理
+
+`src/tracerag/cli.py` 曾是一个 2,939 行的单文件（61 个函数、`build_parser` 独占 447 行），
+任何小改动都在同一个文件里冲突。现在拆成包，行为不变：
+
+```text
+src/tracerag/cli/
+├── common.py        # 共享助手（_settings/_dsn/_dump/...）
+├── parser.py        # 全部参数定义
+├── main.py          # 入口与分发
+└── commands/        # system / ingest / query / eval / control
+```
+
+- 入口 `tracerag.cli:main` 不变，`python -m tracerag.cli` 仍可用（新增 `__main__.py`）；
+- 删除 7 个实验性命令（能力仍保留在 `tracerag.eval.*` 库函数里）：
+  `eval-compare`、`eval-conflict`、`rescore-rgb`、`oracle-rgb`、`filter-rgb`、
+  `eval-consistency`、`eval-nli`；连带删除 3 个失去引用的私有助手；可见命令 40 → 33；
+- 验证：拆分前后 `--help` 逐行一致（除被删命令），`pytest` / `ruff` / `mypy` 全绿。
+
 ### 初始化向导与配置自检
 
 客户拿到项目后"不知道要配什么"的问题，用两条命令收口：
